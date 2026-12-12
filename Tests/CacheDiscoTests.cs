@@ -165,5 +165,25 @@ static class CacheDiscoTests
         r = SystemCacheMove.MoveBack([vk], disk, null);
         check(r.Done.Count == 1 && SystemCaches.LinkTarget(vk) is null && Directory.Exists(vk), "cache disk: missing disk = just the link goes");
         check(await PortData.ClearAsync(Path.Combine(root, "nada")) == 0, "cache disk: clearing a missing folder is harmless");
+    
+        // No Windows (o CI roda nele): a junção de verdade, pelo WindowsCacheDisk
+        if (OperatingSystem.IsWindows())
+        {
+            var win = new WindowsCacheDisk();
+            var tgt = Path.Combine(root, "win", "alvo");
+            var lnk = Path.Combine(root, "win", "junção");
+            Put(Path.Combine(tgt, "a.bin"), "dentro");
+            win.Link(lnk, tgt);
+            check(win.LinkTarget(lnk) is { } t && Path.GetFullPath(t).TrimEnd('\\').Equals(Path.GetFullPath(tgt).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase),
+                  "cache disk (Windows): the real junction points to the target");
+            check(File.ReadAllText(Path.Combine(lnk, "a.bin")) == "dentro", "cache disk (Windows): files read through the junction");
+            File.WriteAllText(Path.Combine(lnk, "b.bin"), "novo");
+            check(File.Exists(Path.Combine(tgt, "b.bin")), "cache disk (Windows): files written through the junction land on the target");
+            check(SystemCaches.LinkTarget(lnk) is not null && win.LinkTarget(tgt) is null, "cache disk (Windows): junction detected, normal folder not");
+            win.Unlink(lnk);
+            check(!Directory.Exists(lnk) && File.Exists(Path.Combine(tgt, "a.bin")) && File.Exists(Path.Combine(tgt, "b.bin")),
+                  "cache disk (Windows): removing the junction keeps the files on the other side");
+            check(win.Disk(tgt) is { } facts && facts.Format.Length > 0, "cache disk (Windows): disk facts read");
+        }
     }
 }
