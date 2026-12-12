@@ -3027,6 +3027,14 @@
                       </StackPanel>
                       <ToggleSwitch Grid.Column="1" x:Name="HideConsolesCheck" Classes="modtoggle" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" ToolTip.Tip="Desligue se algum port não abrir direito assim: ele volta a abrir com a janela de console dele, como antes."/>
                     </Grid>
+                    <!-- DLSS mais novo (DlssUpdate.cs): troca o nvngx_dlss/nvngx_dlssg dos ports NVIDIA pelo mais novo da NVIDIA -->
+                    <Grid Classes="cfgrow" Tag="geral" ColumnDefinitions="*,Auto">
+                      <StackPanel Spacing="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="DLSS mais novo da NVIDIA" FontSize="12" FontWeight="Bold" Foreground="White" TextWrapping="Wrap"/>
+                        <TextBlock Text="Em todos os ports NVIDIA: imagem melhor do DLSS 4.5 (RTX)" FontSize="10.5" Foreground="#A79FB7" TextWrapping="Wrap"/>
+                      </StackPanel>
+                      <ToggleSwitch Grid.Column="1" x:Name="DlssNovoCheck" Classes="modtoggle" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" ToolTip.Tip="Antes do JOGAR, o launcher troca o DLSS e a geração de quadros do port pela versão mais nova, baixada da NVIDIA (uns 66 MB, uma vez). O arquivo do port fica guardado: desligando, ele volta no próximo JOGAR. Se algum port der problema, desligue."/>
+                    </Grid>
                     <Grid Classes="cfgrow" Tag="geral priv" ColumnDefinitions="*,Auto">
                       <StackPanel Spacing="1" VerticalAlignment="Center" Margin="0,0,12,0">
                         <TextBlock Text="Mandar erros e quedas para a equipe" FontSize="12" FontWeight="Bold" Foreground="White" TextWrapping="Wrap"/>

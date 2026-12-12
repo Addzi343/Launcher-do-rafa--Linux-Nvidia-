@@ -323,6 +323,8 @@ public partial class MainWindow : Window
         Closed += (_, _) => _discord.Dispose();
         HideConsolesCheck.IsChecked = _settings.HideConsoleWindows;
         HideConsolesCheck.IsCheckedChanged += (_, _) => { _settings.HideConsoleWindows = HideConsolesCheck.IsChecked == true; _settings.Save(); };
+        DlssNovoCheck.IsChecked = _settings.DlssNovoOn;
+        DlssNovoCheck.IsCheckedChanged += (_, _) => { _settings.DlssNovoOn = DlssNovoCheck.IsChecked == true; _settings.Save(); };
         ErrorReportsCheck.IsCheckedChanged += (_, _) =>
         {
             _settings.SendErrorReports = ErrorReportsCheck.IsChecked == true;
@@ -1445,6 +1447,7 @@ public partial class MainWindow : Window
             : IsTuring && !Turing.MfgUnlocker() ? FrameGenCard.Apply(Turing.SettingsFilePath, "VICTORY_", GpuInfo.Current)
             : null;
         if (fgFix is not null) SetBusy(T("Abrindo o jogo... (sua placa não faz a geração de quadros do DLSS: o launcher trocou para a do FSR 3, que roda nela)"), true);
+        await ApplyDlssNovoAsync(); // DLSS MAIS NOVO (opcional): troca ou devolve o DLSS do port antes de abrir
         if (IsVictory) ApplyControllerMnk();
         if (IsSixmoon) ApplySixmoonControllerMnk(Controllers.Scan(), restore: true);
         if (IsDonnie) ApplyDonnieControllerMnk(Controllers.Scan(), restore: true);
@@ -2999,6 +3002,14 @@ public partial class MainWindow : Window
 
     /// <summary>As configurações do port escolhido agora (as do CONFIGURAR / F1), para a partida levar junto.</summary>
     private Dictionary<string, string> PortSettingsNow()
+    {
+        var now = PortSettingsNowCore();
+        // DLSS MAIS NOVO: vai junto da partida, para o painel (/api/opcoes) comparar com e sem
+        if (_dlssNovoActive) now = new Dictionary<string, string>(now) { ["LDR_DLSS"] = DlssUpdate.Version };
+        return now;
+    }
+
+    private Dictionary<string, string> PortSettingsNowCore()
     {
         try
         {

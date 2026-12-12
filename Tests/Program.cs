@@ -119,6 +119,8 @@ try
     PastasTests.Run(Path.Combine(root, "pastas"), Check);
     RankingTests.Run(Check);
     PlayersTests.Run(Path.Combine(root, "jogadores"), Check);
+    DlssTests.Run(Path.Combine(root, "dlss"), Check);
+    await DlssTests.RunNetAsync(Path.Combine(root, "dlss"), Check);
     ModsOffTests.Run(Path.Combine(root, "mods-desligar"), Check);
     await WipeTests.Run(Path.Combine(root, "apagar-tudo"), Check);
     DarnerTests.Run(Path.Combine(root, "darner"), Check);
