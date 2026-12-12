@@ -123,6 +123,8 @@ No app `online`:
    - (opcional) Extras pelo painel (`extras.py`, aba EXTRAS): `EXTRAS_MAX_MB` (2048) por arquivo. Ficam em
      `/data/extras`: o que sobe vai para o rascunho (nenhum launcher vê) e só vai para os launchers ao clicar em
      PUBLICAR. Se o Easypanel recusar um arquivo grande ao subir, aumente o limite de corpo do pedido no domínio dele.
+   - (opcional) `OPENROUTER_API_KEY` = a chave do OpenRouter para o assistente de IA do launcher (ver
+     [Assistente de IA](#assistente-de-ia-do-launcher-iapy)). Sem ela, o assistente gratuito fica desligado.
 2. **Mounts** → **Add Volume**: nome `dados`, **Mount Path `/data`**. Sem isso, o banco some a cada deploy.
 3. **Deploy**.
 
@@ -144,6 +146,61 @@ umas 14 vezes por segundo). Nada é guardado.
   ligação direta não joga junto.
 
 Testes: nesta pasta, `python -m unittest discover -s tests`.
+
+## Assistente de IA do launcher (`ia.py`)
+
+O assistente de suporte do launcher funciona sem cada pessoa configurar uma chave: o launcher manda a conversa para cá
+e o servidor repassa para o **OpenRouter** com a chave do servidor, tentando modelos gratuitos em ordem (se um está
+sem vaga, fora do ar, demora ou responde vazio, passa para o próximo; se um não aceita ferramentas, tenta uma vez sem
+elas). Aba **ASSISTENTE IA** do painel (e `GET /api/ia`, com a senha ou a chave só de leitura): pedidos de hoje, por
+modelo, falhas do provedor, barrados pelo limite e os últimos dias.
+
+**Para ligar:**
+
+1. Crie uma conta em openrouter.ai e uma chave em **Keys** (openrouter.ai/keys). Os modelos que terminam em `:free`
+   não cobram nada.
+2. Pela documentação do OpenRouter na época em que isto foi escrito, os modelos gratuitos têm um limite de pedidos por
+   dia por conta, e esse limite sobe bastante depois de comprar pelo menos US$ 10 de créditos uma vez (os créditos não
+   são gastos usando só modelos `:free`). Confira os números atuais em openrouter.ai/docs (limites) antes de mexer no
+   `IA_LIMITE_GLOBAL_DIA`: ele deve ficar abaixo do limite diário da conta.
+3. No Easypanel, app `online` → **Environment**: `OPENROUTER_API_KEY=sk-or-...` → **Deploy**. A chave fica só no servidor
+   (nunca no launcher nem no repositório).
+
+**Variáveis** (todas opcionais, menos a chave):
+
+| Variável | Padrão | O quê |
+|---|---|---|
+| `OPENROUTER_API_KEY` | (vazia = desligado) | a chave do OpenRouter |
+| `IA_DESLIGADO` | | `1` desliga o assistente na hora (o launcher recebe 503 `desligado`) |
+| `IA_MODELOS` | ver abaixo | modelos em ordem, separados por vírgula |
+| `IA_LIMITE_HORA` / `IA_LIMITE_DIA` | 20 / 60 | pedidos por PC (código anônimo da instalação) |
+| `IA_LIMITE_IP_HORA` / `IA_LIMITE_IP_DIA` | 3× os do PC | pedidos por internet (IP): contra quem inventa códigos de PC |
+| `IA_LIMITE_GLOBAL_DIA` | 900 | pedidos por dia para todo mundo (abaixo do limite diário da conta do OpenRouter) |
+| `IA_BASE_URL` | `https://openrouter.ai/api/v1` | outro endereço compatível (só para testes) |
+
+Os modelos padrão (em `ia.py`, `MODELOS_PADRAO`): `google/gemma-4-31b-it:free`, `nvidia/nemotron-3.5-super-vl:free`,
+`google/gemma-4-26b-a4b-it:free` e, por último, `openrouter/free` (o OpenRouter escolhe um gratuito). Saíram da lista de
+modelos gratuitos com ferramentas do OpenRouter em 12/12/2026, mas os gratuitos mudam sempre: **confira em
+openrouter.ai/models?q=free** (filtro "Tools") e troque pelo `IA_MODELOS` se algum sumir.
+
+Os limites contam só os pedidos que chegam ao provedor e ficam em `DATA_DIR/ia-contas.json` (o deploy não zera). O
+dia vira à meia-noite de Brasília. Cada pedido vai com `max_tokens` 1200 e `temperature` 0.3.
+
+**Contra abuso** (sem isso seria um repasse de IA grátis para qualquer coisa): o servidor põe a própria instrução na
+frente da conversa (só suporte do Launcher do Rafa e dos ports de GTA VI no PC; recusa o resto com educação), a do
+launcher vai em seguida cortada em 16 KB, e o pedido precisa do código do PC. Pedido até 96 KB, 40 mensagens, 24 KB
+por mensagem e 24 ferramentas; no máximo 8 pedidos ao provedor ao mesmo tempo; até 60 s por modelo e 100 s no total.
+
+**Privacidade:** a conversa não é guardada nem vai para o log. O log tem só o modelo, o tempo, o resultado e quantas
+mensagens e ferramentas. O arquivo das contas guarda o PC e o IP só em hash.
+
+| Pedido | O quê |
+|---|---|
+| `GET /api/ia/status` | `{"ativo":true,"modelos":[...],"limite_hora":20,"limite_dia":60}` (`ativo` false sem chave ou com `IA_DESLIGADO=1`) |
+| `POST /api/ia/chat` `{"pc":"<8-64 [A-Za-z0-9-]>","launcher":"4.0.3","idioma":"pt","messages":[...],"tools":[...]}` | `{"choices":[{"message":{"role":"assistant","content":...,"tool_calls":[...]},"finish_reason":...}],"model":"...","restante_hora":19,"restante_dia":59}` (`tool_calls` só quando o modelo chama uma ferramenta) |
+
+Erros: `{"erro":"<mensagem para a pessoa>","codigo":...}`: 400 `pedido_invalido`, 413 `grande_demais`, 429 `limite`
+(com `"tentar_em"`: segundos), 503 `desligado`, 502 `provedor` (nenhum modelo respondeu).
 
 ## Caixinha pelo PayPal (para quem é de fora)
 

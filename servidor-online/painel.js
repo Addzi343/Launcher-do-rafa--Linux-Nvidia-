@@ -67,6 +67,7 @@ const TABS = {
   videos: { title: "Vídeos dos ports", group: "COMUNIDADE" },
   extras: { title: "Extras", group: "FERRAMENTAS" },
   whiplash: { title: "Whiplash", group: "FERRAMENTAS" },
+  ia: { title: "Assistente IA", group: "FERRAMENTAS" },
 };
 const tabFrom = h => { const t = String(h || "").replace(/^#/, ""); return TABS[t] ? t : null; };
 const state = {
@@ -223,7 +224,7 @@ function live() {
 let mapaNaTela = null; // o port do mapa que está na tela (ele se atualiza sozinho: o resumo novo não redesenha)
 // as abas que buscam os próprios dados: abrem na hora, sem esperar o resumo
 const SOZINHAS = { mapa: () => viewMapa(), mural: () => [viewReceipts(), viewMural()], videos: () => viewVideos(),
-                   extras: () => viewExtras(), reports: () => viewReports(), whiplash: () => viewWhiplash() };
+                   extras: () => viewExtras(), reports: () => viewReports(), whiplash: () => viewWhiplash(), ia: () => viewIA() };
 
 function render() {
   const d = state.data;
@@ -451,6 +452,40 @@ function viewWhiplash() {
   });
   refresh();
   const timer = setInterval(() => { if (state.tab !== "whiplash") clearInterval(timer); else refresh(); }, 30000);
+  return card;
+}
+
+/** O assistente de IA do launcher (ia.py): só as contas do repasse gratuito, nada das conversas. */
+function viewIA() {
+  const card = el("section", { class: "card" }, el("h2", { text: "ASSISTENTE IA" }),
+    el("p", { class: "small muted", text: "O repasse gratuito do assistente do launcher para o OpenRouter (a chave fica no servidor: OPENROUTER_API_KEY). Só contas: as conversas não são guardadas nem vão para o log. Pedidos = os que chegaram ao provedor (os que contam no limite)." }));
+  const body = el("div", {}, el("p", { class: "small muted", text: "Carregando…" }));
+  card.append(body);
+  fetch("/api/ia", { credentials: "same-origin", cache: "no-store" }).then(r => r.json()).then(d => {
+    const h = d.hoje || {}, L = d.limites || {};
+    document.getElementById("c-ia").textContent = h.pedidos || "";
+    const kpi = (label, value, sub, tone) => el("div", { class: "card kpi t-" + (tone || "plain") },
+      el("div", { class: "l", text: label }), el("div", { class: "v", text: value }), sub ? el("div", { class: "d muted", text: sub }) : null);
+    const estado = d.ativo ? "LIGADO" : d.desligado ? "DESLIGADO (IA_DESLIGADO=1)" : "DESLIGADO (falta OPENROUTER_API_KEY)";
+    const kpis = el("div", { class: "grid kpis", style: "margin-bottom:14px" },
+      kpi("HOJE", fmt(h.pedidos), `${fmt(h.global_usado)} de ${fmt(L.global_dia)} no dia para todo mundo · ${fmt(h.pcs)} PCs`, "brand"),
+      kpi("RESPONDIDOS", fmt(h.ok), h.ok ? `${fmt(Math.round(h.ms / h.ok))} ms em média` : null, "good"),
+      kpi("FALHAS DO PROVEDOR", fmt(h.erros), "nenhum modelo respondeu"),
+      kpi("BARRADOS", fmt(h.limitados), `limite: ${fmt(L.hora)}/hora e ${fmt(L.dia)}/dia por PC · ${fmt(h.invalidos)} pedidos inválidos`));
+    const modelos = Object.entries(h.por_modelo || {}).sort((a, b) => b[1] - a[1]);
+    const dias = (d.dias || []).slice(0, 14);
+    body.replaceChildren(
+      el("p", { class: "small", text: `${estado} · modelos em ordem: ${(d.modelos || []).join(", ")}` }), kpis,
+      el("h2", { text: "HOJE POR MODELO", style: "margin-top:8px" }),
+      modelos.length ? el("div", { class: "tablewrap" }, el("table", { class: "zebra" }, el("tbody", {},
+        modelos.map(([m, n]) => el("tr", {}, el("td", { text: m }), el("td", { class: "n", text: fmt(n) }))))))
+        : el("p", { class: "small muted", text: "Nenhuma resposta hoje." }),
+      el("h2", { text: "ÚLTIMOS DIAS", style: "margin-top:16px" }),
+      el("div", { class: "tablewrap" }, el("table", { class: "zebra" },
+        el("thead", {}, el("tr", {}, ["Dia", "Pedidos", "Respondidos", "Falhas", "Barrados", "Inválidos", "PCs", "Sem ferramentas"].map((t, i) => el("th", { class: i ? "n" : null, text: t })))),
+        el("tbody", {}, dias.map(x => el("tr", {}, el("td", { text: x.dia }),
+          ...[x.pedidos, x.ok, x.erros, x.limitados, x.invalidos, x.pcs, x.sem_ferramentas].map(v => el("td", { class: "n", text: fmt(v) }))))))));
+  }).catch(() => body.replaceChildren(el("p", { class: "small muted", text: "Não deu para carregar." })));
   return card;
 }
 
