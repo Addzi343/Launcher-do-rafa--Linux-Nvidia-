@@ -5080,7 +5080,14 @@ public partial class MainWindow : Window
     {
         if (!HasGame) return null;
         var missing = GameLocator.MissingFiles(_cfg, _settings.GamePath);
-        if (missing.Count == 0) return null;
+        if (missing.Count == 0)
+        {
+            // as DLLs estão lá, mas vazias ou estragadas: o port pararia logo ao abrir ("Could not read file magic")
+            var broken = GameLocator.BrokenDlls(_cfg, _settings.GamePath);
+            return broken.Count == 0 ? null
+                : F("⚠ Arquivo do jogo vazio ou estragado: {0}. Ele veio cortado no download ou na cópia, e nenhum port abre assim. Copie esse arquivo de novo da sua cópia original do jogo (ou copie a pasta do jogo inteira de novo) e clique em JOGAR.",
+                    string.Join(", ", broken));
+        }
         if (!GameLocator.IsPortFolder(_settings.GamePath) && GameLocator.WrongFolder(_cfg.GameExeNames, _settings.GamePath, _settings.InstallDir) is { } wrong)
             return "⚠ " + GameLocator.WrongFolderAdvice(wrong);
         if (GameLocator.IsPortFolder(_settings.GamePath))

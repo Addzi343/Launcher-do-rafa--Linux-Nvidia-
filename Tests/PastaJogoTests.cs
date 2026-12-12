@@ -8,6 +8,23 @@ static class PastaJogoTests
 {
     public static void Run(string root, Action<bool, string> check)
     {
+        // DLL do jogo vazia ou estragada (reports #129 e o do Hari: "Could not read file magic"): avisa antes do JOGAR
+        {
+            var cfgDll = new Config();
+            var g = Path.Combine(root, "dll-quebrada");
+            Directory.CreateDirectory(g);
+            foreach (var n in cfgDll.GameExeNames.Take(1)) File.WriteAllBytes(Path.Combine(g, n), [(byte)'M', (byte)'Z', 0]);
+            foreach (var f in GameLocator.RequiredFiles)
+                File.WriteAllBytes(Path.Combine(g, f), f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ? [(byte)'M', (byte)'Z', 1, 2] : [9, 9]);
+            check(GameLocator.BrokenDlls(cfgDll, g).Count == 0, "Game DLLs: good ones are not flagged");
+            File.WriteAllBytes(Path.Combine(g, "XboxBvhBuilder.dll"), []);
+            File.WriteAllBytes(Path.Combine(g, "Bink2Scarlett.dll"), [0, 0, 0, 0]);
+            var broken = GameLocator.BrokenDlls(cfgDll, g);
+            check(broken.SequenceEqual(new[] { "XboxBvhBuilder.dll", "Bink2Scarlett.dll" }), "Game DLLs: empty and not-MZ ones are flagged: " + string.Join(",", broken));
+            File.Delete(Path.Combine(g, "Bink2Scarlett.dll"));
+            check(GameLocator.BrokenDlls(cfgDll, g).SequenceEqual(new[] { "XboxBvhBuilder.dll" }), "Game DLLs: a missing one is left to MissingFiles");
+            check(GameLocator.BrokenDlls(cfgDll, Path.Combine(root, "nao-existe")).Count == 0, "Game DLLs: no folder, nothing flagged");
+        }
         // OneDrive pelas variáveis (a pasta pode ter qualquer nome) e pelo nome de uma pasta do caminho
         Func<string, string?> env = name => name switch
         {

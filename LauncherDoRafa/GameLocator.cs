@@ -23,6 +23,37 @@ public static class GameLocator
         !LooksLikeGameFolder(cfg, path) || cfg.GameExeNames.Count == 0 ? []
         : RequiredFiles.Where(f => !File.Exists(Path.Combine(path, f))).ToList();
 
+    /// <summary>
+    /// As DLLs do jogo que estão na pasta mas vazias ou estragadas (não começam com "MZ", o começo de toda DLL): o port
+    /// para com "preparing ...\XboxBvhBuilder.dll: malformed image: Could not read file magic" (reports #127 Hari, #129).
+    /// Confere só os 2 primeiros bytes de cada uma: é rápido para fazer antes de todo JOGAR.
+    /// </summary>
+    public static List<string> BrokenDlls(Config cfg, string path)
+    {
+        var bad = new List<string>();
+        if (!LooksLikeGameFolder(cfg, path) || cfg.GameExeNames.Count == 0) return bad;
+        foreach (var f in RequiredFiles.Where(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)))
+        {
+            var file = Path.Combine(path, f);
+            if (!File.Exists(file)) continue; // falta: MissingFiles diz
+            if (!StartsWithMz(file)) bad.Add(f);
+        }
+        return bad;
+    }
+
+    /// <summary>O arquivo começa com "MZ"? Sem conseguir ler (em uso, sem permissão), conta como bom: quem diz é o port.</summary>
+    public static bool StartsWithMz(string file)
+    {
+        try
+        {
+            using var fs = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            Span<byte> head = stackalloc byte[2];
+            return fs.Read(head) == 2 && head[0] == (byte)'M' && head[1] == (byte)'Z';
+        }
+        catch (IOException) { return true; }
+        catch (UnauthorizedAccessException) { return true; }
+    }
+
     /// <summary>A pasta é a do RAZDA4A XEN (a que o launcher instala dentro da pasta do jogo), e não o jogo.</summary>
     public static bool IsPortFolder(string path) =>
         Path.GetFileName(Path.GetFullPath(path).TrimEnd('\\', '/')).Equals(Xen.Folder, StringComparison.OrdinalIgnoreCase)

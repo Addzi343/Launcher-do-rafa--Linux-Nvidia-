@@ -10,6 +10,7 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 ## Próxima versão
 
 - Trazer o save de outro port (ou restaurar, importar, usar um save pronto) agora funciona sempre: o launcher arruma os saves no formato exato que o port lê (antes, um save de outro port ou de uma versão antiga vinha e o jogo não mostrava nada). Se não vier nenhum jogo salvo da história, ele avisa em vez de dizer que deu certo.
+- Arquivo do jogo vazio ou estragado (como o XboxBvhBuilder.dll cortado no download): o launcher avisa antes do JOGAR, com o nome do arquivo, em vez de o jogo fechar ao abrir.
 
 ## v4.0.4 · 12/12/2026
 
