@@ -341,6 +341,16 @@ public sealed class Settings
     public bool SendErrorReports { get; set; } = true;
     /// <summary>"beta": o visual novo (a versão beta do launcher); vazio: o clássico (a estável). Escolhido em PASTAS.</summary>
     public string LauncherChannel { get; set; } = "";
+    /// <summary>Assistente de IA: o provedor escolhido (IaProviders; "" = o do Launcher do Rafa, grátis).</summary>
+    public string IaProvider { get; set; } = "";
+    /// <summary>As chaves de API de cada provedor, cifradas (DPAPI do usuário no Windows): IaKeyStore. Nunca vão em relatório.</summary>
+    public Dictionary<string, string> IaKeys { get; set; } = new();
+    /// <summary>O modelo escolhido em cada provedor ("" = o primeiro da lista dele).</summary>
+    public Dictionary<string, string> IaModels { get; set; } = new();
+    /// <summary>O endereço do provedor Personalizado (formato OpenAI, ex.: http://localhost:8080/v1).</summary>
+    public string IaCustomUrl { get; set; } = "";
+    /// <summary>Os provedores para os quais a pessoa já aceitou mandar os dados (o cartão de consentimento do assistente).</summary>
+    public HashSet<string> IaConsent { get; set; } = new();
     /// <summary>Código anônimo desta instalação para o contador de online (sorteado; não diz nada sobre a pessoa ou o PC).</summary>
     public string InstallId { get; set; } = "";
     /// <summary>O nome da pessoa nas salas do co-op (Coop). Vazio = "Amigo".</summary>

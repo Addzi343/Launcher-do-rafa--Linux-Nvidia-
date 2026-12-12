@@ -9,6 +9,11 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 
 ## Próxima versão
 
+- Nova página AJUDA (na barra lateral): um assistente de IA que olha a pasta do jogo (só nomes e tamanhos), os logs dos ports, o seu PC, o SEU PC ESTÁ PRONTO? e as opções, e diz o que fazer. Quando dá para corrigir pelo launcher, aparece um botão (limpar o cache, trocar a versão, mudar uma opção, escolher a pasta...): a IA só sugere, nada muda sem você clicar, e cada clique passa pelas confirmações de sempre.
+- O assistente é grátis e já vem pronto (pelo servidor do launcher, com um limite de perguntas por hora). Quem quiser pode usar a própria chave grátis do OpenRouter, do Groq ou do Gemini, ou um modelo no próprio PC (Ollama ou LM Studio), em Configurações > Assistente de IA. As chaves ficam cifradas no PC e só vão para o provedor delas.
+- Antes de sair do PC, tudo passa por um filtro: sai o seu nome de usuário dos caminhos, e-mails, IPs e chaves. Cada coisa que a IA leu aparece na conversa, e clicando dá para ver exatamente o que foi mandado. Os saves e o conteúdo dos arquivos do jogo nunca vão.
+- Na tela de quando o jogo fecha e no REPORTAR UM PROBLEMA: novo "Perguntar à IA sobre este erro", que já abre a AJUDA com o erro e o port preenchidos. A conversa também pode virar um report com um clique.
+
 ## v4.0.3 · 12/12/2026
 
 - Escolheu a pasta de um port ou a do launcher (como "Launcher do Rafa\sixmoon") no lugar da pasta do jogo? O launcher agora avisa e diz qual pasta escolher; se o jogo estiver uma ou duas pastas acima, ele usa essa pasta (ou mostra o botão USAR A PASTA DO JOGO). A queda "os arquivos do jogo não estão ao lado de..." também explica isso.

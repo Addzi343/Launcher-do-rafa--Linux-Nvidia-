@@ -273,6 +273,7 @@ public partial class MainWindow : Window
         InitPortWatchNudge();
         InitMural();
         InitCoop();
+        InitIa();
         InitVideos();
         // a primeira tela é a do port de sempre (pedido do Rafa no teste do redesign); sem a pasta do jogo ainda
         // (primeira vez), a biblioteca, para escolher
@@ -8760,6 +8761,7 @@ public partial class MainWindow : Window
 
     public void DemoState(string state)
     {
+        if (state.StartsWith("ia", StringComparison.Ordinal)) state = "larp" + state; // "ia", "iaconfig"...: a AJUDA com o larp escolhido
         _demoWhiplashV2 = state.StartsWith("whipamdv2", StringComparison.Ordinal) || state.StartsWith("whipnvv2", StringComparison.Ordinal);
         if (_demoWhiplashV2) state = state.Replace("whipamdv2", "whipamd", StringComparison.Ordinal).Replace("whipnvv2", "whipnv", StringComparison.Ordinal);
         // "darnernovo", "darnernovosettings": o Darner da base nova (abre com o "run"; as opções ficam no F1 do jogo)
@@ -9331,6 +9333,12 @@ public partial class MainWindow : Window
                 Progress.IsVisible = false;
                 SetPrimary(T("JOGAR"), PlayIcon, null);
                 DemoCoop(state == "coopsala");
+                break;
+            case "ia" or "iaconsentimento" or "iaconfig" or "iaacao": // a AJUDA (o assistente de IA), com o larp escolhido
+                SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
+                Progress.IsVisible = false;
+                SetPrimary(T("JOGAR"), PlayIcon, null);
+                DemoIa(state);
                 break;
             case "mural":
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);

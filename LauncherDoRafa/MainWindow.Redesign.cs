@@ -57,7 +57,7 @@ public partial class MainWindow
         ControllerStatus.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) UpdateQuickAccess(); };
         CompatHint.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) UpdatePlayCard(); };
         VersionInstalled.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) UpdatePlayCard(); };
-        foreach (var b in new[] { NavPortBtn, NavHomeBtn, NavSavesBtn, NavExtraModsBtn, NavFoldersBtn, NavRankingBtn, NavHistoryBtn, NavSettingsBtn, NavCoopBtn, NavReportsBtn, NavMuralBtn })
+        foreach (var b in new[] { NavPortBtn, NavHomeBtn, NavSavesBtn, NavExtraModsBtn, NavFoldersBtn, NavRankingBtn, NavHistoryBtn, NavIaBtn, NavSettingsBtn, NavCoopBtn, NavReportsBtn, NavMuralBtn })
             if (b.Content is StackPanel { Children.Count: > 0 } sp && FirstPath(sp.Children[0]) is { } icon) { icon.Width = 18; icon.Height = 18; }
         static Avalonia.Controls.Shapes.Path? FirstPath(Control c) => c switch
         {
@@ -256,7 +256,7 @@ public partial class MainWindow
     {
         var tabs = new (Button Btn, string Key)[]
         {
-            (FoldersTabGeral, "geral"), (FoldersTabLook, "look"), (FoldersTabPriv, "priv"), (FoldersTabSpace, "space"), (FoldersTabShort, "short"), (FoldersTabAbout, "about"),
+            (FoldersTabGeral, "geral"), (FoldersTabLook, "look"), (FoldersTabPriv, "priv"), (FoldersTabSpace, "space"), (FoldersTabShort, "short"), (FoldersTabIa, "ia"), (FoldersTabAbout, "about"),
         };
         foreach (var (b, k) in tabs) b.Click += (_, _) => { _foldersTab = k; FoldersSearch.Text = ""; ApplyFoldersNav(); };
         FoldersSearch.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) ApplyFoldersNav(); };
@@ -273,7 +273,7 @@ public partial class MainWindow
         var q = (FoldersSearch.Text ?? "").Trim();
         var tabs = new (Button Btn, string Key)[]
         {
-            (FoldersTabGeral, "geral"), (FoldersTabLook, "look"), (FoldersTabPriv, "priv"), (FoldersTabSpace, "space"), (FoldersTabShort, "short"), (FoldersTabAbout, "about"),
+            (FoldersTabGeral, "geral"), (FoldersTabLook, "look"), (FoldersTabPriv, "priv"), (FoldersTabSpace, "space"), (FoldersTabShort, "short"), (FoldersTabIa, "ia"), (FoldersTabAbout, "about"),
         };
         foreach (var (b, k) in tabs) b.Classes.Set("selected", q.Length == 0 && k == _foldersTab);
         foreach (var row in FoldersRows.Children)

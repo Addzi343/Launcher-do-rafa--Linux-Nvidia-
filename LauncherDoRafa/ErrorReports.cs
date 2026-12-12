@@ -387,6 +387,54 @@ public static class ErrorReports
 
     public static KnownProblem? Classify(string? text) => WithOneDrive(ClassifyText(text));
 
+    /// <summary>
+    /// Um exemplo de cada erro conhecido (o texto que o port escreve), para o catálogo do assistente de IA: o conselho
+    /// sai do próprio Classify, então o que a IA sabe acompanha o que o launcher diz. Um erro novo no ClassifyText ganha
+    /// uma linha aqui.
+    /// </summary>
+    internal static readonly (string Gatilho, string Exemplo)[] CatalogueSamples =
+    [
+        ("error: unrecognized subcommand (o port recusou o comando de abrir)", "error: unrecognized subcommand 'play'"),
+        ("there is no host GPU / no host D3D12 device", "there is no host gpu"),
+        ("does not support AVX2", "cpu does not support avx2"),
+        ("no title executable found", "no title executable found"),
+        ("larp + amdxc64.dll+ (driver AMD ao montar shader)", "larp: crash in amdxc64.dll+0x1234"),
+        ("malformed image / could not read file magic", "malformed image"),
+        ("do not start as RPF9 / not an RPF9 archive", "3 archives do not start as rpf9"),
+        ("N of the game's archives are not beside <pasta>: x.rpf", "2 of the game's archives are not beside D:\\GTA VI: data.rpf; packs.rpf"),
+        ("own DLLs are missing / the package is incomplete", "the title's own dlls are missing"),
+        ("fidelityfx ... did not load / os error 126", "fidelityfx dll did not load"),
+        ("memory allocation of N bytes failed / 0x8007000E / out of memory", "memory allocation of 1048576 bytes failed"),
+        (".victory-root / inside the victory source tree", "refusing: inside the victory source tree"),
+        ("no mesh shaders / shader model 6.6 not supported", "no d3d12 mesh shaders"),
+        ("contains a virus / 0x800700E1 / Win32 225", "operation did not complete because the file contains a virus"),
+        ("command list did not close / host GPU failure", "a host command list did not close 0x80070057"),
+        ("device removed / 0x887A0005 / DXGI_ERROR_DEVICE_HUNG", "dxgi_error_device_removed"),
+        ("0x80000003 em +0x1ce6e13 ou +0x29defb1", "unhandled exception 0x80000003 at x-image.dll+0x1ce6e13"),
+        ("0x80000003 em +0x2237178 (appdata0.rpf)", "unhandled exception 0x80000003 at x-image.dll+0x2237178"),
+        ("+0x3e42541 (ttdb_graphics.ttpf)", "unhandled exception 0xc0000005 at x-image.dll+0x3e42541"),
+        ("+0x2219650 (tamanho de imagem)", "unhandled exception 0x80000003 at x-image.dll+0x2219650"),
+        ("+0xb5a5f8 (cool_fox na abertura)", "unhandled exception 0xc0000005 at x.dll+0xb5a5f8"),
+        ("0xC0E90002 / Win32 4551 (Controle Inteligente de Aplicativos)", "0xc0e90002"),
+        ("0xC0000135 / DLL was not found", "0xc0000135"),
+        ("+0x2279daa (carregamento do mapa travou)", "unhandled exception 0x80000003 at x-image.dll+0x2279daa"),
+        ("0x80000003 em +0x1dac734 (conferência na abertura)", "unhandled exception 0x80000003 at x-image.dll+0x1dac734"),
+        ("+0x2215c35 ou +0x23cf683 (vigia de 30 s)", "unhandled exception 0x80000003 at x-image.dll+0x2215c35"),
+    ];
+
+    /// <summary>O catálogo dos erros conhecidos: o gatilho, o código e o que fazer (o mesmo texto que a pessoa vê).</summary>
+    public static List<(string Gatilho, KnownProblem Problem)> Catalogue()
+    {
+        var list = new List<(string, KnownProblem)>();
+        foreach (var (gatilho, exemplo) in CatalogueSamples)
+            if (ClassifyCrash(exemplo, null) is { } k) list.Add((gatilho, k));
+        // o único que depende do log inteiro (a última medida da memória da placa antes de cair)
+        list.Add(("log com vram_mb maior que vram_budget_mb antes da queda", new KnownProblem("vram_cheia",
+            Tr.T("A memória da placa de vídeo encheu (o jogo passou do que cabe nela) e o port caiu. Use o preset mais leve ou baixe a resolução e as texturas em CONFIGURAR, e feche o que usa a placa enquanto joga (navegador, gravação de tela, overlays)."),
+            FixAction.PresetPerformance, Tr.T("USAR O PRESET MAIS LEVE"))));
+        return list;
+    }
+
     private static KnownProblem? ClassifyText(string? text)
     {
         if (string.IsNullOrEmpty(text)) return null;
@@ -549,7 +597,8 @@ public static class ErrorReports
         foreach (var name in new[] { Environment.UserName, Environment.MachineName }.OrderByDescending(n => n.Length))
             if (name.Length >= 3)
                 text = Regex.Replace(text, $@"(?<![\p{{L}}\p{{N}}]){Regex.Escape(name)}(?![\p{{L}}\p{{N}}])", "<oculto>", RegexOptions.IgnoreCase);
-        return text;
+        // as chaves de API do assistente de IA (guardadas no PC) nunca vão num relatório
+        return IaPrivacy.StripSecrets(text);
     }
 
     /// <summary>O fim do log (o erro fica no fim), começando numa linha inteira. O jogo pode estar escrevendo nele.</summary>
