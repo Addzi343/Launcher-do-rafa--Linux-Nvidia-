@@ -55,6 +55,9 @@ public sealed class Config
     /// <summary>false = não procura nova versão do launcher ao abrir.</summary>
     public bool SelfUpdate { get; set; } = true;
 
+    /// <summary>Só para testar: true abre o assistente de IA antes do lançamento (o mesmo do IaPreviewUnlocked do settings.json).</summary>
+    public bool IaPreviewUnlocked { get; set; }
+
     /// <summary>
     /// A chave pública da assinatura do launcher (ECDSA P-256: X e Y, 64 bytes em base64; sai do
     /// chave-assinatura.ps1). Com ela, o launcher só troca o próprio .exe por um que venha com o

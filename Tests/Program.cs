@@ -126,6 +126,7 @@ try
     DarnerTests.Run(Path.Combine(root, "darner"), Check);
     DarnerControlsTests.Run(Path.Combine(root, "darner-controls"), Check);
     PastaJogoTests.Run(Path.Combine(root, "pasta-jogo"), Check);
+    await IaTests.Run(Check);
     Console.WriteLine($"PASS: {passed} assertions");
 }
 finally { Directory.Delete(root, recursive: true); }

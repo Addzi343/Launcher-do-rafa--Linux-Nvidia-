@@ -74,6 +74,7 @@ import doacao
 import espelho
 import extras
 import geo
+import ia
 import paypal
 import reportes
 import videos
@@ -97,7 +98,7 @@ GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
 # (resumo, reports com prints e logs, logs de erro). Não responde, não apaga, não publica nem dispara nada. Serve para
 # um assistente (ou outra ferramenta) ler os reports sem a senha do painel. Vazio = desligada.
 READ_KEY = os.environ.get("PAINEL_LEITURA_KEY", "")
-READ_ONLY_PATHS = {"/api/resumo", "/api/testes", "/api/testes/lista", "/api/logs", "/api/reportes", "/api/reportes/print", "/api/reportes/log", "/api/whiplash", "/api/comparar", "/api/opcoes", "/api/mapa"}  # opcional: com ele, 5000 consultas por hora em vez de 60
+READ_ONLY_PATHS = {"/api/resumo", "/api/ia", "/api/testes", "/api/testes/lista", "/api/logs", "/api/reportes", "/api/reportes/print", "/api/reportes/log", "/api/whiplash", "/api/comparar", "/api/opcoes", "/api/mapa"}  # opcional: com ele, 5000 consultas por hora em vez de 60
 STARS_EVERY = 120
 
 lock = threading.Lock()
@@ -501,6 +502,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_page(200, page)
             else:
                 self.send_page(404, "<!doctype html><meta charset=utf-8><title>Vídeo não encontrado</title><p>Esse vídeo não existe ou saiu do ar.")
+        elif url.path == "/api/ia/status":
+            self.reply(200, ia.status())
         elif url.path == "/extras":
             self.reply(200, extras.public_list())
         elif url.path == "/reportes/meus":
@@ -512,7 +515,7 @@ class Handler(BaseHTTPRequestHandler):
                           "/api/extras", "/api/extras/remover", "/api/extras/publicar", "/api/extras/despublicar",
                           "/api/reportes", "/api/reportes/print", "/api/reportes/log", "/api/reportes/status", "/api/reportes/lido",
                           "/api/reportes/apagar", "/api/reportes/bloquear", "/api/reportes/liberar", "/api/whiplash",
-                          "/api/testes", "/api/testes/lista"):
+                          "/api/testes", "/api/testes/lista", "/api/ia"):
             self.admin(url.path, parse_qs(url.query))
         else:
             self.reply(404, {"erro": "não existe"})
@@ -702,6 +705,8 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
         elif path == "/api/whiplash":
             self.reply(200, whiplash.state())
+        elif path == "/api/ia":
+            self.reply(200, ia.painel())  # o assistente do launcher: só contas, nada das conversas
         elif path == "/api/reportes/liberar":
             code, obj = reportes.unblock_uid(q.get("pc", [""])[0])
             self.reply(code, obj)
@@ -795,6 +800,9 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/painel/entrar":
             self.login()
+            return
+        if path == "/api/ia/chat":
+            self.ia_chat()
             return
         if path == "/coop":
             if self.read_json(256) is None:
@@ -981,6 +989,33 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 code = self.ping(uid, data, ip)
         self.reply_body(code, counts_body())
+
+    def ia_chat(self):
+        """POST /api/ia/chat: o assistente do launcher (ia.py). Grande demais dá 413, não 400."""
+        c = ia.config()
+        if not (c["ativo"] and c["lancado"]):  # desligado ou ainda "em breve": recusa sem ler o corpo
+            self.close_connection = True  # o corpo não foi lido
+            self.reply(*ia.chat(None, ""))
+            return
+        try:
+            n = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            n = 0
+        if n > ia.MAX_CORPO:
+            self.close_connection = True
+            self.reply(*ia.recusa("grande_demais"))
+            return
+        raw = self.read_body(2 * ia.MAX_CORPO)  # sem Content-Length (chunked): lê um pouco além para saber se passou
+        if raw is not None and len(raw) > ia.MAX_CORPO:
+            self.reply(*ia.recusa("grande_demais"))
+            return
+        try:
+            data = json.loads(raw) if raw else None
+        except (ValueError, UnicodeDecodeError):
+            data = None
+        if raw is None:
+            self.close_connection = True  # veio quebrado: o resto do corpo pode estar na conexão
+        self.reply(*ia.chat(data, self.client_ip()))  # o que não for um objeto JSON vira 400 pedido_invalido lá
 
     def ping(self, uid, data, ip):
         """O "estou aqui" de um launcher. Devolve o código HTTP. Chamar com o lock na mão."""

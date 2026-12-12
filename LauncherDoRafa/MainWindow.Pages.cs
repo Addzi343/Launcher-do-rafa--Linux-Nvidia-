@@ -12,7 +12,7 @@ namespace LauncherDoRafa;
 /// </summary>
 public partial class MainWindow
 {
-    private (Border Page, Button? Nav)[] Pages => [(SavesOverlay, NavSavesBtn), (ExtraModsOverlay, NavExtraModsBtn), (FoldersOverlay, NavFoldersBtn), (RankingOverlay, NavMuralBtn), (HistoryOverlay, NavHistoryBtn), (ModsOverlay, ModsBtn), (CoopOverlay, NavCoopBtn), (ReportsOverlay, NavMuralBtn), (MuralOverlay, NavMuralBtn)];
+    private (Border Page, Button? Nav)[] Pages => [(SavesOverlay, NavSavesBtn), (ExtraModsOverlay, NavExtraModsBtn), (FoldersOverlay, NavFoldersBtn), (RankingOverlay, NavMuralBtn), (HistoryOverlay, NavHistoryBtn), (ModsOverlay, ModsBtn), (CoopOverlay, NavCoopBtn), (ReportsOverlay, NavMuralBtn), (MuralOverlay, NavMuralBtn), (IaOverlay, NavIaBtn)];
 
     private void InitPages()
     {
@@ -166,6 +166,7 @@ public partial class MainWindow
         BarTitle.Text = page == MuralOverlay || page == RankingOverlay || page == ReportsOverlay ? T("COMUNIDADE")
             : page == HistoryOverlay ? T("HISTÓRICO")
             : page == FoldersOverlay ? T("CONFIGURAÇÕES")
+            : page == IaOverlay ? T("AJUDA")
             : page is null && !SettingsOverlay.IsVisible && !BindingsOverlay.IsVisible && LibraryView.IsVisible ? T("BIBLIOTECA")
             : "";
         BarTitle.IsVisible = !PortTabs.IsVisible && BarTitle.Text.Length > 0;
