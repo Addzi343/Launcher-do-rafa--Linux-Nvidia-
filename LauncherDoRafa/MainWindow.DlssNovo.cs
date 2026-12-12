@@ -1,3 +1,5 @@
+using Avalonia.Controls;
+
 namespace LauncherDoRafa;
 
 /// <summary>
@@ -9,6 +11,22 @@ public partial class MainWindow
 {
     /// <summary>Esta partida está com o nosso DLSS (vai para o painel como LDR_DLSS).</summary>
     private bool _dlssNovoActive;
+
+    /// <summary>
+    /// Liberado? Chega junto com o assistente de IA: o mesmo "lancado" do servidor (IaLaunch) ou a liberação local de
+    /// teste (IaPreviewUnlocked / LAUNCHERDORAFA_IA=1). Até lá, a opção fica com o selo EM BREVE e sem efeito.
+    /// </summary>
+    private bool DlssNovoUnlocked => _iaLaunch.Launched || IaOverrideOn;
+
+    private void ApplyDlssNovoGate()
+    {
+        var on = DlssNovoUnlocked;
+        DlssSoonBadge.IsVisible = !on;
+        DlssNovoCheck.IsEnabled = on;
+        ToolTip.SetTip(DlssNovoCheck, on
+            ? T("Antes do JOGAR, o launcher troca o DLSS e a geração de quadros do port pela versão mais nova, baixada da NVIDIA (uns 66 MB, uma vez). O arquivo do port fica guardado: desligando, ele volta no próximo JOGAR. Se algum port der problema, desligue.")
+            : T("Chega em breve, junto com o assistente de IA."));
+    }
 
     /// <summary>
     /// Onde o port escolhido guarda o DLSS: a pasta dele no jogo e, para os que baixam o DLSS/Streamline numa pasta de
@@ -42,7 +60,7 @@ public partial class MainWindow
         _dlssNovoActive = false;
         try
         {
-            if (!_settings.DlssNovoOn)
+            if (!_settings.DlssNovoOn || !DlssNovoUnlocked)
             {
                 if (!_settings.DlssNovoTouched) return;
                 var folders = DlssNovoFolders();
