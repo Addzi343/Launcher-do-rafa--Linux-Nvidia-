@@ -48,7 +48,7 @@ class Base(unittest.TestCase):
         self.dir = tempfile.mkdtemp(prefix="ia-teste-")
         self.env = patch.dict(os.environ, {"DATA_DIR": self.dir, "OPENROUTER_API_KEY": "sk-teste", "IA_MODELOS": "a,b,c",
                                            "IA_LIMITE_HORA": "20", "IA_LIMITE_DIA": "60", "IA_LIMITE_GLOBAL_DIA": "900",
-                                           "IA_DESLIGADO": "", "IA_BASE_URL": "", "IA_LIMITE_IP_HORA": "", "IA_LIMITE_IP_DIA": ""})
+                                           "IA_DESLIGADO": "", "IA_LANCADO": "1", "IA_BASE_URL": "", "IA_LIMITE_IP_HORA": "", "IA_LIMITE_IP_DIA": ""})
         self.env.start()
         ia._reinicia()
 
@@ -234,7 +234,8 @@ class Limites(Base):
 class Desligado(Base):
     def test_sem_chave(self):
         os.environ["OPENROUTER_API_KEY"] = ""
-        self.assertEqual(ia.status(), {"ativo": False, "modelos": ["a", "b", "c"], "limite_hora": 20, "limite_dia": 60})
+        self.assertEqual(ia.status(), {"ativo": False, "lancado": True, "modelos": ["a", "b", "c"], "limite_hora": 20,
+                                       "limite_dia": 60})
         st, obj = self.chat(Falso({}))
         self.assertEqual((st, obj["codigo"]), (503, "desligado"))
 
@@ -245,6 +246,28 @@ class Desligado(Base):
         f = Falso({"a": [resposta()]})
         self.assertEqual(self.chat(f)[1]["codigo"], "desligado")
         self.assertEqual(f.pedidos, [])
+
+    def test_em_breve_antes_do_lancamento(self):
+        for valor in ("", "0", "sim", "true"):
+            os.environ["IA_LANCADO"] = valor
+            self.assertFalse(ia.status()["lancado"], valor)
+            self.assertTrue(ia.status()["ativo"])  # a chave está lá: "ativo" não muda
+            f = Falso({"a": [resposta()]})
+            st, obj = self.chat(f)
+            self.assertEqual((st, obj["codigo"], obj["erro"]), (503, "em_breve", "O assistente de IA chega em breve."))
+            self.assertEqual(f.pedidos, [])
+        self.assertEqual(ia.painel()["hoje"]["pedidos"], 0)
+        self.assertFalse(ia.painel()["lancado"])
+        os.environ.pop("IA_LANCADO")  # sem a variável: não lançado
+        self.assertFalse(ia.config()["lancado"])
+        os.environ["IA_LANCADO"] = "1"
+        self.assertTrue(ia.status()["lancado"])
+        self.assertEqual(self.chat(Falso({"a": [resposta()]}))[0], 200)
+
+    def test_em_breve_vem_antes_de_desligado(self):
+        os.environ["IA_LANCADO"] = ""
+        os.environ["OPENROUTER_API_KEY"] = ""
+        self.assertEqual(self.chat(Falso({}))[1]["codigo"], "em_breve")
 
     def test_modelos_padrao(self):
         os.environ["IA_MODELOS"] = ""
@@ -298,6 +321,21 @@ class Http(Base):
         st, obj = self.pede("POST", "/api/ia/chat", corpo)
         self.assertEqual((st, obj["codigo"]), (503, "desligado"))
         self.assertFalse(self.pede("GET", "/api/ia/status")[1]["ativo"])
+
+    def test_em_breve(self):
+        os.environ["IA_LANCADO"] = ""
+        st, obj = self.pede("GET", "/api/ia/status")
+        self.assertEqual((st, obj["ativo"], obj["lancado"]), (200, True, False))
+        corpo = json.dumps({"pc": PC, "messages": MSGS}).encode()
+        f = Falso({"a": [resposta()]})
+        with patch.object(ia, "http_post", f):
+            st, obj = self.pede("POST", "/api/ia/chat", corpo, {"Content-Type": "application/json"})
+            self.assertEqual((st, obj["codigo"]), (503, "em_breve"))
+            os.environ["IA_LANCADO"] = "1"
+            self.assertTrue(self.pede("GET", "/api/ia/status")[1]["lancado"])
+            st, obj = self.pede("POST", "/api/ia/chat", corpo, {"Content-Type": "application/json"})
+            self.assertEqual(st, 200, obj)
+        self.assertEqual(len(f.pedidos), 1)
 
     def test_painel_pede_senha(self):
         with patch.object(online.relatorios, "ADMIN_KEY", "senha-de-teste-bem-comprida"):

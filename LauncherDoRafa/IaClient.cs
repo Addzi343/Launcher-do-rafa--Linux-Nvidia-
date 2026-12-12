@@ -61,11 +61,12 @@ public sealed record IaReply(string? Content, List<IaToolCall> ToolCalls, string
     public JsonObject ToMessage() => IaMessages.Assistant(Content, ToolCalls);
 }
 
-public sealed record IaProxyStatus(bool Ativo, List<string> Modelos, int LimiteHora, int LimiteDia);
+/// <param name="Lancado">o assistente já foi lançado (IA_LANCADO=1 no servidor); sem o campo (servidor antigo) = não</param>
+public sealed record IaProxyStatus(bool Ativo, List<string> Modelos, int LimiteHora, int LimiteDia, bool Lancado = false);
 
 /// <summary>
 /// Um erro do provedor (ou do servidor do launcher) com o que mostrar. Códigos: os do servidor (pedido_invalido,
-/// grande_demais, limite, desligado, provedor) e os daqui: chave, modelo, sem_ferramentas, rede, tempo, cancelado.
+/// grande_demais, limite, desligado, em_breve, provedor) e os daqui: chave, modelo, sem_ferramentas, rede, tempo, cancelado.
 /// </summary>
 public sealed class IaError(string code, string message, TimeSpan? retryAfter = null, int status = 0) : Exception(message)
 {
@@ -97,6 +98,9 @@ public sealed class IaError(string code, string message, TimeSpan? retryAfter = 
         text ??= body.Length > 300 ? body[..300] : body;
         text = IaPrivacy.StripSecrets(text.Trim());
 
+        // ainda não lançado (IA_LANCADO): o texto daqui, no idioma do launcher (o do servidor vem em português)
+        if (proxy && code == "em_breve")
+            return new IaError(code, Tr.T("O assistente de IA chega em breve."), retry, status);
         if (proxy && code is { Length: > 0 })
             return new IaError(code, text.Length > 0 ? text : Tr.T("O assistente não respondeu agora. Tente de novo em instantes."), retry, status);
 
@@ -409,11 +413,12 @@ public sealed class IaClient
         try
         {
             if (JsonNode.Parse(body) is not JsonObject o) return null;
-            return new IaProxyStatus(o["ativo"]?.GetValue<bool>() ?? false,
+            return new IaProxyStatus(Bool(o["ativo"]),
                 (o["modelos"] as JsonArray)?.Select(x => x?.ToString() ?? "").Where(x => x.Length > 0).ToList() ?? [],
-                IaJson.Int(o, "limite_hora") ?? 0, IaJson.Int(o, "limite_dia") ?? 0);
+                IaJson.Int(o, "limite_hora") ?? 0, IaJson.Int(o, "limite_dia") ?? 0, Bool(o["lancado"]));
         }
         catch { return null; }
+        static bool Bool(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
     }
 
     /// <summary>
@@ -428,6 +433,7 @@ public sealed class IaClient
             {
                 var st = await ProxyStatusAsync(ctx.OnlineUrl, ct);
                 return st is null ? (false, Tr.T("O servidor do launcher não respondeu."))
+                    : !st.Lancado ? (false, Tr.T("O assistente de IA chega em breve."))
                     : st.Ativo ? (true, Tr.F("Funcionando. Limite: {0} perguntas por hora, {1} por dia.", st.LimiteHora, st.LimiteDia))
                     : (false, Tr.T("O assistente grátis está desligado agora. Use a sua chave grátis ou um modelo no PC."));
             }

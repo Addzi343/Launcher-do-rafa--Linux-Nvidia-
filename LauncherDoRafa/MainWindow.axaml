@@ -1228,8 +1228,20 @@
               </Button>
               <Button x:Name="NavIaBtn" Classes="nav" ToolTip.Tip="Ajuda: o assistente de IA olha a pasta do jogo, os logs e o seu PC e sugere o que fazer">
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                  <Path Width="14" Height="14" Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Data="M2,1 L14,1 C15.1,1 16,1.9 16,3 L16,10 C16,11.1 15.1,12 14,12 L7,12 L3,15.5 L3,12 L2,12 C0.9,12 0,11.1 0,10 L0,3 C0,1.9 0.9,1 2,1 Z M8,3.5 L8.9,5.6 L11,6.5 L8.9,7.4 L8,9.5 L7.1,7.4 L5,6.5 L7.1,5.6 Z"/>
+                  <Panel>
+                    <Path Width="14" Height="14" Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Data="M2,1 L14,1 C15.1,1 16,1.9 16,3 L16,10 C16,11.1 15.1,12 14,12 L7,12 L3,15.5 L3,12 L2,12 C0.9,12 0,11.1 0,10 L0,3 C0,1.9 0.9,1 2,1 Z M8,3.5 L8.9,5.6 L11,6.5 L8.9,7.4 L8,9.5 L7.1,7.4 L5,6.5 L7.1,5.6 Z"/>
+                    <!-- com a barra recolhida, o "em breve" vira um ponto rosa no ícone -->
+                    <Panel x:Name="IaSoonDot" IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-4,0">
+                      <Ellipse Classes="onlycollapsed" Width="8" Height="8" Fill="#FF6A95" Stroke="#0C0915" StrokeThickness="1.5"/>
+                    </Panel>
+                  </Panel>
                   <TextBlock Text="Ajuda" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Classes="navlabel"/>
+                  <!-- o assistente ainda não lançado (IaLaunch): o selo some com a barra recolhida (o de fora tem a classe) -->
+                  <Border Classes="navlabel" VerticalAlignment="Center" Margin="-3,0,0,0">
+                    <Border x:Name="IaSoonBadge" IsVisible="False" Background="#26FF2A6D" BorderBrush="#73FF6A95" BorderThickness="1" CornerRadius="6" Padding="5,1,5,1">
+                      <TextBlock Text="EM BREVE" FontSize="8.5" FontWeight="Black" LetterSpacing="0.6" Foreground="#FF8AAE"/>
+                    </Border>
+                  </Border>
                 </StackPanel>
               </Button>
               <Button x:Name="NavSettingsBtn" Classes="nav" IsVisible="False" ToolTip.Tip="Configurações do port (as mesmas do F1)">
@@ -3185,7 +3197,14 @@
       <!-- ===================== AJUDA: o assistente de IA (MainWindow.Ia.cs). Só lê; as correções são botões ===================== -->
       <Border x:Name="IaOverlay" IsVisible="False" Background="#8C07050E">
         <DockPanel Margin="16,4,16,14">
-          <Grid ColumnDefinitions="*,12,200">
+          <Panel>
+          <!-- antes do lançamento (IaLaunch): o "em breve", montado em BuildIaTeaser -->
+          <Border x:Name="IaTeaser" IsVisible="False" Background="#B80E0A14" BorderBrush="#17FFFFFF" BorderThickness="1" CornerRadius="16" ClipToBounds="True">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <StackPanel x:Name="IaTeaserPanel" Spacing="14" Margin="32,22" MaxWidth="660" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </ScrollViewer>
+          </Border>
+          <Grid x:Name="IaChatGrid" ColumnDefinitions="*,12,200" IsVisible="{Binding !#IaTeaser.IsVisible}">
             <Border Background="#B80E0A14" BorderBrush="#17FFFFFF" BorderThickness="1" CornerRadius="16" ClipToBounds="True">
               <Panel>
                 <DockPanel>
@@ -3242,6 +3261,7 @@
               </Border>
             </StackPanel>
           </Grid>
+          </Panel>
         </DockPanel>
       </Border>
       <!-- ===================== INSTALAR (onde fica o Launcher do Rafa) ===================== -->

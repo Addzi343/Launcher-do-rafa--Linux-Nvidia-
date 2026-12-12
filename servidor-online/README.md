@@ -124,7 +124,8 @@ No app `online`:
      `/data/extras`: o que sobe vai para o rascunho (nenhum launcher vê) e só vai para os launchers ao clicar em
      PUBLICAR. Se o Easypanel recusar um arquivo grande ao subir, aumente o limite de corpo do pedido no domínio dele.
    - (opcional) `OPENROUTER_API_KEY` = a chave do OpenRouter para o assistente de IA do launcher (ver
-     [Assistente de IA](#assistente-de-ia-do-launcher-iapy)). Sem ela, o assistente gratuito fica desligado.
+     [Assistente de IA](#assistente-de-ia-do-launcher-iapy)). Sem ela, o assistente gratuito fica desligado. E
+     `IA_LANCADO=1` para lançar o assistente (sem ela, o launcher mostra "em breve").
 2. **Mounts** → **Add Volume**: nome `dados`, **Mount Path `/data`**. Sem isso, o banco some a cada deploy.
 3. **Deploy**.
 
@@ -163,14 +164,22 @@ modelo, falhas do provedor, barrados pelo limite e os últimos dias.
    dia por conta, e esse limite sobe bastante depois de comprar pelo menos US$ 10 de créditos uma vez (os créditos não
    são gastos usando só modelos `:free`). Confira os números atuais em openrouter.ai/docs (limites) antes de mexer no
    `IA_LIMITE_GLOBAL_DIA`: ele deve ficar abaixo do limite diário da conta.
-3. No Easypanel, app `online` → **Environment**: `OPENROUTER_API_KEY=sk-or-...` → **Deploy**. A chave fica só no servidor
-   (nunca no launcher nem no repositório).
+3. No Easypanel, app `online` → **Environment**: `OPENROUTER_API_KEY=sk-or-...` e `IA_LANCADO=1` → **Deploy**. A chave
+   fica só no servidor (nunca no launcher nem no repositório).
+
+**Lançamento:** sem `IA_LANCADO=1` o assistente ainda não foi lançado: o launcher (4.0.4 em diante) mostra na página
+AJUDA o "Assistente de IA — em breve" (o que ele vai fazer) com o selo EM BREVE no menu, esconde a aba do assistente nas
+configurações e os botões "Perguntar à IA", e o `POST /api/ia/chat` responde 503 `em_breve` (nem launcher antigo nem
+novo usa o repasse antes da hora). Pôr `IA_LANCADO=1` e dar Deploy liga para todo mundo, sem launcher novo (o launcher
+confere o status ao abrir e ao entrar na AJUDA, com cache de alguns minutos). Dá para lançar antes de ter a chave: aí a
+página abre, mas o assistente gratuito responde `desligado` (quem usar chave própria ou IA no PC já consegue).
 
 **Variáveis** (todas opcionais, menos a chave):
 
 | Variável | Padrão | O quê |
 |---|---|---|
 | `OPENROUTER_API_KEY` | (vazia = desligado) | a chave do OpenRouter |
+| `IA_LANCADO` | (vazia = em breve) | `1` lança o assistente: o launcher troca o "em breve" pelo chat (sem isso o chat responde 503 `em_breve`) |
 | `IA_DESLIGADO` | | `1` desliga o assistente na hora (o launcher recebe 503 `desligado`) |
 | `IA_MODELOS` | ver abaixo | modelos em ordem, separados por vírgula |
 | `IA_LIMITE_HORA` / `IA_LIMITE_DIA` | 20 / 60 | pedidos por PC (código anônimo da instalação) |
@@ -196,11 +205,11 @@ mensagens e ferramentas. O arquivo das contas guarda o PC e o IP só em hash.
 
 | Pedido | O quê |
 |---|---|
-| `GET /api/ia/status` | `{"ativo":true,"modelos":[...],"limite_hora":20,"limite_dia":60}` (`ativo` false sem chave ou com `IA_DESLIGADO=1`) |
+| `GET /api/ia/status` | `{"ativo":true,"lancado":true,"modelos":[...],"limite_hora":20,"limite_dia":60}` (`ativo` false sem chave ou com `IA_DESLIGADO=1`; `lancado` true só com `IA_LANCADO=1`) |
 | `POST /api/ia/chat` `{"pc":"<8-64 [A-Za-z0-9-]>","launcher":"4.0.3","idioma":"pt","messages":[...],"tools":[...]}` | `{"choices":[{"message":{"role":"assistant","content":...,"tool_calls":[...]},"finish_reason":...}],"model":"...","restante_hora":19,"restante_dia":59}` (`tool_calls` só quando o modelo chama uma ferramenta) |
 
 Erros: `{"erro":"<mensagem para a pessoa>","codigo":...}`: 400 `pedido_invalido`, 413 `grande_demais`, 429 `limite`
-(com `"tentar_em"`: segundos), 503 `desligado`, 502 `provedor` (nenhum modelo respondeu).
+(com `"tentar_em"`: segundos), 503 `em_breve` (sem `IA_LANCADO=1`), 503 `desligado`, 502 `provedor` (nenhum modelo respondeu).
 
 ## Caixinha pelo PayPal (para quem é de fora)
 

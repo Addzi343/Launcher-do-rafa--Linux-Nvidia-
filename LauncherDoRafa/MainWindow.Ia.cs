@@ -16,6 +16,9 @@ namespace LauncherDoRafa;
 /// sugere correções como botões: cada botão roda o fluxo normal do launcher, com as confirmações de sempre. A IA
 /// nunca faz nada sozinha.
 ///
+/// Lançamento (IaLaunch): até o servidor dizer "lancado" (IA_LANCADO=1), a AJUDA mostra o "em breve" (BuildIaTeaser) e
+/// somem a aba do assistente nas Configurações e os "Perguntar à IA" (ApplyIaGate). O resto fica igual, pronto.
+///
 /// Provedores: o do Launcher do Rafa (grátis, pelo servidor do launcher, sem configurar), a chave grátis da pessoa
 /// (OpenRouter, Groq, Gemini), um modelo no PC (Ollama, LM Studio) ou um endereço próprio. As chaves ficam cifradas.
 /// </summary>
@@ -35,6 +38,14 @@ public partial class MainWindow
     private string? _iaPending;
     private TextBlock? _iaThinking;
     private bool _iaFilling;
+    private readonly IaLaunchState _iaLaunch = new();
+    private Task? _iaLaunchCheck;
+
+    /// <summary>A liberação local para testar antes do lançamento (settings.json, launcher.json ou LAUNCHERDORAFA_IA=1).</summary>
+    private bool IaOverrideOn => IaLaunch.Override(_settings.IaPreviewUnlocked, _cfg.IaPreviewUnlocked, Environment.GetEnvironmentVariable(IaLaunch.EnvVar));
+
+    /// <summary>A AJUDA mostra o assistente (lançado no servidor ou liberado aqui); senão, o "em breve".</summary>
+    private bool IaUnlocked => IaLaunch.Unlocked(_iaLaunch.Launched, IaOverrideOn, !IaProviderNow.Proxy);
 
     private IaProvider IaProviderNow => IaProviders.Get(_settings.IaProvider is { Length: > 0 } p ? p : IaProviders.RafaId);
 
@@ -87,6 +98,170 @@ public partial class MainWindow
             var text = (ReportText.Text ?? "").Trim();
             OpenIa(text.Length > 0 ? text : null);
         };
+        ApplyIaGate();
+        _ = RefreshIaLaunchAsync(); // ao abrir: o servidor diz se o assistente já foi lançado
+    }
+
+    // ------------------------------------------------------------------ lançamento (o "em breve")
+
+    /// <summary>Pergunta ao servidor se o assistente foi lançado (com cache; sem internet = não lançado) e aplica.</summary>
+    private Task RefreshIaLaunchAsync()
+    {
+        if (PreviewMode || !_iaLaunch.Stale(DateTime.UtcNow)) return Task.CompletedTask;
+        if (!Online.Enabled(_cfg)) { _iaLaunch.Set(null, DateTime.UtcNow); ApplyIaGate(); return Task.CompletedTask; }
+        if (_iaLaunchCheck is { IsCompleted: false } running) return running;
+        return _iaLaunchCheck = Check();
+
+        async Task Check()
+        {
+            IaProxyStatus? st = null;
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                st = await IaHttp.ProxyStatusAsync(_cfg.OnlineUrl, cts.Token);
+            }
+            catch { /* sem internet ou servidor fora do ar: não lançado */ }
+            _iaLaunch.Set(st, DateTime.UtcNow);
+            ApplyIaGate();
+        }
+    }
+
+    /// <summary>O que muda com o lançamento: o selo EM BREVE, a aba das Configurações, os "Perguntar à IA" e a página.</summary>
+    private void ApplyIaGate()
+    {
+        var on = IaUnlocked;
+        IaSoonBadge.IsVisible = IaSoonDot.IsVisible = !on;
+        ToolTip.SetTip(NavIaBtn, on ? T("Ajuda: o assistente de IA olha a pasta do jogo, os logs e o seu PC e sugere o que fazer")
+                                    : T("Ajuda: o assistente de IA chega em breve"));
+        CrashAskIaBtn.IsVisible = ReportsAskIaBtn.IsVisible = on;
+        var tab = IaLaunch.ConfigTabVisible(_iaLaunch.Launched, IaOverrideOn);
+        if (FoldersTabIa.IsVisible != tab)
+        {
+            FoldersTabIa.IsVisible = tab;
+            if (!tab && _foldersTab == "ia") _foldersTab = "geral";
+            ApplyFoldersNav();
+        }
+        if (IaOverlay.IsVisible) ShowIaPageContent();
+    }
+
+    /// <summary>A AJUDA aberta: o assistente, ou o "em breve" enquanto não foi lançado.</summary>
+    private void ShowIaPageContent()
+    {
+        var on = IaUnlocked;
+        IaTeaser.IsVisible = !on;
+        if (!on)
+        {
+            if (IaTeaserPanel.Children.Count == 0) BuildIaTeaser();
+            return;
+        }
+        RefreshIaSide();
+        if (IaList.Children.Count == 0) RenderIaWelcome();
+        if (!IaConsented(IaProviderNow)) ShowIaConsent(info: false);
+    }
+
+    /// <summary>
+    /// O "em breve": o que o assistente vai fazer, a privacidade e, enquanto isso, o suporte de sempre (REPORTAR e Discord).
+    /// </summary>
+    private void BuildIaTeaser()
+    {
+        var panel = IaTeaserPanel;
+        panel.Children.Clear();
+        var pink = Color.Parse("#FF6A95");
+
+        var kicker = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
+        kicker.Children.Add(new Border
+        {
+            Background = new SolidColorBrush(Color.Parse("#26FF2A6D")), BorderBrush = new SolidColorBrush(Color.Parse("#73FF6A95")), BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 2), VerticalAlignment = VerticalAlignment.Center,
+            Child = new TextBlock { Text = T("EM BREVE"), FontSize = 10, FontWeight = FontWeight.Black, LetterSpacing = 1.2, Foreground = new SolidColorBrush(Color.Parse("#FF8AAE")) },
+        });
+        kicker.Children.Add(new TextBlock { Text = T("NOVO NA AJUDA"), FontSize = 10, FontWeight = FontWeight.ExtraBold, LetterSpacing = 1.2, Foreground = IaMuted, VerticalAlignment = VerticalAlignment.Center });
+        panel.Children.Add(kicker);
+
+        var head = new StackPanel { Spacing = 4 };
+        head.Children.Add(new TextBlock
+        {
+            Text = T("Assistente de IA — em breve"), FontFamily = new FontFamily("avares://LauncherDoRafa/Assets/Fonts#Bebas Neue"), FontSize = 44,
+            Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, -4, 0, -4),
+        });
+        head.Children.Add(new TextBlock
+        {
+            Text = T("Um ajudante dentro do launcher que olha o problema com você e diz o que fazer, sem precisar entender de computador."),
+            FontSize = 12.5, Foreground = IaText2, TextWrapping = TextWrapping.Wrap, LineHeight = 19,
+        });
+        panel.Children.Add(head);
+
+        Border Icon(string data, Color c) => new()
+        {
+            Width = 34, Height = 34, CornerRadius = new CornerRadius(10), VerticalAlignment = VerticalAlignment.Top,
+            Background = new SolidColorBrush(Color.FromArgb(0x26, c.R, c.G, c.B)), BorderBrush = new SolidColorBrush(Color.FromArgb(0x4D, c.R, c.G, c.B)), BorderThickness = new Thickness(1),
+            Child = new Avalonia.Controls.Shapes.Path
+            {
+                Data = Geometry.Parse(data), Width = 16, Height = 16, Stretch = Stretch.Uniform, Stroke = new SolidColorBrush(c), StrokeThickness = 1.7,
+                StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            },
+        };
+        var features = new (string Icon, string Color, string Title, string Text)[]
+        {
+            ("M1,3 L6,3 L7.5,5 L15,5 L15,13 L1,13 Z M5,9 L11,9", "#FF6A95", T("Lê os logs e a pasta do jogo por você"), T("Nada de caçar arquivo: ele olha os logs dos ports, a pasta do jogo e o seu PC.")),
+            ("M2,1 L14,1 C15.1,1 16,1.9 16,3 L16,10 C16,11.1 15.1,12 14,12 L7,12 L3,15.5 L3,12 L2,12 C0.9,12 0,11.1 0,10 L0,3 C0,1.9 0.9,1 2,1 Z M4,5 L12,5 M4,8 L9,8", "#9B8CFF", T("Explica o erro em palavras simples"), T("O que aconteceu, por quê e o que fazer, sem código estranho.")),
+            ("M3,3 L13,3 C14.1,3 15,3.9 15,5 L15,11 C15,12.1 14.1,13 13,13 L3,13 C1.9,13 1,12.1 1,11 L1,5 C1,3.9 1.9,3 3,3 Z M5,8 L7,10 L11,6", "#7EF0BD", T("Sugere a correção como um botão"), T("Você confere e clica: nada muda sem a sua confirmação.")),
+            ("M1,2 L15,2 L15,11 L1,11 Z M5,14.5 L11,14.5 M8,11 L8,14.5", "#FFD166", T("Funciona com IA grátis ou no seu PC"), T("A IA grátis do launcher, a sua chave grátis ou um modelo rodando no próprio PC.")),
+        };
+        var grid = new Avalonia.Controls.Primitives.UniformGrid { Columns = 2, Margin = new Thickness(0, 2, -10, -10) };
+        foreach (var f in features)
+        {
+            var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,12,*") };
+            row.Children.Add(Icon(f.Icon, Color.Parse(f.Color)));
+            var texts = new StackPanel { Spacing = 3 };
+            texts.Children.Add(new TextBlock { Text = f.Title, FontSize = 12.5, FontWeight = FontWeight.Bold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap });
+            texts.Children.Add(new TextBlock { Text = f.Text, FontSize = 11, Foreground = IaMuted, TextWrapping = TextWrapping.Wrap, LineHeight = 16 });
+            Grid.SetColumn(texts, 2);
+            row.Children.Add(texts);
+            grid.Children.Add(new Border
+            {
+                Background = new SolidColorBrush(Color.Parse("#0FFFFFFF")), BorderBrush = new SolidColorBrush(Color.Parse("#17FFFFFF")), BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 12), Margin = new Thickness(0, 0, 10, 10), Child = row,
+            });
+        }
+        panel.Children.Add(grid);
+
+        var privacy = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,10,*") };
+        privacy.Children.Add(new Avalonia.Controls.Shapes.Path
+        {
+            Data = Geometry.Parse("M4,7 L4,5 C4,2.8 5.8,1 8,1 C10.2,1 12,2.8 12,5 L12,7 M3,7 L13,7 L13,15 L3,15 Z M8,10 L8,12"), Width = 14, Height = 14, Stretch = Stretch.Uniform,
+            Stroke = new SolidColorBrush(Color.Parse("#7EF0BD")), StrokeThickness = 1.7, StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round,
+            VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 1, 0, 0),
+        });
+        var privacyText = new TextBlock { FontSize = 11, Foreground = new SolidColorBrush(Color.Parse("#B3ABC2")), TextWrapping = TextWrapping.Wrap, LineHeight = 16 };
+        privacyText.Inlines!.Add(new Run(T("Privacidade:")) { FontWeight = FontWeight.Bold, Foreground = new SolidColorBrush(Color.Parse("#7EF0BD")) });
+        privacyText.Inlines.Add(new Run(" " + T("nada do seu nome, e-mail ou chaves sai do PC. Da pasta do jogo ele vê só nomes e tamanhos, você vê tudo o que ele leu e escolhe quem responde.")));
+        Grid.SetColumn(privacyText, 2);
+        privacy.Children.Add(privacyText);
+        panel.Children.Add(new Border
+        {
+            Background = new SolidColorBrush(Color.Parse("#127EF0BD")), BorderBrush = new SolidColorBrush(Color.Parse("#337EF0BD")), BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10), Child = privacy,
+        });
+
+        // enquanto isso: o suporte de sempre
+        var cta = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Margin = new Thickness(0, 2, 0, 0) };
+        var meanwhile = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+        meanwhile.Children.Add(new TextBlock { Text = T("ENQUANTO ISSO"), FontSize = 10, FontWeight = FontWeight.ExtraBold, LetterSpacing = 1.2, Foreground = new SolidColorBrush(pink) });
+        meanwhile.Children.Add(new TextBlock { Text = T("O suporte de sempre continua aqui: mande um report ou chame no Discord."), FontSize = 11.5, Foreground = IaText2, TextWrapping = TextWrapping.Wrap });
+        cta.Children.Add(meanwhile);
+        if (Online.Enabled(_cfg) || PreviewMode)
+        {
+            var report = new Button { Classes = { "mk1" }, Content = T("REPORTAR"), Height = 38, MinWidth = 110, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+            report.Click += (_, _) => { OpenPage(ReportsOverlay, OpenReports); ShowReportsTab("new"); };
+            Grid.SetColumn(report, 1);
+            cta.Children.Add(report);
+        }
+        var discord = new Button { Classes = { "mk2" }, Content = "DISCORD", Height = 38, MinWidth = 100, VerticalAlignment = VerticalAlignment.Center };
+        discord.Click += (_, _) => OpenUrl(_cfg.DiscordInvite);
+        Grid.SetColumn(discord, 2);
+        cta.Children.Add(discord);
+        panel.Children.Add(new Border { BorderBrush = new SolidColorBrush(Color.Parse("#14FFFFFF")), BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(0, 14, 0, 0), Child = cta });
     }
 
     /// <summary>Abre a página AJUDA. <paramref name="prefill"/> vai para a caixa de texto (a pessoa confere e manda).</summary>
@@ -95,10 +270,10 @@ public partial class MainWindow
         OpenPage(IaOverlay, () =>
         {
             IaOverlay.IsVisible = true;
-            RefreshIaSide();
-            if (IaList.Children.Count == 0) RenderIaWelcome();
-            if (!IaConsented(IaProviderNow)) ShowIaConsent(info: false);
+            ShowIaPageContent();
         });
+        _ = RefreshIaLaunchAsync(); // o cache venceu: pergunta de novo (lançou agora = troca o "em breve" pelo assistente)
+        if (!IaUnlocked) return;
         if (prefill is { Length: > 0 })
         {
             IaInput.Text = prefill.Length > 4000 ? prefill[..4000] : prefill;
@@ -437,6 +612,7 @@ public partial class MainWindow
     {
         text = text.Trim();
         if (text.Length == 0 || _iaBusy) return;
+        if (!IaUnlocked) { OpenIa(); return; } // ainda não lançado: o "em breve"
         if (!IaOverlay.IsVisible) OpenIa();
         var p = IaProviderNow;
         if (!IaConsented(p)) { _iaPending = text; ShowIaConsent(info: false); return; }
@@ -472,6 +648,14 @@ public partial class MainWindow
             foreach (var a in actions.DistinctBy(x => (x.Tipo, x.Port, x.Detalhe, x.Chave, x.Valor)).Take(4)) AddIaActionCard(a);
         }
         catch (IaError e) when (e.Code == "cancelado") { SetIaBusy(false); AddIaNote(T("Cancelado.")); }
+        catch (IaError e) when (e.Code == "em_breve")
+        {
+            // o servidor diz que ainda não foi lançado (o cache estava velho): volta para o "em breve"
+            SetIaBusy(false);
+            AddIaError(e);
+            _iaLaunch.MarkNotLaunched(DateTime.UtcNow);
+            ApplyIaGate();
+        }
         catch (OperationCanceledException) { SetIaBusy(false); AddIaNote(T("Cancelado.")); }
         catch (IaError e) { SetIaBusy(false); AddIaError(e); }
         catch (Exception ex) { SetIaBusy(false); AddIaError(new IaError("provedor", F("Deu um erro inesperado: {0}", IaPrivacy.StripSecrets(ex.Message)))); }
@@ -592,6 +776,7 @@ public partial class MainWindow
     /// <summary>O provedor sendo configurado (o mesmo da AJUDA).</summary>
     private void OpenIaConfig(string? provider = null)
     {
+        if (!IaLaunch.ConfigTabVisible(_iaLaunch.Launched, IaOverrideOn)) { OpenIa(); return; } // ainda não lançado
         if (provider is not null && provider != IaProviderNow.Id) { _settings.IaProvider = provider; _settings.Save(); }
         OpenPage(FoldersOverlay, OpenFolders);
         _foldersTab = "ia";
@@ -1088,6 +1273,15 @@ public partial class MainWindow
     /// <summary>As telas do assistente na prévia, com dados de exemplo (sem rede).</summary>
     private void DemoIa(string state)
     {
+        // "iaembreve": antes do lançamento (o padrão); as outras, como se o servidor já tivesse lançado
+        if (state != "iaembreve") _iaLaunch.Set(new IaProxyStatus(true, [], 20, 60, Lancado: true), DateTime.UtcNow);
+        ApplyIaGate();
+        if (state == "iaembreve")
+        {
+            DemoLibrary(collapsed: false); // o menu aberto, para aparecer o selo EM BREVE (com a biblioteca por baixo, que cabe)
+            OpenIa();
+            return;
+        }
         if (state == "iaconfig")
         {
             _settings.IaProvider = IaProviders.OpenRouterId;

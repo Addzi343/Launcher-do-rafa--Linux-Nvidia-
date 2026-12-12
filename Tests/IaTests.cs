@@ -55,7 +55,72 @@ static class IaTests
         Requests(check);
         Errors(check);
         Knowledge(check);
+        Launch(check);
+        await LaunchOverHttp(check);
         await Agent(check);
+    }
+
+    /// <summary>O lançamento (IaLaunch): o "lancado" do servidor, a liberação local, o cache e o sem internet.</summary>
+    static void Launch(Action<bool, string> check)
+    {
+        check(IaClient.ParseStatus("""{"ativo":true,"lancado":true,"modelos":[],"limite_hora":20,"limite_dia":60}""") is { Lancado: true, Ativo: true }, "launch: status with lancado true");
+        check(IaClient.ParseStatus("""{"ativo":true,"lancado":false,"modelos":[]}""") is { Lancado: false, Ativo: true }, "launch: status with lancado false");
+        check(IaClient.ParseStatus("""{"ativo":true,"modelos":["a"],"limite_hora":20,"limite_dia":60}""") is { Lancado: false, Ativo: true }, "launch: old server without lancado = not launched");
+        check(IaClient.ParseStatus("""{"ativo":true,"lancado":"sim"}""") is { Lancado: false }, "launch: lancado that is not a bool = not launched");
+        check(IaClient.ParseStatus("<html>") is null, "launch: unreadable status = null");
+
+        var e = IaError.FromHttp(503, """{"erro":"O assistente de IA chega em breve.","codigo":"em_breve"}""", null, proxy: true);
+        check(e.Code == "em_breve" && e.Status == 503 && e.Message == Tr.T("O assistente de IA chega em breve."), "launch: em_breve error from the proxy");
+        e = IaError.FromHttp(503, """{"codigo":"em_breve"}""", null, proxy: true);
+        check(e.Code == "em_breve" && e.Message.Length > 0, "launch: em_breve without text still has a message");
+        check(IaError.FromHttp(503, """{"codigo":"em_breve"}""", null, proxy: false).Code == "provedor", "launch: em_breve only counts from the launcher's server");
+
+        check(!IaLaunch.Unlocked(false, false), "gate: not launched, no override = teaser");
+        check(IaLaunch.Unlocked(true, false), "gate: server launched = assistant");
+        check(IaLaunch.Unlocked(false, true), "gate: local override = assistant");
+        check(IaLaunch.Unlocked(false, false, ownProvider: true) == !IaLaunch.OwnProvidersWaitForLaunch, "gate: own key / local AI follow OwnProvidersWaitForLaunch");
+        check(IaLaunch.ConfigTabVisible(false, false) == !IaLaunch.OwnProvidersWaitForLaunch && IaLaunch.ConfigTabVisible(true, false) && IaLaunch.ConfigTabVisible(false, true), "gate: settings tab");
+        check(IaLaunch.OwnProvidersWaitForLaunch, "gate: own providers wait for the launch (the whole feature lands together)");
+        check(!IaLaunch.Override(false, false, null) && !IaLaunch.Override(false, false, "0") && !IaLaunch.Override(false, false, ""), "override: off by default");
+        check(IaLaunch.Override(false, false, "1") && IaLaunch.Override(true, false, null) && IaLaunch.Override(false, true, null), "override: env, settings.json or launcher.json");
+        check(!new Settings().IaPreviewUnlocked && !new Config().IaPreviewUnlocked, "override: false in new settings and config");
+        check(!System.Text.Json.JsonSerializer.Serialize(new Settings()).Contains("IaPreviewUnlocked"), "override: hidden from settings.json while false");
+
+        var t0 = new DateTime(2026, 12, 12, 12, 0, 0, DateTimeKind.Utc);
+        var st = new IaLaunchState();
+        check(!st.Launched && st.Stale(t0), "cache: never asked = not launched, ask");
+        st.Set(new IaProxyStatus(true, [], 20, 60, Lancado: true), t0);
+        check(st.Launched && !st.Stale(t0.AddMinutes(4)) && st.Stale(t0.AddMinutes(5)), "cache: launched, valid for 5 minutes");
+        st.Set(new IaProxyStatus(true, [], 20, 60), t0);
+        check(!st.Launched, "cache: ativo but not lancado = not launched");
+        st.Set(null, t0);
+        check(!st.Launched && !st.Stale(t0.AddSeconds(30)) && st.Stale(t0.AddMinutes(1)), "cache: offline = not launched, asks again after 1 minute");
+        st.Set(new IaProxyStatus(true, [], 20, 60, Lancado: true), t0);
+        st.MarkNotLaunched(t0);
+        check(!st.Launched, "cache: an em_breve answer turns it off");
+    }
+
+    /// <summary>O status e o chat pelo HTTP (falso): lancado lido do servidor e o 503 em_breve virando IaError.</summary>
+    static async Task LaunchOverHttp(Action<bool, string> check)
+    {
+        var lancado = false;
+        var handler = new FakeHandler((req, _) => req.RequestUri!.AbsolutePath.EndsWith("/status")
+            ? (200, $$"""{"ativo":true,"lancado":{{(lancado ? "true" : "false")}},"modelos":["a"],"limite_hora":20,"limite_dia":60}""")
+            : lancado ? (200, Reply("Oi!")) : (503, """{"erro":"O assistente de IA chega em breve.","codigo":"em_breve"}"""));
+        var client = new IaClient(handler);
+        var st = await client.ProxyStatusAsync(Ctx.OnlineUrl, CancellationToken.None);
+        check(st is { Ativo: true, Lancado: false }, "launch http: status says not launched");
+        var rafa = new IaEndpoint(IaProviders.Rafa, "", null, "");
+        string? code = null;
+        try { await client.ChatAsync(rafa, Ctx, new JsonArray(IaMessages.User("oi")), null, CancellationToken.None); }
+        catch (IaError e) { code = e.Code; }
+        check(code == "em_breve", "launch http: chat before the launch = em_breve");
+        var test = await client.TestAsync(rafa, Ctx, CancellationToken.None);
+        check(!test.Ok && test.Message == Tr.T("O assistente de IA chega em breve."), "launch http: TEST CONNECTION says coming soon");
+        lancado = true;
+        check((await client.ProxyStatusAsync(Ctx.OnlineUrl, CancellationToken.None))?.Lancado == true, "launch http: status says launched");
+        var reply = await client.ChatAsync(rafa, Ctx, new JsonArray(IaMessages.User("oi")), null, CancellationToken.None);
+        check(reply.Content == "Oi!", "launch http: chat works after the launch");
     }
 
     static void Redaction(Action<bool, string> check)

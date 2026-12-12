@@ -351,6 +351,12 @@ public sealed class Settings
     public string IaCustomUrl { get; set; } = "";
     /// <summary>Os provedores para os quais a pessoa já aceitou mandar os dados (o cartão de consentimento do assistente).</summary>
     public HashSet<string> IaConsent { get; set; } = new();
+    /// <summary>
+    /// Escondido (só para testar): true abre o assistente de IA antes do lançamento (IaLaunch). Só vai para o arquivo
+    /// quando true: ponha "IaPreviewUnlocked": true no settings.json à mão (ou no launcher.json, ou LAUNCHERDORAFA_IA=1).
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IaPreviewUnlocked { get; set; }
     /// <summary>Código anônimo desta instalação para o contador de online (sorteado; não diz nada sobre a pessoa ou o PC).</summary>
     public string InstallId { get; set; } = "";
     /// <summary>O nome da pessoa nas salas do co-op (Coop). Vazio = "Amigo".</summary>

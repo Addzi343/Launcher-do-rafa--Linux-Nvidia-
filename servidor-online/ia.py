@@ -5,12 +5,16 @@ do servidor (OPENROUTER_API_KEY), tentando os modelos gratuitos em ordem. Para n
 qualquer coisa: o servidor põe a própria instrução na frente (só suporte do Launcher do Rafa / ports de GTA VI no PC),
 exige o código anônimo da instalação e tem teto por PC, por internet (IP) e no dia para todo mundo.
 
-  GET  /api/ia/status  -> {"ativo", "modelos", "limite_hora", "limite_dia"}
+  GET  /api/ia/status  -> {"ativo", "lancado", "modelos", "limite_hora", "limite_dia"}
   POST /api/ia/chat    {"pc", "launcher", "idioma", "messages": [...], "tools": [...]}
        200 -> {"choices": [{"message": {"role", "content", "tool_calls"?}, "finish_reason"}], "model",
                "restante_hora", "restante_dia"}
-       erro -> {"erro": "<mensagem para a pessoa>", "codigo": "pedido_invalido|grande_demais|limite|desligado|provedor"}
+       erro -> {"erro": "<mensagem para a pessoa>", "codigo": "pedido_invalido|grande_demais|limite|desligado|em_breve|provedor"}
                (o 429 leva "tentar_em": segundos)
+
+Lançamento: o launcher só mostra o assistente quando o status diz "lancado" (IA_LANCADO=1). Antes disso a página AJUDA
+mostra o "em breve" e o chat responde 503 em_breve (nem launcher antigo nem novo usa o repasse antes da hora). Assim o
+assistente liga pelo Easypanel, sem launcher novo.
 
 Privacidade: nada da conversa vai para log nem para o disco. O log tem só contas, o modelo, o tempo e o resultado.
 O disco (DATA_DIR/ia-contas.json) guarda só as contas do dia, com o PC e o IP em hash.
@@ -67,6 +71,7 @@ ERROS = {
     "limite_global": (429, "O assistente gratuito chegou ao limite de hoje para todo mundo. Tente de novo amanhã."),
     "ocupado": (429, "O assistente está ocupado agora. Tente de novo em alguns segundos."),
     "desligado": (503, "O assistente gratuito está desligado no momento."),
+    "em_breve": (503, "O assistente de IA chega em breve."),
     "provedor": (502, "A IA não respondeu agora. Tente de novo em alguns minutos."),
 }
 
@@ -91,6 +96,8 @@ def config():
     return {
         "chave": chave,
         "ativo": bool(chave) and not desligado,
+        # o lançamento: até IA_LANCADO=1 o launcher mostra o "em breve" e o chat recusa (independente da chave)
+        "lancado": os.environ.get("IA_LANCADO", "").strip() == "1",
         "modelos": modelos[:8],
         "base": (os.environ.get("IA_BASE_URL", "").strip() or URL_PADRAO).rstrip("/"),
         "hora": _env_int("IA_LIMITE_HORA", 20, 1),
@@ -104,7 +111,7 @@ def config():
 
 def status():
     c = config()
-    return {"ativo": c["ativo"], "modelos": c["modelos"], "limite_hora": c["hora"], "limite_dia": c["dia"]}
+    return {"ativo": c["ativo"], "lancado": c["lancado"], "modelos": c["modelos"], "limite_hora": c["hora"], "limite_dia": c["dia"]}
 
 
 # ---- as contas (no arquivo, para um deploy não zerar)
@@ -238,7 +245,7 @@ def painel():
         _carrega()
         hoje = _vira_o_dia(time.time())
         dias = [{"dia": d, **v} for d, v in sorted(_dados["dias"].items(), reverse=True)]
-        return {"ativo": c["ativo"], "chave": bool(c["chave"]), "desligado": os.environ.get("IA_DESLIGADO", "") == "1",
+        return {"ativo": c["ativo"], "lancado": c["lancado"], "chave": bool(c["chave"]), "desligado": os.environ.get("IA_DESLIGADO", "") == "1",
                 "modelos": c["modelos"],
                 "limites": {"hora": c["hora"], "dia": c["dia"], "ip_hora": c["ip_hora"], "ip_dia": c["ip_dia"],
                             "global_dia": c["global"]},
@@ -389,6 +396,8 @@ def _fala_de_ferramentas(texto):
 def chat(data, ip):
     """POST /api/ia/chat com o corpo já lido em JSON. -> (status, objeto)."""
     c = config()
+    if not c["lancado"]:
+        return _erro("em_breve")
     if not c["ativo"]:
         return _erro("desligado")
     ok, erro = valida(data)

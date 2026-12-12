@@ -992,7 +992,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def ia_chat(self):
         """POST /api/ia/chat: o assistente do launcher (ia.py). Grande demais dá 413, não 400."""
-        if not ia.config()["ativo"]:
+        c = ia.config()
+        if not (c["ativo"] and c["lancado"]):  # desligado ou ainda "em breve": recusa sem ler o corpo
             self.close_connection = True  # o corpo não foi lido
             self.reply(*ia.chat(None, ""))
             return

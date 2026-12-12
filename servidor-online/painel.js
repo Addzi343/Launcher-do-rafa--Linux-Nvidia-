@@ -466,7 +466,8 @@ function viewIA() {
     document.getElementById("c-ia").textContent = h.pedidos || "";
     const kpi = (label, value, sub, tone) => el("div", { class: "card kpi t-" + (tone || "plain") },
       el("div", { class: "l", text: label }), el("div", { class: "v", text: value }), sub ? el("div", { class: "d muted", text: sub }) : null);
-    const estado = d.ativo ? "LIGADO" : d.desligado ? "DESLIGADO (IA_DESLIGADO=1)" : "DESLIGADO (falta OPENROUTER_API_KEY)";
+    const estado = (d.ativo ? "LIGADO" : d.desligado ? "DESLIGADO (IA_DESLIGADO=1)" : "DESLIGADO (falta OPENROUTER_API_KEY)") +
+      (d.lancado ? "" : " · AINDA NÃO LANÇADO: o launcher mostra \"em breve\" (IA_LANCADO=1 para lançar)");
     const kpis = el("div", { class: "grid kpis", style: "margin-bottom:14px" },
       kpi("HOJE", fmt(h.pedidos), `${fmt(h.global_usado)} de ${fmt(L.global_dia)} no dia para todo mundo · ${fmt(h.pcs)} PCs`, "brand"),
       kpi("RESPONDIDOS", fmt(h.ok), h.ok ? `${fmt(Math.round(h.ms / h.ok))} ms em média` : null, "good"),
