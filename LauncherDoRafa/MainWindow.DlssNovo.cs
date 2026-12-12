@@ -40,7 +40,9 @@ public partial class MainWindow
         {
             switch (port)
             {
-                case "nvidia": list.Add(VictorySettings.Home); break; // o Victory NVIDIA fica solto na pasta do jogo: só a pasta de dados dele
+                // o Victory NVIDIA fica solto na pasta do jogo: o DLSS dele vem para %LOCALAPPDATA%\victory\nvidia-sdk (como o
+                // Darner, que é ele com outro nome: nvidia_home no play.rs), não a pasta de dados inteira (o cache é grande)
+                case "nvidia": list.Add(System.IO.Path.Combine(VictorySettings.Home, "nvidia-sdk")); break;
                 case "sixmoon": list.Add(Sixmoon.Home); break;
                 case Donnie.Key: list.Add(Donnie.Home); break;
                 case Darner.Key: list.Add(Darner.StreamlineDir); break;
