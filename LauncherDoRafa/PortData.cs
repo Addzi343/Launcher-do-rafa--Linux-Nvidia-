@@ -198,15 +198,21 @@ public static class PortData
     {
         long freed = 0;
         if (!Directory.Exists(dir)) return freed;
-        foreach (var f in new DirectoryInfo(dir).EnumerateFiles("*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }))
+        // uma junção (o cache do Windows levado para outro disco, SystemCacheMove): apaga o que tem do outro lado, nunca a
+        // junção nem a pasta escolhida lá; as subpastas que são junção saem sem entrar nelas (o Directory.Delete não segue)
+        try
         {
-            try { var len = f.Length; f.IsReadOnly = false; f.Delete(); freed += len; }
-            catch { /* em uso: fica */ }
+            foreach (var f in new DirectoryInfo(dir).EnumerateFiles("*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }))
+            {
+                try { var len = f.Length; f.IsReadOnly = false; f.Delete(); freed += len; }
+                catch { /* em uso: fica */ }
+            }
+            foreach (var d in Directory.GetDirectories(dir).OrderByDescending(d => d.Length))
+            {
+                try { Directory.Delete(d, recursive: true); } catch { /* sobrou algo em uso */ }
+            }
         }
-        foreach (var d in Directory.GetDirectories(dir).OrderByDescending(d => d.Length))
-        {
-            try { Directory.Delete(d, recursive: true); } catch { /* sobrou algo em uso */ }
-        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* a junção aponta para um disco que não está lá */ }
         return freed;
     });
 

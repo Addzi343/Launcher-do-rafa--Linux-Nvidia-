@@ -9198,6 +9198,9 @@ public partial class MainWindow : Window
                 SetPrimary(T("JOGAR"), PlayIcon, null);
                 OpenInstall(firstTime: true);
                 break;
+            case "cachedisco" or "cachemovido":
+                DemoCacheDisk(state);
+                break;
             case "folders":
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
                 Progress.IsVisible = false;
