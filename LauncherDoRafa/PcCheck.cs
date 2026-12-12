@@ -37,9 +37,6 @@ public static class PcCheck
     /// </summary>
     private static IEnumerable<PcItem> BelobugNeeds(string gpuName, bool amdCard)
     {
-        if (!System.Runtime.Intrinsics.X86.Avx2.IsSupported)
-            yield return new PcItem("bb-avx2", PcItem.Bad, Tr.T("Processador sem AVX2"),
-                Tr.F("O {0} precisa de um processador com AVX2 (Intel de 4ª geração ou AMD Ryzen em diante). Neste PC ele não abre.", "Belobug"));
         if (RamGb() is { } ram)
             yield return ram < 31
                 ? new PcItem("bb-ram", PcItem.Bad, Tr.T("Pouca RAM para o Belobug"), Tr.F("{0} GB de RAM: o Belobug usa uns 30 GB e o autor recomenda 64 por enquanto. Com menos de 32 ele fecha por falta de memória; deixe a memória virtual bem grande num SSD ou escolha outro port.", ram), FixAction.VirtualMemory, Tr.T("AJUSTAR A MEMÓRIA VIRTUAL"))
@@ -103,6 +100,9 @@ public static class PcCheck
         else if (port is "nvidia" or "sixmoon" or Donnie.Key or Darner.Key or "foxhound" or JaxeNvidia.Key or SandBar.Key or Turing.Key && amdCard && !nvCard)
             items.Add(new PcItem("port", PcItem.Warn, Tr.T("Port para outra placa"), Tr.T("Este port é feito para NVIDIA: numa placa AMD o driver dela costuma cair ao montar os shaders. Com AMD, o recomendado é o VIctory AMD (o port AMD que menos cai pelos dados do launcher)."), FixAction.ChangePort, Tr.T("TROCAR PARA AMD")));
 
+        // AVX2: o próprio jogo exige, em todos os ports (antes só alguns conferiam)
+        if (Avx2Item(System.Runtime.Intrinsics.X86.Avx2.IsSupported) is { } avx2) items.Add(avx2);
+
         // o Controle Inteligente de Aplicativos barra a cópia do jogo que todo port prepara (sem assinatura digital)
         if (SmartAppControl() is { } sac) items.Add(sac);
 
@@ -144,8 +144,8 @@ public static class PcCheck
                 : owRam < 31
                     ? new PcItem("ow-ram", PcItem.Warn, Tr.T("RAM abaixo do que o Old Wolf pede"), Tr.F("{0} GB de RAM: o Old Wolf pede 32. Deixe a memória virtual ligada num SSD, com 24 GB ou mais (RAM + memória virtual: 40 GB ou mais), e feche o que pesa antes de jogar.", owRam), FixAction.VirtualMemory, Tr.T("AJUSTAR A MEMÓRIA VIRTUAL"))
                     : new PcItem("ow-ram", PcItem.Ok, Tr.T("RAM para o Old Wolf"), Tr.F("{0} GB de RAM (ele pede 32).", owRam)));
-        // o pacote é compilado para x86-64-v3 (AVX2, BMI2 e FMA) desde a V1.4
-        if (port == Bogdy.Key && !(System.Runtime.Intrinsics.X86.Avx2.IsSupported && System.Runtime.Intrinsics.X86.Bmi2.IsSupported && System.Runtime.Intrinsics.X86.Fma.IsSupported))
+        // o pacote é compilado para x86-64-v3 (AVX2, BMI2 e FMA) desde a V1.4; sem AVX2, o item de todos os ports já diz
+        if (port == Bogdy.Key && System.Runtime.Intrinsics.X86.Avx2.IsSupported && !(System.Runtime.Intrinsics.X86.Bmi2.IsSupported && System.Runtime.Intrinsics.X86.Fma.IsSupported))
             items.Add(new PcItem("bg-avx2", PcItem.Bad, Tr.T("Processador sem AVX2"),
                 Tr.F("O {0} precisa de um processador com AVX2 (Intel de 4ª geração ou AMD Ryzen em diante). Neste PC ele não abre.", Bogdy.Name)));
         if (port == Belobug.Key) items.AddRange(BelobugNeeds(gpuName, amdCard));
@@ -153,10 +153,6 @@ public static class PcCheck
         if (port == SandBar.Key) items.AddRange(SandBarNeeds(gpuName, nvCard));
         if (port == MiniVi.Key) items.AddRange(MiniViNeeds());
         if (port == Turing.Key) items.AddRange(TuringNeeds(gpuName, nvCard));
-        // o Darner confere sozinho e não abre num processador sem AVX2 (README dele; as placas sem mesh shaders já estão acima)
-        if (port == Darner.Key && !System.Runtime.Intrinsics.X86.Avx2.IsSupported)
-            items.Add(new PcItem("darner-avx2", PcItem.Bad, Tr.T("Processador sem AVX2"),
-                Tr.F("O {0} precisa de um processador com AVX2 (Intel de 4ª geração ou AMD Ryzen em diante). Neste PC ele não abre.", "Darner")));
 
         // Frame Generation ligado: precisa do agendamento de GPU acelerado por hardware
         if (frameGen && HardwareScheduling() is false)
@@ -187,6 +183,8 @@ public static class PcCheck
 
         // arquivos do jogo (.rpf) cortados, zerados ou duplicados: o jogo para ao conferir os dados na abertura
         if (gameDir is not null && GameFiles(gameDir) is { } files) items.Add(files);
+        // o .exe sem os .rpf ao lado: onde eles estão (download pela metade, .zip não extraído, outra pasta)
+        if (gameDir is not null && MissingArchives(gameDir) is { } archives) items.Add(archives);
         // o SHA-256 do jogo e das DLLs contra a versão 1.0.2.1 (a lista do Whiplash Launcher): outra versão ou dump corrompido
         if (gameDir is not null && GameHashCheck.Item(gameDir) is { } hashes) items.Add(hashes);
 
@@ -284,6 +282,24 @@ public static class PcCheck
         catch { return null; }
     }
 
+    /// <summary>
+    /// O game_scarlett_master.exe está na pasta e os .rpf não (o port para com "N of the game's archives are not
+    /// beside ..."): o que GameLocator.WhereAreArchives achou e o que fazer. null = tem os .rpf ou não achou o motivo.
+    /// </summary>
+    public static PcItem? MissingArchives(string gameDir)
+    {
+        if (GameLocator.WhereAreArchives(gameDir) is not { } where) return null;
+        var (fix, label) = GameLocator.WhereAreArchivesFix(where);
+        // "folder" com ESCOLHER OUTRA PASTA abre a escolha da pasta direto
+        return new PcItem(fix == FixAction.ChangeFolder ? "folder" : "gamefiles", PcItem.Bad, Tr.T("Os arquivos .rpf do jogo não estão na pasta"),
+            GameLocator.WhereAreArchivesAdvice(where), fix, label);
+    }
+
+    /// <summary>O processador sem AVX2: o jogo exige, em qualquer port. null = tem.</summary>
+    public static PcItem? Avx2Item(bool supported) => supported ? null
+        : new PcItem("avx2", PcItem.Bad, Tr.T("Processador sem AVX2"),
+            Tr.T("O processador deste PC não tem AVX2, que o jogo exige. Nenhum ajuste ou port resolve: é preciso um processador com AVX2 (Intel Core de 4ª geração ou mais novo, ou AMD Ryzen)."));
+
     // ------------------------------------------------------------------ Controle Inteligente de Aplicativos
 
     /// <summary>
@@ -346,10 +362,6 @@ public static class PcCheck
                     ? new PcItem("rev-ram", PcItem.Warn, Tr.T("RAM no mínimo do ReVIctory"),
                         Tr.F("{0} GB de RAM: é o mínimo do ReVIctory (o autor recomenda 64 GB). Feche o navegador, o Discord e gravadores de tela antes de jogar: eles tiram memória da placa e do jogo.", ram))
                     : new PcItem("rev-ram", PcItem.Ok, Tr.T("RAM para o ReVIctory"), Tr.F("{0} GB de RAM (ele pede 32 GB, recomenda 64).", ram));
-        if (!System.Runtime.Intrinsics.X86.Avx2.IsSupported)
-            yield return new PcItem("rev-avx2", PcItem.Bad, Tr.T("Processador sem AVX2"),
-                Tr.T("O ReVIctory precisa de um processador com AVX2 (Intel de 4ª geração ou AMD Ryzen em diante). Neste PC ele não abre."),
-                FixAction.ChangePort, Tr.T("TROCAR PARA AMD"));
         if (nvCard && !amdCard)
             yield return new PcItem("port", PcItem.Warn, Tr.T("Port feito para AMD"),
                 Tr.T("O ReVIctory é feito e testado em placas AMD RX 9000. Em outras placas pode funcionar, mas ninguém testou: para NVIDIA, o recomendado é o Victory NVIDIA ou o sixmoon."),
@@ -369,9 +381,6 @@ public static class PcCheck
     /// </summary>
     private static IEnumerable<PcItem> SandBarNeeds(string gpuName, bool nvCard)
     {
-        if (!System.Runtime.Intrinsics.X86.Avx2.IsSupported)
-            yield return new PcItem("sb-avx2", PcItem.Bad, Tr.T("Processador sem AVX2"),
-                Tr.T("O SandBar precisa de um processador com AVX2 (Intel de 4ª geração ou AMD Ryzen em diante). Neste PC ele não abre."));
         if (RamGb() is { } ram)
             yield return ram < 31
                 ? new PcItem("sb-ram", PcItem.Warn, Tr.T("Pouca RAM para o SandBar"),
@@ -404,9 +413,6 @@ public static class PcCheck
     /// </summary>
     private static IEnumerable<PcItem> MiniViNeeds()
     {
-        if (!System.Runtime.Intrinsics.X86.Avx2.IsSupported)
-            yield return new PcItem("mv-avx2", PcItem.Bad, Tr.T("Processador sem AVX2"),
-                Tr.F("O {0} precisa de um processador com AVX2 (Intel de 4ª geração ou AMD Ryzen em diante). Neste PC ele não abre.", "MiniXS"));
         if (RamGb() is { } ram)
             yield return ram < 15
                 ? new PcItem("mv-ram", PcItem.Warn, Tr.T("Pouca RAM para o MiniXS"),
@@ -437,9 +443,6 @@ public static class PcCheck
     /// </summary>
     private static IEnumerable<PcItem> TuringNeeds(string gpuName, bool nvCard)
     {
-        if (!System.Runtime.Intrinsics.X86.Avx2.IsSupported)
-            yield return new PcItem("tu-avx2", PcItem.Bad, Tr.T("Processador sem AVX2"),
-                Tr.F("O {0} precisa de um processador com AVX2 (Intel de 4ª geração ou AMD Ryzen em diante). Neste PC ele não abre.", "Turing"));
         var fix = (FixAction.VirtualMemory, Tr.T("AJUSTAR A MEMÓRIA VIRTUAL"));
         if (RamGb() is { } ram)
         {
@@ -483,10 +486,6 @@ public static class PcCheck
         var nv = port == Whiplash.NvidiaKey;
         // The v2 package is compiled for portable x86-64, with runtime SIMD detection.
         var v2 = dataDir is not null && Path.GetFullPath(dataDir).TrimEnd('\\', '/').Equals(Path.Combine(WhiplashV2.Home(port), "data"), StringComparison.OrdinalIgnoreCase);
-        var name = nv ? "Whiplash NVIDIA" : "Whiplash AMD";
-        if (!v2 && !System.Runtime.Intrinsics.X86.Avx2.IsSupported)
-            yield return new PcItem("whip-avx2", PcItem.Bad, Tr.T("Processador sem AVX2"),
-                Tr.F("O {0} precisa de um processador com AVX2 (Intel de 4ª geração ou AMD Ryzen em diante). Neste PC ele não abre.", name));
         if (!v2 && RamGb() is { } ram)
             yield return nv
                 ? ram < 31

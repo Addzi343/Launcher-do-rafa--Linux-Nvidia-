@@ -17,6 +17,8 @@ public partial class MainWindow
     private List<PcItem> _pcItems = new();
     private int _pcCheckRun;
     private FixAction _statusFix, _preloadFix;
+    /// <summary>O port do "TROCAR" do aviso no status (KnownProblem.PortTarget). null = o que ChangePortTarget escolhe.</summary>
+    private string? _statusPortTarget;
 
     private void SetupChecks()
     {
@@ -31,7 +33,7 @@ public partial class MainWindow
             PcCheckOverlay.IsVisible = false;
             await LaunchAsync();
         };
-        StatusActionBtn.Click += async (_, _) => await DoFixAsync(_statusFix);
+        StatusActionBtn.Click += async (_, _) => await DoFixAsync(_statusFix, _statusPortTarget);
         PreloadFixBtn.Click += async (_, _) => await DoFixAsync(_preloadFix);
     }
 
@@ -371,11 +373,13 @@ public partial class MainWindow
             FixAction.PresetPerformance, F("USAR O PRESET {0}", T("Desempenho").ToUpper(Tr.Culture))),
     ];
 
-    /// <summary>Prévia "pccheckpasta": os avisos da pasta do jogo (a de um port, o OneDrive) e a RAM com a integrada reservando.</summary>
+    /// <summary>Prévia "pccheckpasta": os avisos da pasta do jogo (a de um port, os .rpf em outra pasta, o OneDrive) e a RAM com a integrada reservando.</summary>
     private List<PcItem> DemoFolderPcItems() =>
     [
         new("folder", PcItem.Bad, T("A pasta escolhida não é a do jogo"),
             GameLocator.WrongFolderAdvice((@"E:\Games\GTA VI\Launcher do Rafa\sixmoon", @"E:\Games\GTA VI")), FixAction.ChangeFolder, T("ESCOLHER OUTRA PASTA")),
+        new("folder", PcItem.Bad, T("Os arquivos .rpf do jogo não estão na pasta"),
+            GameLocator.WhereAreArchivesAdvice(new("subpasta", @"D:\Jogos\GTA VI\GTA VI")), FixAction.ChangeFolder, T("ESCOLHER OUTRA PASTA")),
         PcCheck.OneDriveItem(true, 0),
         PcCheck.LowRam(7),
         new("mesh", PcItem.Ok, T("Placa compatível"), F("A {0} tem mesh shaders.", "NVIDIA GeForce RTX 3060")),
@@ -386,6 +390,7 @@ public partial class MainWindow
     private void ShowStatusAction(FixAction fix, string label)
     {
         _statusFix = fix;
+        _statusPortTarget = null;
         StatusActionBtn.Content = label;
         StatusActionBtn.IsVisible = fix != FixAction.None && label.Length > 0;
     }
@@ -400,7 +405,7 @@ public partial class MainWindow
         if (known is not null) PreloadErrorText.Text = (error ?? "") + "\n\n" + known.Advice;
     }
 
-    private async Task DoFixAsync(FixAction fix)
+    private async Task DoFixAsync(FixAction fix, string? portTarget = null)
     {
         switch (fix)
         {
@@ -477,7 +482,7 @@ public partial class MainWindow
                 // 98% e 92% sem cair; o XEN tinha muitos "não abriu" e o cool_fox cai em quase metade das partidas)
                 // pela placa do PC, não pela marca do port: no Whiplash AMD numa placa AMD (sem RAM, Windows 10) o botão
                 // "TROCAR PARA AMD" ia para o Victory NVIDIA, porque o port já era "de AMD"
-                var changeTo = ChangePortTarget();
+                var changeTo = portTarget is { Length: > 0 } && portTarget != PortKey ? portTarget : ChangePortTarget();
                 if (Larp.IsAlpha(changeTo)) { _settings.DonnieAlphaFlavor = changeTo == Larp.AlphaAmdKey ? "amd" : "nvidia"; _settings.Save(); } // o botão DONNIE ALPHA lembra a troca
                 await SwitchVendorAsync(changeTo);
                 break;
@@ -528,7 +533,7 @@ public partial class MainWindow
         : SuggestedGpu() switch
     {
         // o Donnie e o larp trocam de pacote (NVIDIA <-> AMD), os outros vão para o port da marca que menos cai
-        "amd" => PortKey == Donnie.Key ? Donnie.AmdKey : PortKey is Larp.Key or Larp.DilihKey or Larp.VodkaKey or Larp.Sixmoon3Key ? Larp.AmdKey : PortKey == Larp.AlphaKey ? Larp.AlphaAmdKey : PortKey == "vamd" ? "amd" : "vamd",
+        "amd" => PortKey == Donnie.Key ? Donnie.AmdKey : PortKey == Larp.VodkaKey ? Larp.SherexKey : PortKey is Larp.Key or Larp.DilihKey or Larp.Sixmoon3Key ? Larp.AmdKey : PortKey == Larp.AlphaKey ? Larp.AlphaAmdKey : PortKey == "vamd" ? "amd" : "vamd",
         "nvidia" => PortKey == Donnie.AmdKey ? Donnie.Key : PortKey == Larp.AlphaAmdKey ? Larp.AlphaKey : PortKey is Larp.AmdKey or Larp.IceKey ? Larp.Key : PortKey == Larp.SherexKey ? Larp.VodkaKey : PortKey == Larp.GellhornKey ? Larp.Key : PortKey == "nvidia" ? Donnie.Key : "nvidia",
         _ => PortVendor == "amd" ? "nvidia" : "vamd",
     };

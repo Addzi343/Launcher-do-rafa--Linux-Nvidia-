@@ -273,6 +273,7 @@ public partial class MainWindow : Window
         InitPortWatchNudge();
         InitMural();
         InitCoop();
+        InitIa();
         InitVideos();
         // a primeira tela é a do port de sempre (pedido do Rafa no teste do redesign); sem a pasta do jogo ainda
         // (primeira vez), a biblioteca, para escolher
@@ -3067,7 +3068,7 @@ public partial class MainWindow : Window
     /// </summary>
     private void ShowKnownProblem(KnownProblem p)
     {
-        if (IsVisible && !_inBackground) { SetStatus("⚠ " + p.Advice, Yellow); ShowStatusAction(p.Fix, p.FixLabel); }
+        if (IsVisible && !_inBackground) { SetStatus("⚠ " + p.Advice, Yellow); ShowStatusAction(p.Fix, p.FixLabel); _statusPortTarget = p.PortTarget; }
         else { _settings.PendingTip = p.Advice; _settings.PendingTipFix = p.Fix; _settings.PendingTipFixLabel = p.FixLabel; _settings.Save(); }
     }
 
@@ -3201,10 +3202,18 @@ public partial class MainWindow : Window
                 if (code == 0 && crash is not null && !ErrorReports.HardCrash(crash)) crash = null;
                 else if (crash is null && ErrorReports.CrashExitCode(code))
                 {
-                    var console = File.Exists(GameLogFile(port)) && File.GetLastWriteTime(GameLogFile(port)) >= started.AddSeconds(-5)
-                        ? ErrorReports.CrashLine(GameLogFile(port)) : null;
-                    crash = console ?? ErrorReports.ExitCodeText(code);
-                    if (console is not null) fresh = GameLogFile(port);
+                    var consoleFile = File.Exists(GameLogFile(port)) && File.GetLastWriteTime(GameLogFile(port)) >= started.AddSeconds(-5)
+                        ? GameLogFile(port) : null;
+                    var console = consoleFile is null ? null : ErrorReports.CrashLine(consoleFile);
+                    // só o código de saída: o motivo pode estar numa linha que não parece queda ("the host device has no
+                    // D3D12 enhanced barriers", "LLVM ERROR: out of memory"), no log da partida ou no do terminal
+                    string? cause = null, causeFile = null;
+                    if (console is null)
+                        foreach (var f in new[] { fresh, consoleFile })
+                            if (ErrorReports.ExitOnlyCause(f) is { } c) { cause = c; causeFile = f; break; }
+                    crash = console ?? cause ?? ErrorReports.ExitCodeText(code);
+                    if (console is not null) fresh = consoleFile;
+                    else if (causeFile is not null) fresh = causeFile;
                 }
             }
             // queda grave que só foi para o terminal (o arquivo do JOGAR), com uma saída que não parece queda: o
@@ -3248,7 +3257,7 @@ public partial class MainWindow : Window
                 crash = said;
                 fresh = GameLogFile(port);
             }
-            var known = ErrorReports.Classify(crash, fresh);
+            var known = ErrorReports.ForPort(port, GpuInfo.Current, crash, ErrorReports.Classify(crash, fresh));
             known = LarpAdvice(port, known, fresh);
             _settings.LogCheckedUntil[port] = DateTime.Now;
             _settings.PortUsedAt[port] = DateTime.Now; // jogou: vai para o começo da biblioteca
@@ -3277,7 +3286,7 @@ public partial class MainWindow : Window
                 if (r is not null) Report(r with { PortKey = port, Version = version, Known = known?.Code,
                                                    GameSettings = settingsNow, ModMenuOn = withMods, Minutes = played.TotalMinutes });
                 var modTip = r is null ? "" : ExtraModsCrashTip(port);
-                if (modTip.Length > 0) ShowKnownProblem(new KnownProblem("mod_extra", known is null ? modTip : modTip + " " + known.Advice, known?.Fix ?? FixAction.None, known?.FixLabel ?? ""));
+                if (modTip.Length > 0) ShowKnownProblem(new KnownProblem("mod_extra", known is null ? modTip : modTip + " " + known.Advice, known?.Fix ?? FixAction.None, known?.FixLabel ?? "") { PortTarget = known?.PortTarget });
                 else if (known is not null) ShowKnownProblem(known);
                 // o mod menu ligou (os atalhos F5 a F9 funcionam), mas o menu não apareceu na tela: diz o porquê e o que fazer
                 else if (menuInvisible && r is null)
@@ -3326,7 +3335,7 @@ public partial class MainWindow : Window
                 var rec = _settings.InstalledFor(_settings.GamePath, port);
                 var name = port switch { "amd" => "RAZDA4A XEN", "sixmoon" => "sixmoon", Donnie.Key => "Donnie", Donnie.AmdKey => "Donnie AMD", Darner.Key => "Darner", "coolfox" => "cool_fox", "foxhound" => "foxhound", "vamd" => "VIctory AMD", "mandy" => "mandy", JaxeNvidia.Key => "jaxe NVIDIA", "scarlett" => "ScarlettPort", "revictory" => "ReVIctory", OldWolf.Key => "Old Wolf", Belobug.Key => "Belobug", Bogdy.Key => Bogdy.Name, Larp.Key => "larp", Larp.AmdKey => "larp AMD", Larp.IceKey => "larp iceboerg", Larp.DilihKey => "larp DILIH", Larp.VodkaKey => "VODKA", Larp.ClancyKey => "Clancy", Larp.GellhornKey => "Port Gellhorn", Larp.SherexKey => "Sherex AMD", Larp.Coop4Key => "4 Players Co-op", Larp.Sixmoon3Key => "sixmoon 3", Larp.AlphaKey => "Donnie Alpha", Larp.AlphaAmdKey => "Donnie Alpha AMD", SandBar.Key => "SandBar", MiniVi.Key => "MiniXS", Turing.Key => "Turing", Leila.Key => "Leila", Whiplash.AmdKey => "Whiplash AMD", Whiplash.NvidiaKey => "Whiplash NVIDIA", "xmem" => "VIctory xmem", LarpXmem.Key => LarpXmem.Name, _ => "Victory NVIDIA" };
                 var portName = rec?.Tag is { Length: > 0 } t ? $"{name} {t}" : name;
-                var known = LarpAdvice(port, ErrorReports.Classify(crash, log), log);
+                var known = LarpAdvice(port, ErrorReports.ForPort(port, GpuInfo.Current, crash, ErrorReports.Classify(crash, log)), log);
                 var session = new SessionReport("caiu", port, rec?.Tag ?? "", 0, null, null, known?.Code);
                 _ = ErrorReports.SendSessionAsync(_settings, _cfg, session); // conta como partida que caiu
                 Avalonia.Threading.Dispatcher.UIThread.Post(() =>
@@ -8760,6 +8769,7 @@ public partial class MainWindow : Window
 
     public void DemoState(string state)
     {
+        if (state.StartsWith("ia", StringComparison.Ordinal)) state = "larp" + state; // "ia", "iaconfig"...: a AJUDA com o larp escolhido
         _demoWhiplashV2 = state.StartsWith("whipamdv2", StringComparison.Ordinal) || state.StartsWith("whipnvv2", StringComparison.Ordinal);
         if (_demoWhiplashV2) state = state.Replace("whipamdv2", "whipamd", StringComparison.Ordinal).Replace("whipnvv2", "whipnv", StringComparison.Ordinal);
         // "darnernovo", "darnernovosettings": o Darner da base nova (abre com o "run"; as opções ficam no F1 do jogo)
@@ -9331,6 +9341,12 @@ public partial class MainWindow : Window
                 Progress.IsVisible = false;
                 SetPrimary(T("JOGAR"), PlayIcon, null);
                 DemoCoop(state == "coopsala");
+                break;
+            case "ia" or "iaconsentimento" or "iaconfig" or "iaacao" or "iaembreve": // a AJUDA (o assistente de IA), com o larp escolhido
+                SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
+                Progress.IsVisible = false;
+                SetPrimary(T("JOGAR"), PlayIcon, null);
+                DemoIa(state);
                 break;
             case "mural":
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);

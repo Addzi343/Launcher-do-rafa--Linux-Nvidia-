@@ -362,7 +362,7 @@ public partial class MainWindow
         if (known is { Fix: not FixAction.None } kf)
         {
             CrashFixText.Text = Cap(kf.FixLabel);
-            _crashFix = () => DoFixAsync(kf.Fix);
+            _crashFix = () => DoFixAsync(kf.Fix, kf.PortTarget);
         }
         else if (StatusAction2Btn.IsVisible)
         {
