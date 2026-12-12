@@ -84,7 +84,11 @@ public static class GameLocator
                 && (full.Equals(ld, StringComparison.OrdinalIgnoreCase) || full.StartsWith(ld + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
                 return true;
             if (!Directory.Exists(full)) return false;
-            return Directory.EnumerateFiles(full, "*.exe", SearchOption.TopDirectoryOnly).Select(Path.GetFileName)
+            // o programa do port ao lado ou em bin\ (o pacote de alguns ports traz o .exe em bin\larp.exe)
+            var bin = Path.Combine(full, "bin");
+            return Directory.EnumerateFiles(full, "*.exe", SearchOption.TopDirectoryOnly)
+                .Concat(Directory.Exists(bin) ? Directory.EnumerateFiles(bin, "*.exe", SearchOption.TopDirectoryOnly) : [])
+                .Select(Path.GetFileName)
                 .Any(n => n is not null && (PortExeNames.Contains(n, StringComparer.OrdinalIgnoreCase)
                                             || n.StartsWith("victory", StringComparison.OrdinalIgnoreCase)));
         }
@@ -99,7 +103,32 @@ public static class GameLocator
     {
         var parts = path.Trim().TrimEnd('\\', '/').Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length == 0 || parts[^1].EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return false;
-        return parts.Reverse().Take(3).Any(p => PortFolderNames.Contains(p, StringComparer.OrdinalIgnoreCase));
+        return parts.Reverse().Take(3).Any(p => PortFolderNames.Contains(p, StringComparer.OrdinalIgnoreCase) || PortPackageName(p));
+    }
+
+    /// <summary>
+    /// Os nomes (e as chaves) dos ports, sem espaço, hífen nem maiúsculas: o começo do nome do pacote de um port
+    /// ("larp-v1.3.0-windows-FULL", "Sherex-AMD-1.15.28", "port-gellhorn-0.12.2").
+    /// </summary>
+    private static readonly HashSet<string> PortStems = new(
+        PortFolderNames.Concat([
+            "larp", "larpamd", "vodka", "sherex", "sherexamd", "gellhorn", "portgellhorn", "clancy", "clancylarp", "dropitlikeitshot",
+            "larpdilih", "darner", "donnie", "donnieamd", "victory", "victoryamd", "victoryxmem", "xmem", "oldwolf", "whiplash", "minixs",
+            "jaxe", "4playerscoop", "coop4", "larpxmem", "xen", "razda4axen", "coolfox", "leila", "turing", "sandbar", "belobug", "bogdy",
+            "victorybogdy", "mandy", "foxhound", "sixmoon", "sixmoon3", "scarlettport", "revictory", "launcherdorafa",
+        ]).Select(StemKey).Where(k => k.Length > 0));
+
+    private static string StemKey(string name) => new(name.ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
+
+    /// <summary>
+    /// O nome de uma pasta é o do pacote baixado de um port: o nome do port e uma versão ("larp-v1.3.0-windows-FULL",
+    /// "vodka_2.1.0"). A pasta do jogo ("GTA6.Xbox.v1.0.2.1", "GTA VI 1.0.2.1") não conta: o começo dela não é um port.
+    /// </summary>
+    public static bool PortPackageName(string folderName)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(folderName.Trim(), @"^(?<stem>.+?)[-_ .]+v?\d+(?:\.\d+)+(?:[-_ .].*)?$",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        return m.Success && PortStems.Contains(StemKey(m.Groups["stem"].Value));
     }
 
     /// <summary>A pasta uma ou duas acima desta que tem o jogo (o game_scarlett_master.exe). null = nenhuma.</summary>
@@ -121,22 +150,31 @@ public static class GameLocator
     {
         try
         {
-            return Directory.EnumerateFiles(path, "*.rpf", SearchOption.TopDirectoryOnly).Any()
+            return HasGameArchives(path)
                    || RequiredFiles.Where(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)).Any(f => File.Exists(Path.Combine(path, f)));
         }
         catch { return false; }
     }
 
+    /// <summary>A pasta tem os arquivos de dados do jogo (.rpf). O pacote de um port pode trazer DLLs iguais às do jogo, nunca .rpf.</summary>
+    public static bool HasGameArchives(string path)
+    {
+        try { return Directory.EnumerateFiles(path, "*.rpf", SearchOption.TopDirectoryOnly).Any(); }
+        catch { return false; }
+    }
+
     /// <summary>
-    /// A pasta escolhida é a de um port ou do launcher, e não a do jogo: sem os arquivos do jogo (.rpf e DLLs) e com os
-    /// sinais de LooksLikePortFolder. Above = a pasta uma ou duas acima com o jogo, para sugerir (null = não achou).
-    /// null = não parece ser esse o caso.
+    /// A pasta escolhida é a de um port ou do launcher, e não a do jogo: sem os .rpf do jogo (nem o .exe do jogo com as
+    /// DLLs dele, que é o jogo com os .rpf faltando) e com os sinais de LooksLikePortFolder. Above = a pasta uma ou duas
+    /// acima com o jogo, para sugerir (null = não achou). null = não parece ser esse o caso.
     /// </summary>
     public static (string Folder, string? Above)? WrongFolder(IReadOnlyCollection<string> gameExeNames, string path, string? launcherDir = null)
     {
         try
         {
-            if (!Directory.Exists(path) || HasGameData(path) || !LooksLikePortFolder(path, launcherDir)) return null;
+            if (!Directory.Exists(path) || HasGameArchives(path)
+                || gameExeNames.Any(n => File.Exists(Path.Combine(path, n))) && HasGameData(path)
+                || !LooksLikePortFolder(path, launcherDir)) return null;
             return (Path.GetFullPath(path).TrimEnd('\\', '/'), GameAbove(gameExeNames, path));
         }
         catch { return null; }
@@ -147,6 +185,67 @@ public static class GameLocator
         wrong.Above is { } above
             ? Tr.F("A pasta escolhida ({0}) é a de um port ou do launcher, não a do jogo. O jogo está em {1}: escolha essa pasta, a que tem o game_scarlett_master.exe e os arquivos .rpf.", wrong.Folder, above)
             : Tr.F("A pasta escolhida ({0}) é a de um port ou do launcher, não a do jogo. Escolha a pasta onde está o game_scarlett_master.exe, junto com os arquivos .rpf do jogo (não a pasta do launcher nem a de um port).", wrong.Folder);
+
+    // ------------------------------------------------------------------ os .rpf que faltam ao lado do .exe
+
+    /// <summary>
+    /// Onde estão os .rpf que faltam ao lado do .exe do jogo. Kind: "baixando" (download pela metade: .crdownload,
+    /// .part), "compactado" (.zip, .rar ou .7z ainda não extraído), "subpasta" (uma pasta dentro da escolhida tem os
+    /// .rpf) ou "ao_lado" (uma pasta vizinha tem os .rpf). Path = o arquivo ou a pasta achada.
+    /// </summary>
+    public sealed record ArchivesPlace(string Kind, string Path);
+
+    private static readonly string[] PartialExts = [".crdownload", ".part", ".partial", ".!qb", ".!ut", ".opdownload"];
+    private static readonly string[] PackedExts = [".zip", ".rar", ".7z"];
+
+    /// <summary>
+    /// O .exe do jogo está na pasta, mas os .rpf não (o port diz "12 of the game's archives are not beside ..."): procura
+    /// por quê, do mais provável ao menos. null = a pasta tem os .rpf, não tem o .exe, ou não deu para achar o motivo.
+    /// folder pode ser o caminho do .exe (como vem no erro do port).
+    /// </summary>
+    public static ArchivesPlace? WhereAreArchives(string folder, IReadOnlyCollection<string>? gameExeNames = null)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(folder)) return null;
+            var dir = Path.GetFullPath(folder.Trim().Trim('"').TrimEnd('\\', '/'));
+            if (dir.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) dir = Path.GetDirectoryName(dir) ?? dir;
+            if (!Directory.Exists(dir) || HasGameArchives(dir)) return null;
+            gameExeNames ??= ["game_scarlett_master.exe"];
+            if (!gameExeNames.Any(n => File.Exists(Path.Combine(dir, n)))) return null;
+            var files = Directory.EnumerateFiles(dir, "*", SearchOption.TopDirectoryOnly).ToList();
+            bool Ext(string f, string[] exts) => exts.Any(e => f.EndsWith(e, StringComparison.OrdinalIgnoreCase));
+            if (files.FirstOrDefault(f => Ext(f, PartialExts)) is { } partial) return new("baixando", partial);
+            if (files.Where(f => Ext(f, PackedExts)).OrderByDescending(f => new FileInfo(f).Length).FirstOrDefault() is { } packed)
+                return new("compactado", packed);
+            // uma pasta dentro (até 2 níveis): "GTA VI\GTA VI" ou "GTA VI\arquivos"
+            foreach (var sub in SafeDirs(dir))
+            {
+                if (HasGameArchives(sub)) return new("subpasta", sub);
+                foreach (var sub2 in SafeDirs(sub))
+                    if (HasGameArchives(sub2)) return new("subpasta", sub2);
+            }
+            // uma pasta vizinha: o .exe foi copiado para um lado, os .rpf para outro
+            if (Path.GetDirectoryName(dir) is { } parent)
+                foreach (var side in SafeDirs(parent))
+                    if (!side.Equals(dir, StringComparison.OrdinalIgnoreCase) && HasGameArchives(side)) return new("ao_lado", side);
+        }
+        catch { /* sem acesso: sem o motivo */ }
+        return null;
+    }
+
+    /// <summary>O que fazer, de ArchivesPlace: terminar o download e extrair, extrair aqui ou escolher a outra pasta.</summary>
+    public static string WhereAreArchivesAdvice(ArchivesPlace where) => where.Kind switch
+    {
+        "baixando" => Tr.F("Os arquivos .rpf do jogo não estão ao lado do game_scarlett_master.exe, e tem um download pela metade nessa pasta ({0}). Termine o download, extraia tudo nessa mesma pasta e jogue de novo.", Path.GetFileName(where.Path)),
+        "compactado" => Tr.F("Os arquivos .rpf do jogo ainda estão dentro de {0}, que não foi extraído. Extraia ele nessa mesma pasta, ao lado do game_scarlett_master.exe (botão direito → Extrair aqui), e jogue de novo.", Path.GetFileName(where.Path)),
+        "subpasta" => Tr.F("Os arquivos .rpf do jogo estão numa pasta dentro da escolhida: {0}. Mova os .rpf para junto do game_scarlett_master.exe, ou escolha a pasta que tem os dois juntos.", where.Path),
+        _ => Tr.F("Os arquivos .rpf do jogo estão em outra pasta: {0}. Eles precisam estar na mesma pasta do game_scarlett_master.exe: mova os .rpf para junto dele, ou o .exe para junto deles e escolha essa pasta.", where.Path),
+    };
+
+    /// <summary>O botão do conselho de WhereAreArchives: escolher a pasta quando os .rpf estão em outra; sem botão quando é extrair.</summary>
+    public static (FixAction Fix, string Label) WhereAreArchivesFix(ArchivesPlace where) =>
+        where.Kind is "subpasta" or "ao_lado" ? (FixAction.ChangeFolder, Tr.T("ESCOLHER OUTRA PASTA")) : (FixAction.None, "");
 
     // ------------------------------------------------------------------ OneDrive
 

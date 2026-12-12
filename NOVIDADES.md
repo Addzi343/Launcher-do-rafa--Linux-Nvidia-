@@ -10,6 +10,7 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 ## Próxima versão
 
 - Nova página AJUDA (na barra lateral): o assistente de IA para suporte chega em breve, e já dá para ver o que ele vai fazer.
+- Quando o jogo cai, o launcher explica melhor o motivo e o que fazer: placa sem um recurso do Direct3D 12 (RX 470 a 590), placa integrada que não roda o jogo, VODKA numa placa AMD (sugere o Sherex AMD), arquivo do jogo aberto por outro programa, falta de memória ao montar shaders e arquivos .rpf fora da pasta do jogo (download pela metade, .zip não extraído ou em outra pasta).
 
 ## v4.0.3 · 12/12/2026
 

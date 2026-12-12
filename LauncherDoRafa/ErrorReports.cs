@@ -29,7 +29,11 @@ public sealed record ErrorReport(string Kind, string Message, string Port = "", 
 }
 
 /// <summary>Um problema que já se sabe o que é, com o que a pessoa pode fazer (e o botão que faz).</summary>
-public sealed record KnownProblem(string Code, string Advice, FixAction Fix = FixAction.None, string FixLabel = "");
+public sealed record KnownProblem(string Code, string Advice, FixAction Fix = FixAction.None, string FixLabel = "")
+{
+    /// <summary>Com Fix = ChangePort: o port para onde trocar (a chave). null = o port que menos cai na placa do PC.</summary>
+    public string? PortTarget { get; init; }
+}
 
 /// <summary>Uma partida, para a conta de compatibilidade: funcionou ou não, em que PC e a que FPS.</summary>
 /// <param name="Result">"ok" (jogou e fechou), "caiu" (caiu no meio) ou "nao_abriu".</param>
@@ -216,9 +220,12 @@ public static class ErrorReports
     }
 
     /// <summary>A placa principal, sem a versão do driver (a de mais memória de vídeo, que é a que roda o jogo).</summary>
-    public static string MainGpu()
+    public static string MainGpu() => MainGpuOf(GpuInfo.Current);
+
+    /// <summary>A placa principal de uma lista "placa driver | placa driver" (a dedicada, não a integrada).</summary>
+    public static string MainGpuOf(string gpuFull)
     {
-        var cards = GpuInfo.Current.Split(" | ", StringSplitOptions.RemoveEmptyEntries)
+        var cards = gpuFull.Split(" | ", StringSplitOptions.RemoveEmptyEntries)
                                    .Select(c => Regex.Replace(c, @"\s+[\d.]+$", "").Trim()).ToList();
         return cards.FirstOrDefault(c => !c.Contains("Intel", StringComparison.OrdinalIgnoreCase)
                                          && !Regex.IsMatch(c, @"Radeon\(TM\) Graphics|Radeon Graphics", RegexOptions.IgnoreCase))
@@ -304,13 +311,23 @@ public static class ErrorReports
 
     private static KnownProblem? ClassifyCrash(string? crash, string? logPath)
     {
+        // +0x1ce6e13 (a conferência dos arquivos) com "os error 32" antes: outro programa estava com um .rpf aberto (o
+        // programa de download, o antivírus). Os arquivos estão bons: baixar de novo não resolve
+        if (crash is not null && logPath is not null && crash.Contains("+0x1ce6e13", StringComparison.OrdinalIgnoreCase)
+            && Tail(logPath).Replace("\r", "").Split('\n').LastOrDefault(InUse) is { } inUse)
+            return ClassifyText(inUse);
         if (ClassifyText(crash) is { } known) return known;
+        // só o código de saída (nenhuma linha de queda no log): o motivo pode estar numa linha do log que não parece queda
+        if (crash is not null && IsExitCodeOnly(crash))
+            return ExitOnlyCause(logPath) is { } cause ? ClassifyText(cause) : null;
         if (crash is null || !crash.Contains("unhandled exception", StringComparison.OrdinalIgnoreCase)) return null;
         if (logPath is null) return StoppedAt(crash); // sem o log: só o ponto da parada
         var lines = Tail(logPath).Replace("\r", "").Split('\n');
         var end = Array.FindLastIndex(lines, l => l.Contains(crash.Length > 60 ? crash[^60..] : crash, StringComparison.Ordinal));
         if (end < 0) end = lines.Length;
         var before = lines[Math.Max(0, end - 200)..end];
+        // a placa sem o recurso do D3D12, o compilador de shaders sem memória ou a placa integrada, escritos antes da queda
+        if (before.LastOrDefault(CauseLine) is { } said && ClassifyText(said) is { } fromLog) return fromLog;
 
         // o jogo pediu um pedaço de um arquivo .rpf e ele não descompactou (DirectStorage, "request failed: zlib ...
         // hr=0x8007000d", dados inválidos): o arquivo está corrompido, e todo port cai no mesmo carregamento (report #41,
@@ -341,6 +358,60 @@ public static class ErrorReports
             || context.Contains("device removed") || context.Contains("dxgi_error_device"))
             return ClassifyText("device removed");
         return StoppedAt(crash);
+    }
+
+    /// <summary>A mensagem de ExitCodeText: a queda só tem o código de saída, sem uma linha de erro no log.</summary>
+    public static bool IsExitCodeOnly(string crash) => crash.StartsWith("O jogo saiu com o código ", StringComparison.Ordinal);
+
+    /// <summary>"os error 32": o Windows não deixou abrir um arquivo porque outro programa está com ele aberto.</summary>
+    private static bool InUse(string line) =>
+        Regex.IsMatch(line, @"os error 32\b|being used by another process|sendo usado por outro processo", RegexOptions.IgnoreCase);
+
+    /// <summary>
+    /// Linhas que explicam uma queda sem parecer uma: a placa sem as "enhanced barriers" do D3D12 (RX 470 a 590 no
+    /// Sherex e em outros), o compilador de shaders sem memória ("LLVM ERROR: out of memory") e a placa sem o shader
+    /// model 6.6 ("... and the game needs 6.6", Intel HD 620). O port escreve e sai só com o código de saída.
+    /// </summary>
+    private static bool CauseLine(string line)
+    {
+        var low = line.ToLowerInvariant();
+        return low.Contains("no d3d12 enhanced barriers") || low.Contains("llvm error: out of memory") || low.Contains("the game needs 6.6");
+    }
+
+    /// <summary>
+    /// A queda só com o código de saída: a última linha do fim do log que diz o motivo (CauseLine ou "os error 32"), ou
+    /// null. Lê só o fim do log.
+    /// </summary>
+    public static string? ExitOnlyCause(string? logPath)
+    {
+        if (logPath is null || !File.Exists(logPath)) return null;
+        var lines = Tail(logPath).Replace("\r", "").Split('\n');
+        for (var i = lines.Length - 1; i >= 0 && i >= lines.Length - 400; i--)
+            if (CauseLine(lines[i]) || InUse(lines[i])) return lines[i].Trim();
+        return null;
+    }
+
+    /// <summary>
+    /// O que depende do port e da placa (chave do port, GpuInfo.Current), depois do Classify:
+    /// - VODKA numa Radeon: ele é feito só para NVIDIA, qualquer queda ali vira "use o Sherex AMD" (o mesmo motor para AMD);
+    /// - o Old Wolf sem as enhanced barriers: trocar para ele não resolve, então o conselho é o driver.
+    /// crash = a linha da queda (null = não caiu: nada muda).
+    /// </summary>
+    public static KnownProblem? ForPort(string port, string gpuFull, string? crash, KnownProblem? known)
+    {
+        if (crash is null) return known;
+        var main = MainGpuOf(gpuFull);
+        if (port == Larp.VodkaKey && (main.Contains("Radeon", StringComparison.OrdinalIgnoreCase) || main.Contains("AMD", StringComparison.OrdinalIgnoreCase))
+            && !main.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase))
+            return new KnownProblem("vodka_placa_errada", Tr.T("O VODKA é feito só para placas NVIDIA, e a sua é AMD (Radeon): nela o driver cai ao montar os shaders. O Sherex AMD é o mesmo motor do VODKA, feito para Radeon: troque para ele."),
+                FixAction.ChangePort, Tr.T("TROCAR PARA O SHEREX AMD")) { PortTarget = Larp.SherexKey };
+        if (port == OldWolf.Key && known?.Code == "placa_sem_barreiras")
+            return known with
+            {
+                Advice = Tr.T("Sua placa de vídeo não tem um recurso do Direct3D 12 (as \"enhanced barriers\") que esta versão do Old Wolf pede. Atualize o driver da placa; se continuar, tente outra versão em VERSÕES."),
+                Fix = FixAction.Driver, FixLabel = Tr.T("ATUALIZAR O DRIVER"), PortTarget = null,
+            };
+        return known;
     }
 
     /// <summary>
@@ -411,6 +482,10 @@ public static class ErrorReports
         ("command list did not close / host GPU failure", "a host command list did not close 0x80070057"),
         ("device removed / 0x887A0005 / DXGI_ERROR_DEVICE_HUNG", "dxgi_error_device_removed"),
         ("0x80000003 em +0x1ce6e13 ou +0x29defb1", "unhandled exception 0x80000003 at x-image.dll+0x1ce6e13"),
+        ("os error 32 (arquivo do jogo aberto por outro programa; com +0x1ce6e13)", "could not open movies.rpf (os error 32)"),
+        ("no D3D12 enhanced barriers (RX 470 a 590)", "the host device has no d3d12 enhanced barriers"),
+        ("LLVM ERROR: out of memory (compilador de shaders)", "llvm error: out of memory"),
+        ("shader model 6.5 ... and the game needs 6.6 (placa integrada)", "the gpu supports shader model 6.5 and the game needs 6.6"),
         ("0x80000003 em +0x2237178 (appdata0.rpf)", "unhandled exception 0x80000003 at x-image.dll+0x2237178"),
         ("+0x3e42541 (ttdb_graphics.ttpf)", "unhandled exception 0xc0000005 at x-image.dll+0x3e42541"),
         ("+0x2219650 (tamanho de imagem)", "unhandled exception 0x80000003 at x-image.dll+0x2219650"),
@@ -446,6 +521,24 @@ public static class ErrorReports
                 FixAction.Versions, Tr.T("TENTAR OUTRA VERSÃO"));
         // placa sem Direct3D 12 no nível que o jogo pede (GT 730, placas de vídeo antigas): antes do "device removed",
         // porque o 0x887A0004 (DXGI_ERROR_UNSUPPORTED) também aparece aqui e virava "a placa parou de responder"
+        // a placa não tem as "enhanced barriers" do D3D12 (Radeon RX 470, 480, 570, 580 e 590: o Sherex e outros param
+        // aqui, saindo só com o código de saída). O Old Wolf é o port feito para essas placas
+        if (t.Contains("no d3d12 enhanced barriers"))
+            return new KnownProblem("placa_sem_barreiras", Tr.T("Sua placa de vídeo não tem um recurso do Direct3D 12 que este port precisa (as \"enhanced barriers\"; acontece nas Radeon RX 470, 480, 570, 580 e 590 e em outras placas mais antigas). Nenhum ajuste resolve neste port: o Old Wolf foi feito para essas placas."),
+                FixAction.ChangePort, Tr.T("TROCAR PARA O OLD WOLF")) { PortTarget = OldWolf.Key };
+        // a placa só tem o shader model 6.5 ("... and the game needs 6.6"): as integradas da Intel, como a HD 620. Nenhum
+        // port roda nela (o Old Wolf também precisa do 6.6)
+        if (t.Contains("the game needs 6.6") || Regex.IsMatch(t, @"shader model 6\.[0-5]\b.*\bneeds 6\.6"))
+            return new KnownProblem("placa_integrada", Tr.T("A placa de vídeo deste PC não roda o jogo: ela não tem o shader model 6.6 que o jogo exige (acontece nas placas integradas ao processador, como as Intel HD e UHD). Nenhum port resolve: é preciso uma placa de vídeo dedicada mais nova. Se o PC tiver uma, confira se o monitor está ligado nela e se o driver dela está instalado."));
+        // outro programa está com um arquivo do jogo aberto ("os error 32", ex.: movies.rpf): o programa de download ou o
+        // antivírus. Os arquivos estão bons: baixar de novo não resolve
+        if (InUse(text))
+        {
+            var file = Regex.Match(text, @"([\w.-]+\.rpf)", RegexOptions.IgnoreCase) is { Success: true } f ? f.Groups[1].Value : null;
+            return new KnownProblem("arquivo_em_uso", Tr.F("Outro programa estava com {0} aberto, e o jogo não conseguiu ler. Costuma ser o programa que baixou o jogo (torrent ou gerenciador de downloads) ou o antivírus. Feche o programa de download por completo, também o ícone perto do relógio, adicione a pasta do jogo nas exclusões do antivírus e reinicie o PC. Não precisa baixar o jogo de novo: os arquivos estão bons.",
+                    file ?? Tr.T("um arquivo do jogo")),
+                FixAction.Antivirus, Tr.T("ABRIR O ANTIVÍRUS"));
+        }
         if (t.Contains("there is no host gpu") || t.Contains("no host d3d12 device"))
             return new KnownProblem("sem_d3d12", Tr.T("Sua placa de vídeo não roda o Direct3D 12 do jogo (placas antigas, como a GT 730, ou sem driver de vídeo instalado). Atualize o driver da placa; se continuar, o jogo precisa de uma placa mais nova."),
                 FixAction.Driver, Tr.T("ATUALIZAR O DRIVER"));
@@ -454,9 +547,9 @@ public static class ErrorReports
         if (t.Contains("no title executable found"))
             return new KnownProblem("arquivos_jogo", Tr.T("O jogo não está na pasta escolhida. Escolha a pasta que tem o game_scarlett_master.exe e os arquivos .rpf."),
                 FixAction.ChangeFolder, Tr.T("ESCOLHER OUTRA PASTA"));
-        // o driver da AMD cai montando um shader do larp (RX 9000): corrigido por eles na v1.2.3-amd.1, só no pacote de AMD
+        // o driver da AMD cai montando um shader do larp: corrigido por eles na v1.2.3-amd.1, só no pacote de AMD
         if (t.Contains("larp:") && t.Contains("amdxc64.dll+"))
-            return new KnownProblem("driver_amd_shader", Tr.T("O driver da AMD caiu ao montar um shader do larp (acontece nas RX 9000). Os autores corrigiram no larp AMD a partir da v1.2.3-amd.1: use o larp AMD, escolha essa versão ou uma mais nova em VERSÕES e limpe o cache de shaders antes de jogar."),
+            return new KnownProblem("driver_amd_shader", Tr.T("O driver da AMD caiu ao montar um shader do larp. Os autores corrigiram no larp AMD a partir da v1.2.3-amd.1: use o larp AMD, escolha essa versão ou uma mais nova em VERSÕES e limpe o cache de shaders antes de jogar."),
                 FixAction.Versions, Tr.T("TENTAR OUTRA VERSÃO"));
         // uma DLL do jogo vazia ou cortada (cópia incompleta, ou zerada pelo disco ou pelo antivírus)
         if (t.Contains("malformed image") || t.Contains("could not read file magic"))
@@ -480,6 +573,15 @@ public static class ErrorReports
                 + (above is null ? "" : " " + Tr.F("O jogo parece estar em {0}.", above)),
                 FixAction.ChangeFolder, Tr.T("ESCOLHER OUTRA PASTA"));
         }
+        // o .exe está na pasta e os .rpf não: um download pela metade, um .zip não extraído, uma subpasta ou uma pasta
+        // vizinha com eles. Diz o que fazer com o que achou (só no PC onde a pasta existe)
+        if (t.Contains("archives are not beside")
+            && Regex.Match(text, @"archives are not beside (.+?)(?::\s|\s*$)", RegexOptions.IgnoreCase) is { Success: true } at
+            && GameLocator.WhereAreArchives(at.Groups[1].Value) is { } where)
+        {
+            var (fix, label) = GameLocator.WhereAreArchivesFix(where);
+            return new KnownProblem("arquivos_jogo", GameLocator.WhereAreArchivesAdvice(where), fix, label);
+        }
         if (t.Contains("of the game's archives are not beside"))
         {
             // os nomes vêm no fim da linha do port ("...: data.rpf; packs.rpf"): a pessoa só vê este aviso, não o log, e
@@ -502,6 +604,10 @@ public static class ErrorReports
         if (t.Contains("fidelityfx") && (t.Contains("did not load") || t.Contains("os error 126")))
             return new KnownProblem("port_incompleto", Tr.T("Falta um arquivo do port (as DLLs do FSR, na pasta fidelityfx): o antivírus costuma apagar. Adicione a pasta do jogo nas exclusões do antivírus e reinstale o port em VERSÕES (a mesma versão serve)."),
                 FixAction.Versions, Tr.T("REINSTALAR EM VERSÕES"));
+        // o compilador de shaders (LLVM, do driver ou do port) ficou sem memória montando um shader
+        if (t.Contains("llvm error: out of memory"))
+            return new KnownProblem("sem_memoria", Tr.T("O PC ficou sem memória enquanto os shaders eram montados (o compilador de shaders precisa de bastante RAM + memória virtual nessa hora). Deixe a memória virtual em \"Gerenciado pelo sistema\" num SSD com uns 30 GB livres e feche o navegador, o Discord e o que mais pesar antes de jogar."),
+                FixAction.VirtualMemory, Tr.T("AJUSTAR A MEMÓRIA VIRTUAL"));
         if (t.Contains("memory allocation of") || t.Contains("0x8007000e") || t.Contains("recursos de memória insuficientes")
             || t.Contains("out of memory") || t.Contains("e_outofmemory") || t.Contains("not enough memory"))
             return new KnownProblem("sem_memoria", Tr.T("O Windows ficou sem memória (RAM + memória virtual). Deixe a memória virtual em \"Gerenciado pelo sistema\" num SSD com uns 30 GB livres e feche o que pesa (navegador, gravação de tela) antes de jogar."),
@@ -543,7 +649,7 @@ public static class ErrorReports
         // 0x80000003 nesses pontos: a conferência dos dados do jogo na abertura (arquivos .rpf cortados, de outra cópia ou
         // com blocos zerados): docs/crash-addresses.md do Victory. Visto no foxhound, no cool_fox e no Victory.
         if (t.Contains("+0x1ce6e13") || t.Contains("+0x29defb1"))
-            return new KnownProblem("arquivos_jogo", Tr.T("O jogo parou ao conferir os próprios arquivos: algum arquivo .rpf da pasta do jogo está incompleto, zerado ou é de outra cópia. Baixe a pasta do jogo de novo (de uma cópia só, completa) ou troque os arquivos com defeito. Em SEU PC ESTÁ PRONTO? o launcher aponta quais."),
+            return new KnownProblem("arquivos_jogo", Tr.T("O jogo parou ao conferir os próprios arquivos: algum arquivo .rpf da pasta do jogo está incompleto, zerado ou é de outra cópia. Em SEU PC ESTÁ PRONTO? o launcher aponta quais: troque só esses, por arquivos da mesma cópia do jogo. Se o programa que baixou o jogo ainda estiver aberto, feche ele antes de jogar."),
                 FixAction.None, "");
         // 0x80000003 no primeiro segundo: o jogo não abriu o appdata0.rpf. Era a queda nº 1 do larp sem explicação (painel,
         // 06 a 08/12: 103 quedas em 94 PCs)

@@ -189,6 +189,10 @@ def _closed_early(kind):
 _TS = re.compile(r"^\s*\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:\d\d)?\s*")
 _ADDR = re.compile(r"(?<![+\w])0x[0-9a-fA-F]{9,}")   # endereços na memória (mudam a cada vez); "+0x..." (o ponto do código) fica
 _BIG = re.compile(r"\b\d{5,}\b")
+# a pasta da pessoa nas mensagens do port ("... are not beside E:\Games\GTA VI: anim.rpf", "... preparing
+# D:\Jogos\GTA6\x.dll: ..."): cada PC tem a sua, e o mesmo erro virava uma linha por PC. Vai até o ": " ou o fim da linha
+_PATH_AFTER = re.compile(r"\b(not beside|preparing)\s+[\"']?(?:[A-Za-z]:[\\/]|\\\\|%[A-Za-z_]+%|/)(?:(?!:\s|[\"']).)*?[\"']?(?=:\s|:?$)",
+                         re.IGNORECASE)
 
 
 def _error_key(message):
@@ -202,7 +206,7 @@ def _error_key(message):
         line = _TS.sub("", line).strip()
         if not line or line.startswith("Launcher v"):
             continue
-        line = _BIG.sub("N", _ADDR.sub("0x…", line))
+        line = _BIG.sub("N", _ADDR.sub("0x…", _PATH_AFTER.sub(r"\1 <pasta>", line)))
         out.append(line)
         if len(out) >= 3:
             break
@@ -218,9 +222,18 @@ def nvidia_driver(version):
     return f"{int(digits[:-2])}.{digits[-2:]}"
 
 
+# a placa integrada ao processador (Intel HD/UHD/Iris, "AMD Radeon(TM) Graphics" dos Ryzen): a mesma regra do MainGpu
+# do launcher. As Intel Arc são placas dedicadas
+_IGPU = re.compile(r"intel(?!.*\barc\b)|radeon\(tm\) graphics|radeon graphics|microsoft basic", re.IGNORECASE)
+
+
 def _driver_of(gpu_full):
-    """De "NVIDIA GeForce RTX 4070 32.0.15.6094 | ..." (a placa principal com o driver), a versão do driver."""
-    first = (gpu_full or "").split("|")[0].strip()
+    """
+    De "NVIDIA GeForce RTX 4070 32.0.15.6094 | ..." a versão do driver da placa que roda o jogo: a dedicada, não a
+    integrada (num notebook com Intel UHD + RTX, a Intel pode vir primeiro). Sem dedicada, a primeira da lista.
+    """
+    cards = [c.strip() for c in (gpu_full or "").split("|") if c.strip()]
+    first = next((c for c in cards if not _IGPU.search(c)), cards[0] if cards else "")
     m = re.search(r"(\d+\.\d+\.\d+\.\d+)\s*$", first)
     if not m:
         return ""

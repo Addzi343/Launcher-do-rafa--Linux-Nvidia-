@@ -100,6 +100,105 @@ static class PastaJogoTests
         var real = ErrorReports.Classify($"Error: 12 of the game's archives are not beside {sixmoon}: anim.rpf; appdata0.rpf");
         check(real?.Advice.Contains("O jogo parece estar em " + game) == true, "Archives not beside a port's folder: names the game folder above when it exists");
 
+        // o pacote baixado de um port escolhido como pasta do jogo (Downloads\larp-v1.3.0-windows-FULL)
+        check(GameLocator.PortPackageName("larp-v1.3.0-windows-FULL") && GameLocator.PortPackageName("Sherex-AMD-1.15.28")
+              && GameLocator.PortPackageName("port-gellhorn-0.12.2") && GameLocator.PortPackageName("vodka_2.1.0"), "Port package names: a port's name and a version");
+        check(!GameLocator.PortPackageName("GTA6.Xbox.v1.0.2.1") && !GameLocator.PortPackageName("GTA VI 1.0.2.1") && !GameLocator.PortPackageName("GTA VI")
+              && !GameLocator.PortPackageName("Jogos 2026.1"), "Port package names: the game's own folder names are not");
+        check(GameLocator.PortPathSign(@"C:\Users\Ana\Downloads\larp-v1.3.0-windows-FULL") && !GameLocator.PortPathSign(@"D:\GTA6.Xbox.v1.0.2.1"),
+            "Port path by a package name");
+        var package = Path.Combine(root, "Downloads", "larp-v1.3.0-windows-FULL");
+        Directory.CreateDirectory(Path.Combine(package, "bin"));
+        File.WriteAllText(Path.Combine(package, "bin", "larp.exe"), "x");
+        File.WriteAllText(Path.Combine(package, "amd_fidelityfx_loader_xbox.dll"), "x"); // o pacote pode trazer uma DLL com o nome de uma do jogo
+        check(GameLocator.WrongFolder(exe, package) is not null, "Port package folder: chosen as the game folder is caught");
+        var binOnly = Path.Combine(root, "baixados", "pacote");
+        Directory.CreateDirectory(Path.Combine(binOnly, "bin"));
+        File.WriteAllText(Path.Combine(binOnly, "bin", "vodka.exe"), "x");
+        check(GameLocator.LooksLikePortFolder(binOnly), "Port folder: a port's exe under bin\\");
+        var versioned = Path.Combine(root, "Jogos", "GTA6.Xbox.v1.0.2.1");
+        Directory.CreateDirectory(versioned);
+        File.WriteAllText(Path.Combine(versioned, "game_scarlett_master.exe"), "x");
+        File.WriteAllText(Path.Combine(versioned, "data.rpf"), "9FPR");
+        check(GameLocator.WrongFolder(exe, versioned) is null, "A real game folder with a version in its name is not a port folder");
+        var noRpf = Path.Combine(root, "Jogos", "GTA VI sem rpf");
+        Directory.CreateDirectory(noRpf);
+        File.WriteAllText(Path.Combine(noRpf, "game_scarlett_master.exe"), "x");
+        File.WriteAllText(Path.Combine(noRpf, "libHttpClient.GDK.dll"), "x");
+        File.WriteAllText(Path.Combine(noRpf, "victory.exe"), "x");
+        check(GameLocator.WrongFolder(exe, noRpf) is null, "The game folder with its .rpf missing (and a port's exe beside) is not a port folder");
+
+        // onde estão os .rpf que faltam ao lado do .exe
+        string GameNoRpf(string name)
+        {
+            var d = Path.Combine(root, "rpf", name, "GTA VI");
+            Directory.CreateDirectory(d);
+            File.WriteAllText(Path.Combine(d, "game_scarlett_master.exe"), "x");
+            return d;
+        }
+        var g1 = GameNoRpf("baixando");
+        File.WriteAllText(Path.Combine(g1, "GTA6.part1.rar.crdownload"), "x");
+        check(GameLocator.WhereAreArchives(g1) is { Kind: "baixando" } w1 && GameLocator.WhereAreArchivesAdvice(w1).Contains("Termine o download"), "Archives: a half-finished download");
+        var g2 = GameNoRpf("zip");
+        File.WriteAllText(Path.Combine(g2, "GTA6-dados.7z"), "x");
+        check(GameLocator.WhereAreArchives(g2) is { Kind: "compactado" } w2 && GameLocator.WhereAreArchivesAdvice(w2).Contains("GTA6-dados.7z")
+              && GameLocator.WhereAreArchivesFix(w2).Fix == FixAction.None, "Archives: still inside a .7z, extract it here");
+        var g3 = GameNoRpf("subpasta");
+        Directory.CreateDirectory(Path.Combine(g3, "GTA VI"));
+        File.WriteAllText(Path.Combine(g3, "GTA VI", "data.rpf"), "9FPR");
+        check(GameLocator.WhereAreArchives(g3) is { Kind: "subpasta" } w3 && w3.Path == Path.Combine(g3, "GTA VI")
+              && GameLocator.WhereAreArchivesFix(w3).Fix == FixAction.ChangeFolder, "Archives: in a folder inside the chosen one");
+        var g4 = GameNoRpf("vizinha");
+        var side = Path.Combine(Path.GetDirectoryName(g4)!, "GTA VI dados");
+        Directory.CreateDirectory(side);
+        File.WriteAllText(Path.Combine(side, "packs.rpf"), "9FPR");
+        check(GameLocator.WhereAreArchives(Path.Combine(g4, "game_scarlett_master.exe")) is { Kind: "ao_lado" } w4 && w4.Path == side, "Archives: in a sibling folder (the path of the .exe works too)");
+        check(GameLocator.WhereAreArchives(game) is null && GameLocator.WhereAreArchives(plain) is null && GameLocator.WhereAreArchives(GameNoRpf("nada")) is null,
+            "Archives: nothing to say with the .rpf there, without the .exe, or with no reason found");
+        var byError = ErrorReports.Classify($"Error: 12 of the game's archives are not beside {g2}: anim.rpf; appdata0.rpf");
+        check(byError is { Code: "arquivos_jogo" } && byError.Advice.Contains("GTA6-dados.7z"), "Archives not beside: the advice says what to extract");
+        check(PcCheck.MissingArchives(g3) is { Code: "folder", Level: PcItem.Bad, Fix: FixAction.ChangeFolder } && PcCheck.MissingArchives(game) is null,
+            "PC check: where the .rpf files are, with the folder button");
+
+        // só o código de saída: o motivo no fim do log
+        var exitLog = Path.Combine(root, "sherex.log");
+        var exitOnly = ErrorReports.ExitCodeText(unchecked((int)0xC0000005));
+        File.WriteAllText(exitLog, "INFO starting\nERROR the host device has no D3D12 enhanced barriers\n");
+        var barriers = ErrorReports.Classify(exitOnly, exitLog);
+        check(barriers is { Code: "placa_sem_barreiras", Fix: FixAction.ChangePort, PortTarget: OldWolf.Key } && ErrorReports.ExitOnlyCause(exitLog)!.Contains("enhanced barriers"),
+            "Exit code only: a card without enhanced barriers goes to Old Wolf");
+        check(ErrorReports.ForPort(OldWolf.Key, "", exitOnly, barriers) is { Code: "placa_sem_barreiras", Fix: FixAction.Driver, PortTarget: null }, "Without enhanced barriers on Old Wolf itself: the driver, not a switch");
+        File.WriteAllText(exitLog, "INFO compiling\nLLVM ERROR: out of memory\n");
+        check(ErrorReports.Classify(exitOnly, exitLog) is { Code: "sem_memoria", Fix: FixAction.VirtualMemory } llvm && llvm.Advice.Contains("30 GB") && llvm.Advice.Contains("Discord"),
+            "Exit code only: the shader compiler out of memory");
+        File.WriteAllText(exitLog, "INFO fine\nINFO still fine\n");
+        check(ErrorReports.Classify(exitOnly, exitLog) is null && ErrorReports.ExitOnlyCause(exitLog) is null, "Exit code only, nothing in the log: no guess");
+        File.WriteAllText(exitLog, "INFO larp: the gpu supports shader model 6.5 and the game needs 6.6\n");
+        check(ErrorReports.Classify(exitOnly, exitLog) is { Code: "placa_integrada", Fix: FixAction.None } igpu && !igpu.Advice.Contains("Old Wolf"),
+            "Shader model 6.5 vs 6.6: unsupported card, no Old Wolf");
+        check(ErrorReports.Classify("the host gpu reports shader model 6.5 and the game needs 6.6") is { Code: "placa_integrada" }, "Shader model 6.5 vs 6.6 in the crash line itself");
+
+        // VODKA numa Radeon: o Sherex AMD
+        const string amdPc = "AMD Radeon RX 580 Series 31.0.21921.1000";
+        var vodka = ErrorReports.ForPort(Larp.VodkaKey, amdPc, "vodka: unhandled exception 0xc0000005 at amdxc64.dll+0x861b9f", null);
+        check(vodka is { Code: "vodka_placa_errada", Fix: FixAction.ChangePort, PortTarget: Larp.SherexKey }, "VODKA on a Radeon: switch to Sherex AMD");
+        check(ErrorReports.ForPort(Larp.VodkaKey, "NVIDIA GeForce RTX 4060 32.0.15.6094 | AMD Radeon(TM) Graphics 31.0.1", "crash", null) is null,
+            "VODKA on NVIDIA with an AMD integrated card: nothing changes");
+        check(ErrorReports.ForPort(Larp.VodkaKey, amdPc, null, null) is null && ErrorReports.ForPort(Larp.SherexKey, amdPc, "crash", null) is null, "Only a VODKA crash");
+        check(ErrorReports.Classify("larp: crash in amdxc64.dll+0x1234")?.Advice.Contains("RX 9000") == false, "The AMD shader crash does not claim it is only RX 9000");
+
+        // +0x1ce6e13 com "os error 32": outro programa com o arquivo aberto, não arquivo estragado
+        const string check1ce = "larp: unhandled exception 0x80000003 at larp-image-b99f876b74d4a77f.dll+0x1ce6e13";
+        File.WriteAllText(exitLog, "WARN could not open E:\\Games\\GTA VI\\movies.rpf: The process cannot access the file (os error 32)\n" + check1ce + "\n");
+        var inUse = ErrorReports.Classify(check1ce, exitLog);
+        check(inUse is { Code: "arquivo_em_uso", Fix: FixAction.Antivirus } && inUse.Advice.Contains("movies.rpf") && inUse.Advice.Contains("Não precisa baixar o jogo de novo"),
+            "+0x1ce6e13 with os error 32: a file in use, do not download again");
+        check(ErrorReports.Classify(check1ce, null) is { Code: "arquivos_jogo" } c1 && !c1.Advice.Contains("Baixe"), "+0x1ce6e13 alone: no 'download it again'");
+        check(ErrorReports.Classify("error: os error 320") is null || ErrorReports.Classify("error: os error 320")!.Code != "arquivo_em_uso", "os error 320 is not os error 32");
+
+        // AVX2: um item para todos os ports
+        check(PcCheck.Avx2Item(false) is { Code: "avx2", Level: PcItem.Bad } && PcCheck.Avx2Item(true) is null, "AVX2 item for every port");
+
         // com a pasta no OneDrive, o conselho diz isso também
         ErrorReports.GameInOneDrive = true;
         try
