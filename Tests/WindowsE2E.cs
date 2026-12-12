@@ -12,7 +12,9 @@ using LauncherDoRafa;
 ///   2. MODS no Donnie Alpha: baixa do GitHub do autor e instala o VISE (na pasta do .exe) e o ViceCam (na "mods" ao lado
 ///      da "bin"), confere o ldr-mods.json e remove, devolvendo a pasta como estava.
 ///   3. Co-op na mesma tela no Donnie Alpha (o que o cartão da página MODS faz: motor coop4 + o mod menu publicado).
-/// Fora do Windows, pula e diz isso (LDR_E2E_PORTABLE=1 roda só as partes 2 e 3, as que não dependem de junção;
+///   4. TRAZER o save de um port para outro (relato #127): o zip "do port" restaurado na pasta de dados de outro port, num
+///      NTFS de verdade (sem diferença de maiúsculas), e o save fica no formato exato que o port lê.
+/// Fora do Windows, pula e diz isso (LDR_E2E_PORTABLE=1 roda só as partes 2, 3 e 4, as que não dependem de junção;
 /// LDR_E2E_PARTS=23, por exemplo, escolhe as partes).
 /// </summary>
 static class WindowsE2E
@@ -42,7 +44,7 @@ static class WindowsE2E
         try
         {
             // LDR_E2E_PARTS (ex.: "3") roda só algumas partes, para conferir à mão; o Actions roda todas
-            var parts = Environment.GetEnvironmentVariable("LDR_E2E_PARTS") is { Length: > 0 } p ? p : "123";
+            var parts = Environment.GetEnvironmentVariable("LDR_E2E_PARTS") is { Length: > 0 } p ? p : "1234";
             if (parts.Contains('1'))
             {
                 if (OperatingSystem.IsWindows()) CacheAcrossDrives();
@@ -51,7 +53,8 @@ static class WindowsE2E
             if (parts.Contains('2') || parts.Contains('3')) await GitHubReachable(cts.Token);
             if (parts.Contains('2')) await ModsOnDonnieAlpha(Path.Combine(work, "mods"), cts.Token);
             if (parts.Contains('3')) await CoopOnDonnieAlpha(Path.Combine(work, "coop"), cts.Token);
-            if (parts != "123") Console.WriteLine($"(só as partes {parts}: LDR_E2E_PARTS)");
+            if (parts.Contains('4')) BringSaveBetweenPorts(Path.Combine(work, "saves"));
+            if (parts != "1234") Console.WriteLine($"(só as partes {parts}: LDR_E2E_PARTS)");
             Console.WriteLine($"{Environment.NewLine}PASS (windows-e2e): {_passed} conferências");
             return 0;
         }
@@ -380,6 +383,14 @@ static class WindowsE2E
         Check(SameFiles(before, after), "remover os dois devolve a pasta do Donnie Alpha como estava " + Diff(before, after));
         Check(File.ReadAllText(Path.Combine(bin, "xinput1_4.dll")) == "o xinput1_4.dll que já estava aqui", "o xinput1_4.dll de antes voltou");
         Check(!File.Exists(f.Record) && ExtraMods.Installed(f).Count == 0 && !ExtraMods.AnyOn(port, game), $"{ExtraMods.RecordFile} saiu junto");
+    }
+
+    // ------------------------------------------------------------------ 4. trazer o save entre ports
+
+    private static void BringSaveBetweenPorts(string root)
+    {
+        Step("4. TRAZER o save de um port para outro (VODKA → Sherex AMD, formato antigo e outra configuração)");
+        SaveLayoutTests.BringBetweenPorts(root, Check);
     }
 
     // ------------------------------------------------------------------ 3. co-op na mesma tela no Donnie Alpha
