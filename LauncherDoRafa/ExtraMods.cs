@@ -6,8 +6,9 @@ using System.Text.RegularExpressions;
 namespace LauncherDoRafa;
 
 /// <summary>
-/// Mods de outros autores, instalados com um clique (a página MODS), nos ports que têm carregador de mods próprio: o larp
-/// (todos), o VODKA, o Darner, o jaxe (AMD e NVIDIA) e o ReVIctory (conferido no código de cada um, 10/12/2026).
+/// Mods de outros autores, instalados com um clique (a página MODS), nos ports que têm carregador de mods próprio (conferido
+/// no código de cada um: 10/12/2026 e, os da segunda leva, 12/12/2026). Os ports sem carregador ficam de fora, e a página
+/// diz isso com todas as letras e sugere um que carrega (ExtraMods.Suggest).
 ///
 /// O launcher não guarda nem redistribui nenhum: baixa a versão mais nova do GitHub do próprio autor, confere o SHA-256 que
 /// o GitHub publica e põe os arquivos onde as instruções do autor mandam. Tudo que escreve fica anotado em ldr-mods.json; o
@@ -16,15 +17,30 @@ namespace LauncherDoRafa;
 /// Estes mods são DLLs que o port carrega sozinho ao abrir: com um instalado, ele liga em qualquer JOGAR (o LDR Menu é
 /// outra coisa: só liga com a chavinha do mod menu, pelo carregador d3dcompiler_47.dll, que aqui ninguém toca).
 ///
-/// Onde fica cada coisa:
-///   larp    Bin  = a pasta do larp.exe      Mods = a pasta "mods" ao lado da "bin"    ldr-mods.json ao lado da "bin"
-///   Darner  Bin  = a pasta do darner.exe    Mods = &lt;DARNER_HOME&gt;\mods                 ldr-mods.json em &lt;DARNER_HOME&gt;
-///   VODKA   Bin  = a pasta do vodka.exe     Mods = "mods" ao lado do vodka.exe           ldr-mods.json ao lado do vodka.exe
-///   jaxe    Bin  = a pasta do jaxe.exe      Mods = "mods" ao lado do jaxe.exe            ldr-mods.json ao lado do jaxe.exe
-///   ReVIc.  Bin  = a pasta do victory.exe   Mods = %LOCALAPPDATA%\revictory\mods          ldr-mods.json ao lado do victory.exe
-///                                           (o ReVIctory só carrega com VICTORY_MODS=1: o launcher passa, com um mod instalado)
-/// O VODKA usa a receita do larp e o jaxe e o ReVIctory, a do Darner (os dois são do VIctory, como ele). Neles o Kerosene e
-/// os addons dele ficam de fora: o Kerosene procura as pastas do larp e do Darner.
+/// Onde fica cada coisa (Bin = a pasta do .exe; os proxies, como o xinput1_4.dll do VISE e o dxgi.dll do Menyoo, vão nela):
+///   larp, larp AMD, iceboerg, DILIH        Mods = "mods" ao lado da "bin"       ldr-mods.json ao lado da "bin"
+///   Donnie Alpha (e AMD)                    idem (o larp v1.3.1-rc.4: a série alpha/patches não mexe no mods.rs; o
+///                                           current_exe() acha a pasta pelo donnie-alpha.exe do mesmo jeito)
+///   Clancy                                  idem (apps/clancy/src/mods.rs: &lt;clancy-root&gt;\mods primeiro; CLANCY_NO_MODS)
+///   4 Players Co-op                         idem (larp v1.2.4 + o patch dele, que não mexe no mods.rs)
+///   VODKA, Sherex AMD, sixmoon 3            Mods = "mods" ao lado do .exe       ldr-mods.json ao lado do .exe
+///   Port Gellhorn                           idem: o larp.exe fica na raiz do pacote (larp v1.2.3-amd.2, mods.rs intacto)
+///   MiniXS                                  idem (apps/larp/src/mods.rs da v2.1.2: &lt;exe-dir&gt;\mods)
+///   jaxe (AMD e NVIDIA)                     idem
+///   Darner   Mods = &lt;DARNER_HOME&gt;\mods       ldr-mods.json em &lt;DARNER_HOME&gt;
+///   Donnie   Mods = &lt;DONNIE_HOME&gt;\mods       ldr-mods.json em &lt;DONNIE_HOME&gt;      (play.rs load_mods: só .dll)
+///   sixmoon  Mods = &lt;SIXMOON_HOME&gt;\mods      ldr-mods.json em &lt;SIXMOON_HOME&gt;     (play.rs load_mods da v1.3.9: só .dll)
+///   SandBar, Turing  Mods = &lt;VICTORY_HOME&gt;\mods (%LOCALAPPDATA%\victory-sandbar, -turing)   ldr-mods.json ao lado do .exe
+///                                           (play.rs load_mods: só .dll)
+///   ReVIc.   Mods = %LOCALAPPDATA%\revictory\mods          ldr-mods.json ao lado do victory.exe
+///            (o ReVIctory só carrega com VICTORY_MODS=1: o launcher passa, com um mod instalado)
+/// O Sherex, o Gellhorn e o 4 Players Co-op abrem com LARP_NO_MODS=1 (o .cmd, o preset e o script deles): com um mod daqui
+/// ligado, o launcher tira essa variável (LarpPort.PlayInfo), como o VICTORY_MODS=1 do ReVIctory.
+/// Os do larp usam a receita do larp; os do VIctory (Darner, jaxe, ReVIctory, SandBar, Turing) e os do sixmoon (sixmoon,
+/// Donnie), a do Darner. Nos que só carregam .dll da pasta mods (DllOnly), os mods de .asi solto ficam de fora. O Kerosene
+/// e os addons dele só no larp e no Darner: ele procura as pastas desses dois.
+/// Sem carregador conferido (nada no código, ou o código não está à mão): Victory NVIDIA, RAZDA4A XEN, cool_fox, foxhound, Donnie AMD,
+/// mandy, ScarlettPort, Whiplash, Leila, Old Wolf, Belobug, Bogdy, xmem e larp-xmem.
 /// </summary>
 public static class ExtraMods
 {
@@ -48,7 +64,8 @@ public static class ExtraMods
     {
         public string Page => $"https://github.com/{Owner}/{Repo}";
         public bool On(string port) => (!VictoryLike(port) || Darner is not null)
-                                       && (!NewPort(port) || (Id != "kerosene" && !Needs.Contains("kerosene")));
+                                       && (!NewPort(port) || (Id != "kerosene" && !Needs.Contains("kerosene")))
+                                       && LoadsIn(For(port), port);
         public Recipe For(string port) => VictoryLike(port) ? Darner ?? throw new InvalidOperationException(Name) : Larp;
         public string[] Needs => Requires ?? [];
     }
@@ -152,14 +169,39 @@ public static class ExtraMods
             "Luzes e sirene de emergência em etapas, no botão da sirene do próprio jogo.", "", Lightbar, Lightbar, [], ["vise"]),
     ];
 
-    public static readonly string[] Ports = [Larp.Key, Larp.AmdKey, Larp.IceKey, Larp.DilihKey, Larp.VodkaKey, Larp.Sixmoon3Key, Darner.Key, "vamd", JaxeNvidia.Key, "revictory"];
+    public static readonly string[] Ports =
+    [
+        Donnie.Key, Larp.AlphaKey, Larp.AlphaAmdKey, Larp.Key, Larp.AmdKey, Larp.IceKey, Larp.DilihKey, Larp.ClancyKey, Larp.VodkaKey, Larp.SherexKey,
+        Larp.GellhornKey, Larp.Coop4Key, Larp.Sixmoon3Key, MiniVi.Key, Darner.Key, "vamd", JaxeNvidia.Key, "revictory", SandBar.Key, Turing.Key, "sixmoon",
+    ];
     public static bool Supported(string port) => Ports.Contains(port);
 
-    /// <summary>Os ports do VIctory: a receita do Darner.</summary>
-    public static bool VictoryLike(string port) => port is Darner.Key or "vamd" or JaxeNvidia.Key or "revictory";
+    /// <summary>Os ports do VIctory e do sixmoon: a receita do Darner.</summary>
+    public static bool VictoryLike(string port) => port is Darner.Key or "vamd" or JaxeNvidia.Key or "revictory" or SandBar.Key or Turing.Key or Donnie.Key or "sixmoon";
 
     /// <summary>Os que entraram depois (sem o Kerosene).</summary>
-    private static bool NewPort(string port) => port is Larp.VodkaKey or Larp.Sixmoon3Key or "vamd" or JaxeNvidia.Key or "revictory";
+    private static bool NewPort(string port) => port is not (Larp.Key or Larp.AmdKey or Larp.IceKey or Larp.DilihKey or Darner.Key);
+
+    /// <summary>Os que só carregam as .dll soltas da pasta mods (o load_mods do VIctory NVIDIA e do sixmoon): nada de .asi nem subpasta lá.</summary>
+    public static bool DllOnly(string port) => port is Donnie.Key or "sixmoon" or SandBar.Key or Turing.Key;
+
+    /// <summary>O que vai para a pasta mods, o port carrega? Nos DllOnly, só uma .dll solta.</summary>
+    private static bool LoadsIn(Recipe recipe, string port) =>
+        !DllOnly(port) || recipe.Steps.Where(s => s.To == Place.Mods).All(s => s.Into.Length == 0 && s.From.EndsWith(".dll", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// O port para sugerir a quem está num port sem carregador de mods: um com carregador que já está instalado, ou o Donnie
+    /// Alpha (o nosso, sobre o larp) da placa da pessoa.
+    /// </summary>
+    public static string Suggest(IEnumerable<string> installed, bool amd) =>
+        installed.FirstOrDefault(Supported) ?? (amd ? Larp.AlphaAmdKey : Larp.AlphaKey);
+
+    /// <summary>Tem um mod da página ligado neste port? (para os que abrem sem mods: aí a pasta mods volta a valer)</summary>
+    public static bool AnyOn(string port, string game)
+    {
+        try { return FoldersOf(port, game) is { } f && EnabledIds(f).Count > 0; }
+        catch { return false; }
+    }
 
     // ------------------------------------------------------------------ as pastas
 
@@ -174,16 +216,28 @@ public static class ExtraMods
     public static Folders? FoldersOf(string port, string game)
     {
         if (!Supported(port) || ModMenu.PortDir(port, game) is not { } bin) return null;
-        if (port == Darner.Key)
-            return File.Exists(Path.Combine(bin, Darner.ExeName)) ? new Folders(bin, Path.Combine(Darner.Home, "mods"), Darner.Home) : null;
-        // VODKA, sixmoon 3 e jaxe: a "mods" ao lado do .exe (o jaxe também lê essa; o sixmoon 3 lê a dele, a ao lado do .exe e a
-        // de cima: a loja de mods dele põe na dele, em %LOCALAPPDATA%\sixmoon2\mods)
-        if (port is Larp.VodkaKey or Larp.Sixmoon3Key) return File.Exists(Path.Combine(bin, Larp.Of(port).ExeFile)) ? new Folders(bin, Path.Combine(bin, "mods"), bin) : null;
-        if (port is "vamd" or JaxeNvidia.Key) return File.Exists(Path.Combine(bin, "jaxe.exe")) ? new Folders(bin, Path.Combine(bin, "mods"), bin) : null;
-        if (port == "revictory")
-            return File.Exists(Path.Combine(bin, ReVictory.ExeName)) ? new Folders(bin, Path.Combine(ReVictory.Home, "mods"), bin) : null;
-        // o carregador do Kerosene procura a "mods" ao lado da "bin"
-        if (!File.Exists(Path.Combine(bin, Larp.ExeName)) || !Path.GetFileName(bin).Equals("bin", StringComparison.OrdinalIgnoreCase)) return null;
+        bool Has(string exe) => File.Exists(Path.Combine(bin, exe));
+        Folders? InHome(string exe, string home, string root) => Has(exe) ? new Folders(bin, Path.Combine(home, "mods"), root) : null;
+        switch (port)
+        {
+            // os que leem a "mods" da pasta deles (DARNER_HOME, DONNIE_HOME, SIXMOON_HOME, VICTORY_HOME)
+            case Darner.Key: return InHome(Darner.ExeName, Darner.Home, Darner.Home);
+            case Donnie.Key: return InHome(Donnie.ExeName, Donnie.Home, Donnie.Home);
+            case "sixmoon": return InHome("sixmoon.exe", Sixmoon.Home, Sixmoon.Home);
+            case SandBar.Key: return InHome(SandBar.ExeName, SandBar.Home, bin);
+            case Turing.Key: return InHome(Turing.ExeName, Turing.Home, bin);
+            case "revictory": return InHome(ReVictory.ExeName, ReVictory.Home, bin);
+            // jaxe e MiniXS: a "mods" ao lado do .exe
+            case "vamd" or JaxeNvidia.Key: return Has("jaxe.exe") ? new Folders(bin, Path.Combine(bin, "mods"), bin) : null;
+            case MiniVi.Key: return Has(MiniVi.ExeName) ? new Folders(bin, Path.Combine(bin, "mods"), bin) : null;
+        }
+        if (!Larp.Is(port) || !Has(Larp.Of(port).ExeFile)) return null;
+        // VODKA, Sherex, sixmoon 3 e Gellhorn: o .exe na raiz do pacote, e a "mods" ao lado dele (o sixmoon 3 também lê a de
+        // cima e a dele: a loja de mods dele põe em %LOCALAPPDATA%\sixmoon2\mods)
+        if (port is Larp.VodkaKey or Larp.SherexKey or Larp.Sixmoon3Key or Larp.GellhornKey) return new Folders(bin, Path.Combine(bin, "mods"), bin);
+        // larp, Donnie Alpha, Clancy e 4 Players Co-op: a "mods" ao lado da "bin" (a primeira que eles leem; o carregador do
+        // Kerosene procura essa)
+        if (!Path.GetFileName(bin).Equals("bin", StringComparison.OrdinalIgnoreCase)) return null;
         var root = Path.GetDirectoryName(bin)!;
         return new Folders(bin, Path.Combine(root, "mods"), root);
     }
@@ -541,6 +595,9 @@ public static class ExtraMods
     {
         var recipe = ImportRecipe(file);
         var name = Path.GetFileNameWithoutExtension(file);
+        // nos que só carregam .dll soltas da pasta mods, um .asi (ou uma DLL numa subpasta) lá não ligaria
+        if (DllOnly(port) && recipe.Needs.Any(n => n.Place == Place.Mods && (n.Path.Contains('/') || !n.Path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))))
+            throw new InvalidDataException(Tr.T("Este port só carrega as .dll soltas da pasta mods: um .asi não liga nele. Instale este mod num port do larp (Donnie Alpha, larp, Clancy...)."));
         var id = ImportPrefix + name.ToLowerInvariant();
         var mod = new Mod(id, name, "", "", "", "", "", "", recipe, recipe, []);
         Install(mod, port, f, file, Tr.T("importado"));

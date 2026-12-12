@@ -78,12 +78,18 @@ public partial class MainWindow
         ExtraModsTabs.Children.Clear();
         ExtraModsImportBtn.IsEnabled = false;
         if (PreviewMode || OperatingSystem.IsWindows()) ExtraModsGrid.Children.Add(TrueKeysTile()); // vale para quase todos os ports
+        if (CoopHereTile() is { } coopTile) ExtraModsGrid.Children.Add(coopTile); // o co-op na mesma tela, pelo Carregador do Rafa
         var ports = ExtraMods.Ports.Where(p => ExtraModsFolders(p) is not null).ToList();
+        // o port aberto não carrega mods de fora: dizer com todas as letras (antes a página só mostrava outro port, sem explicar)
+        ExtraModsPortNote.Text = ExtraMods.Supported(PortKey) ? ""
+            : F("O {0} não carrega mods de outros autores: ele não tem carregador de mods. Estes funcionam em outro port, como o {1}.",
+                PortName(PortKey), PortName(ExtraMods.Suggest(ports, PortVendor == "amd")));
         if (_extraModsPort is not { } port || ExtraModsFolders(port) is not { } folders)
         {
             ExtraModsList.Children.Add(new TextBlock
             {
-                Text = T("Os outros mods funcionam no larp, no VODKA, no Darner, no jaxe e no ReVIctory. Instale um deles na Biblioteca e volte aqui."),
+                Text = F("Os outros mods funcionam nos ports com carregador de mods: {0}. Instale um deles na Biblioteca e volte aqui.",
+                         string.Join(", ", ExtraMods.Ports.Select(PortName).Distinct())),
                 FontSize = 11.5, Foreground = Yellow, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0),
             });
             return;
@@ -99,7 +105,9 @@ public partial class MainWindow
         }
         _extraModsFilling = false;
         Dictionary<string, ExtraMods.ModRecord> have;
-        if (PreviewMode) have = new() { ["kerosene"] = new() { Version = "v0.9.2-alpha" }, ["vise"] = new() { Version = "v0.5.0", Off = true } };
+        if (PreviewMode)
+            have = new Dictionary<string, ExtraMods.ModRecord> { ["kerosene"] = new() { Version = "v0.9.2-alpha" }, ["vise"] = new() { Version = "v0.5.0", Off = true } }
+                .Where(h => ExtraMods.All.Any(m => m.Id == h.Key && m.On(port))).ToDictionary(); // a prévia só com o que cabe no port
         else
             try { have = ExtraMods.Installed(folders); }
             catch (Exception ex) { ExtraModsNote.Foreground = Red; ExtraModsNote.Text = ex.Message; return; }
@@ -176,6 +184,27 @@ public partial class MainWindow
             CornerRadius = new CornerRadius(14), ClipToBounds = true, Margin = new Thickness(0, 0, 10, 10), VerticalAlignment = VerticalAlignment.Top,
             Child = new StackPanel { Children = { top, foot } },
         };
+    }
+
+    /// <summary>
+    /// O co-op na mesma tela (4 Players Co-op, do vyksav) no port aberto, também aqui: liga pelo Carregador do Rafa, no lugar
+    /// do mod menu (ModMenu.EngineCoop4). Ligar escolhe o co-op no MOD MENU e liga a chavinha; desligar só desliga a chavinha.
+    /// null = o port não tem o carregador (ou é o próprio 4 Players Co-op).
+    /// </summary>
+    private Control? CoopHereTile()
+    {
+        if (!PreviewMode && (!ModMenu.Supported(PortKey) || PortKey == Larp.Coop4Key)) return null;
+        var on = !PreviewMode && ModMenuEngine == ModMenu.EngineCoop4 && _settings.ModMenuOn;
+        return ModTile(T("Co-op na mesma tela"), F("2 a 4 controles no {0}", PortName(PortKey)), "vyksav · 4 Players Co-op",
+            on ? T("ligado") : T("desligado"), on ? "ok" : "n", on, v =>
+            {
+                if (v) SetModEngine(ModMenu.EngineCoop4);
+                ModToggle.IsChecked = v;
+                ExtraModsNote.Foreground = Green;
+                ExtraModsNote.Text = v ? T("Co-op na mesma tela escolhido. Ligue os controles e a chavinha e clique em JOGAR: cada controle a mais vira um personagem.")
+                                       : T("Co-op na mesma tela desligado: o JOGAR abre sem ele.");
+                RefreshExtraMods();
+            }, null, PortArtCount + 5);
     }
 
     private Control TrueKeysTile()

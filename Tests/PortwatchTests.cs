@@ -99,7 +99,7 @@ static class PortwatchTests
         Directory.CreateDirectory(bin); File.WriteAllText(Path.Combine(bin, Larp.ExeName), "larp");
         var f = ExtraMods.FoldersOf(Larp.Key, game)!;
         check(f.Bin == bin && f.Mods == Path.Combine(Path.GetDirectoryName(bin)!, "mods"), "larp: mods sits beside bin");
-        check(ExtraMods.FoldersOf(MiniVi.Key, game) is null, "Only the ports with their own mod loader");
+        check(ExtraMods.FoldersOf("foxhound", game) is null, "Only the ports with their own mod loader");
         {
             var all = ExtraMods.All.ToDictionary(m => m.Id);
             var vodka = Path.Combine(game, "vodka");
@@ -609,7 +609,7 @@ static class PortwatchTests
         var c4x = c4.PlayInfo(c4exe, game, new Dictionary<string, string> { ["LP_CONSOLE"] = "x", ["LP_INTRO"] = "1", ["LP_BUDGET"] = "2000" });
         check(string.Join(' ', c4x.ArgumentList.Skip(2)) == "--execute --stream-budget 2000 --", "4 Players Co-op: Series X when asked: " + string.Join(' ', c4x.ArgumentList));
         check(!c4.Options.Any(o => o.Var is "LP_HEAP" or "LP_SOMBRA" or "LP_MOUSE" or "LP_FG_MODS") && c4.Options.Any(o => o.Var == "LP_CONSOLE") && c4.HeapWanted(new Dictionary<string, string>()) is null
-              && !ModMenu.Ports.Contains(Larp.Coop4Key) && !ExtraMods.Ports.Contains(Larp.Coop4Key), "4 Players Co-op: its own options, no driver changes, no mod menu");
+              && !ModMenu.Ports.Contains(Larp.Coop4Key) && ExtraMods.Ports.Contains(Larp.Coop4Key), "4 Players Co-op: its own options, no driver changes, no mod menu (the MODS page yes: its larp loads mods)");
         // o co-op na mesma tela em qualquer port: a escolha "coop4" do MOD MENU, na pasta dele (à parte do Menu do Rafa)
         var coopShvi = Path.Combine(game, "shvi-coop", "shvi");
         check(ModMenu.NormalizeEngine("coop4") == ModMenu.EngineCoop4 && !ModMenu.ZroxFamily(ModMenu.EngineCoop4)
