@@ -453,7 +453,17 @@ public static class SaveBackups
     /// carregar o save com a tela preta (som rodando, imagem não). Nos backups da própria pessoa: false (volta tudo).
     /// </param>
     /// <param name="safety">false = quem chama já guardou o save atual e conferiu a cópia (a troca de jogador).</param>
-    public static string? Restore(string zipPath, string source, string backupDir, bool keepGameSettings = false, bool safety = true)
+    public static string? Restore(string zipPath, string source, string backupDir, bool keepGameSettings = false, bool safety = true) =>
+        RestoreTo(zipPath, source, backupDir, SaveLayout.Policy.Never, keepGameSettings, safety).Safety;
+
+    /// <summary>
+    /// O <see cref="Restore"/> que, num port que guarda os saves no formato do XGameSave (<paramref name="layout"/>), põe
+    /// cada save que veio no formato exato que ele lê (<see cref="SaveLayout.Normalize"/>): um save de outro port, de outra
+    /// versão ou de outro PC vinha e o jogo não mostrava nada (relato #127). Layout = null: não mexeu (o port não usa o
+    /// formato, o zip não é do formato do Victory, ou não deu); senão, quantos saves o port lê agora.
+    /// </summary>
+    public static (string? Safety, SaveLayout.Result? Layout) RestoreTo(string zipPath, string source, string backupDir, SaveLayout.Policy layout,
+        bool keepGameSettings = false, bool safety = true)
     {
         if (GameRunning()) throw new InvalidOperationException("game running");
         string? safetyZip = safety && HasSomething(source) ? Create(source, backupDir, auto: false, label: "antes de restaurar ") : null;
@@ -470,12 +480,19 @@ public static class SaveBackups
             if (victory && !Parts.Any(p => n.StartsWith(p + "/", StringComparison.OrdinalIgnoreCase))) throw new InvalidDataException(n);
         }
         Directory.CreateDirectory(source);
+        var savesDir = Path.Combine(source, "saves");
+        // a pasta de configuração que o port já usa (antes de apagar) e se ele usa mesmo o formato
+        var normalize = victory && (layout == SaveLayout.Policy.Always || layout == SaveLayout.Policy.IfAlreadyUsed && SaveLayout.UsesLayout(savesDir));
+        var config = normalize ? SaveLayout.ConfigFolderOf(savesDir) : null;
         // guarda o perfil de configurações do jogo da pessoa antes de trocar os saves (volta depois, mesmo se o zip trouxer um)
         var kept = new List<(string Rel, string Temp)>();
-        var savesDir = Path.Combine(source, "saves");
         if (victory && keepGameSettings && Directory.Exists(savesDir))
         {
-            foreach (var d in Directory.GetDirectories(savesDir, "SettingsProfileSettings~*", SearchOption.AllDirectories))
+            // no formato do XGameSave, o save do perfil em qualquer pasta ou formato (o antigo não tem o "~")
+            var mine = normalize
+                ? SaveLayout.Scan(savesDir).Where(c => c.Name.StartsWith(SettingsProfile, StringComparison.Ordinal)).Select(c => c.Dir)
+                : Directory.GetDirectories(savesDir, SettingsProfile + "~*", SearchOption.AllDirectories);
+            foreach (var d in mine)
             {
                 var temp = Path.Combine(Path.GetTempPath(), $"rafa_settings_{Guid.NewGuid():N}");
                 CopyDir(d, temp);
@@ -500,6 +517,10 @@ public static class SaveBackups
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
             e.ExtractToFile(full, overwrite: true);
         }
+        // o perfil de configurações que veio no zip sai (em qualquer formato ou pasta): o da pessoa volta no lugar dele
+        if (normalize && kept.Count > 0)
+            foreach (var c in SaveLayout.Scan(savesDir).Where(c => c.Name.StartsWith(SettingsProfile, StringComparison.Ordinal)))
+                if (Directory.Exists(c.Dir)) Directory.Delete(c.Dir, recursive: true);
         foreach (var (rel, temp) in kept)
         {
             // sempre o da pessoa: um zip de outra pessoa que traga o perfil dela não passa por cima
@@ -508,8 +529,22 @@ public static class SaveBackups
             CopyDir(temp, back);
             try { Directory.Delete(temp, recursive: true); } catch { /* temporário */ }
         }
-        return safetyZip;
+        SaveLayout.Result? result = null;
+        if (normalize)
+        {
+            // não dando (disco cheio, arquivo preso), fica o que veio do zip, como antes; quem chama confere o que o port lê
+            try { result = SaveLayout.Normalize(savesDir, config); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Debug.WriteLine("save layout: " + ex.Message);
+                result = SaveLayout.Summary(savesDir, config ?? SaveLayout.DefaultConfig);
+            }
+        }
+        return (safetyZip, result);
     }
+
+    /// <summary>O save em que o jogo guarda as configurações dele (brilho, HDR, áudio, controles).</summary>
+    private const string SettingsProfile = "SettingsProfileSettings";
 
     /// <summary>
     /// Começar do zero (jogador novo): tira os saves e deixa o perfil de configurações do jogo (brilho, áudio,

@@ -6971,7 +6971,7 @@ public partial class MainWindow : Window
         {
             try
             {
-                if (SaveFolderOf(port) is not { } folder || SaveBackups.LastSaved(folder) is not { } when) continue;
+                if (SaveFolderOf(port) is not { } folder || PortSaveWhen(port, folder) is not { } when) continue;
                 if (string.Equals(System.IO.Path.GetFullPath(folder).TrimEnd('\\', '/'), mine, StringComparison.OrdinalIgnoreCase)) continue; // a mesma pasta
                 list.Add(new PortSave(port, folder, when));
             }
@@ -6979,6 +6979,14 @@ public partial class MainWindow : Window
         }
         return list.OrderByDescending(x => x.When).ToList();
     }
+
+    /// <summary>
+    /// Quando a pessoa salvou por último no port. Nos que guardam no formato do XGameSave, só conta save de verdade (um
+    /// arquivo solto em saves\ não é jogo salvo, e trazer aquilo não traz nada).
+    /// </summary>
+    private static DateTime? PortSaveWhen(string port, string folder) =>
+        SaveLayout.LastSaved(System.IO.Path.Combine(folder, "saves"))
+        ?? (SaveLayout.PolicyFor(port) == SaveLayout.Policy.Always ? null : SaveBackups.LastSaved(folder));
 
     private string PortName(string port) => port switch
     {
@@ -7589,16 +7597,28 @@ public partial class MainWindow : Window
         {
             var dest = SaveDest;
             var path = zipPath ?? (tmp = await Task.Run(() => ready!.ExtractToTemp()));
-            var safety = await Task.Run(() => SaveBackups.Restore(path, src, dest, keepGameSettings: ready is not null || doneText is not null));
+            var policy = SaveLayout.PolicyFor(PortKey);
+            var (safety, layout) = await Task.Run(() => SaveBackups.RestoreTo(path, src, dest, policy, keepGameSettings: ready is not null || doneText is not null));
             // confere: o save tem que estar na pasta que o port lê (senão o jogo não vê nada e parece que "não foi")
             if (ready is not null && !await Task.Run(() => SaveBackups.LastSaved(src) is not null))
                 throw new InvalidOperationException(F("os arquivos não ficaram em {0}", src));
+            var kept = safety is null ? "" : " " + F("O anterior ficou em {0}", System.IO.Path.GetFileName(safety));
+            if (layout is { Story: 0 })
+            {
+                // veio, mas o port não vai mostrar nenhum jogo salvo: dizer isso, não "✓" (relato #127)
+                SavesNote.Foreground = Yellow;
+                SavesNote.Text = (layout.Containers == 0
+                    ? F("⚠ Os arquivos vieram, mas não tem nenhum save que o {0} consiga ler: no jogo, o Carregar jogo vai continuar vazio. Confira se escolheu o save certo (ou mande o arquivo no Discord).", PortName(PortKey))
+                    : F("⚠ Vieram só o perfil e as configurações do jogo, nenhum jogo salvo da história: no {0}, o Carregar jogo vai continuar vazio. Confira se escolheu o save certo.", PortName(PortKey))) + kept;
+                return;
+            }
             SavesNote.Foreground = Green;
             var done = doneText is not null ? doneText
                 : ready is not null
                 ? F("✓ Pronto: \"{0}\" no {1} ({2}). Suas configurações do jogo ficaram. Cada port tem os saves dele: jogue pelo {1}, e no jogo carregue o último save (Carregar jogo). Na primeira vez num lugar novo a tela pode ficar preta alguns minutos montando shaders: pré-compilar antes ajuda.", T(ready.Title), EngineName, src)
                 : T("✓ Save restaurado.");
-            SavesNote.Text = safety is null ? done : done + " " + F("O anterior ficou em {0}", System.IO.Path.GetFileName(safety));
+            if (layout is { Changed: true }) done += " " + T("Os saves foram arrumados no formato que este port lê.");
+            SavesNote.Text = done + kept;
             if (ready is not null) OfferReadySaveToOtherPorts(ready);
         }
         catch (Exception ex)
@@ -7661,8 +7681,8 @@ public partial class MainWindow : Window
                 var target = SaveTargetOf(port)!;
                 try
                 {
-                    await Task.Run(() => SaveBackups.Restore(tmp, target, dest, keepGameSettings: true));
-                    (SaveBackups.LastSaved(target) is not null ? ok : failed).Add(PortName(port));
+                    var (_, layout) = await Task.Run(() => SaveBackups.RestoreTo(tmp, target, dest, SaveLayout.PolicyFor(port), keepGameSettings: true));
+                    (SaveBackups.LastSaved(target) is not null && layout is not { Story: 0 } ? ok : failed).Add(PortName(port));
                 }
                 catch { failed.Add(PortName(port)); }
             }
