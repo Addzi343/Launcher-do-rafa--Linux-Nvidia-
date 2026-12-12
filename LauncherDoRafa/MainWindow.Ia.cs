@@ -134,6 +134,7 @@ public partial class MainWindow
         ToolTip.SetTip(NavIaBtn, on ? T("Ajuda: o assistente de IA olha a pasta do jogo, os logs e o seu PC e sugere o que fazer")
                                     : T("Ajuda: o assistente de IA chega em breve"));
         CrashAskIaBtn.IsVisible = ReportsAskIaBtn.IsVisible = on;
+        ApplyDlssNovoGate(); // o DLSS mais novo chega no mesmo lançamento
         var tab = IaLaunch.ConfigTabVisible(_iaLaunch.Launched, IaOverrideOn);
         if (FoldersTabIa.IsVisible != tab)
         {

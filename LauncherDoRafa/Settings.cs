@@ -427,6 +427,10 @@ public sealed class Settings
     /// preta de montar shaders. O nome novo faz quem já tinha a opção desligada (o padrão antigo) começar ligado.
     /// </summary>
     public bool PreloadBeforePlayOn { get; set; } = true;
+    /// <summary>DLSS MAIS NOVO (DlssUpdate.cs): troca o DLSS dos ports NVIDIA pelo mais novo da NVIDIA antes do JOGAR. Desligado por padrão.</summary>
+    public bool DlssNovoOn { get; set; }
+    /// <summary>Já trocou alguma vez: com a opção desligada, o JOGAR procura os originais para pôr de volta (sem isso, nem procura).</summary>
+    public bool DlssNovoTouched { get; set; }
     /// <summary>PRESET PARA TODOS OS PORTS: 0 Qualidade, 1 Equilíbrio, 2 Desempenho (o mais leve); -1 = cada port com o seu.</summary>
     public int DefaultPreset { get; set; } = -1;
     /// <summary>Que preset padrão cada port já recebeu (recebe uma vez; depois a pessoa muda à vontade).</summary>
