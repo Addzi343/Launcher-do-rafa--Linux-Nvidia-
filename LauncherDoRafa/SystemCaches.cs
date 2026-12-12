@@ -29,15 +29,42 @@ public static class SystemCaches
         return list;
     }
 
-    /// <summary>As que existem neste PC.</summary>
+    /// <summary>AppData\Local e AppData\LocalLow deste usuário.</summary>
+    public static (string Local, string? LocalLow) Roots()
+    {
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var low = local is { Length: > 0 } && Path.GetDirectoryName(local.TrimEnd('\\', '/')) is { } appData ? Path.Combine(appData, "LocalLow") : null;
+        return (local, low);
+    }
+
+    /// <summary>
+    /// As que existem neste PC. Uma que foi para outro disco (SystemCacheMove: no lugar dela ficou uma junção) entra
+    /// enquanto o outro disco está lá; com ele desconectado, fica de fora (não há o que medir nem apagar).
+    /// </summary>
     public static List<string> Dirs()
     {
         try
         {
-            var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            var low = local is { Length: > 0 } && Path.GetDirectoryName(local.TrimEnd('\\', '/')) is { } appData ? Path.Combine(appData, "LocalLow") : null;
-            return Candidates(local, low).Where(Directory.Exists).ToList();
+            var (local, low) = Roots();
+            return Candidates(local, low).Where(Usable).ToList();
         }
         catch { return []; }
+    }
+
+    /// <summary>A pasta existe e, se for uma junção, o outro lado também.</summary>
+    public static bool Usable(string dir) => Directory.Exists(dir) && (LinkTarget(dir) is not { } t || Directory.Exists(t));
+
+    /// <summary>Para onde aponta a junção (ou o link) no lugar da pasta; null = pasta normal ou que não existe.</summary>
+    public static string? LinkTarget(string dir)
+    {
+        try
+        {
+            var info = new DirectoryInfo(dir);
+            var attrs = info.Attributes;
+            if ((int)attrs == -1 || !attrs.HasFlag(FileAttributes.ReparsePoint) || info.LinkTarget is not { Length: > 0 } t) return null;
+            if (t.StartsWith(@"\??\", StringComparison.Ordinal) || t.StartsWith(@"\\?\", StringComparison.Ordinal)) t = t[4..]; // a junção guarda \??\D:\...
+            return Path.GetFullPath(t, Path.GetDirectoryName(Path.GetFullPath(dir))!);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return null; }
     }
 }

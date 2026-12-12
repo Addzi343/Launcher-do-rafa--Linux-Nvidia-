@@ -333,6 +333,11 @@ public sealed class Settings
     public bool InstallAsked { get; set; }
     /// <summary>Pasta de dados escolhida para o Victory ("nvidia") e o sixmoon ("sixmoon"); sem valor = %LOCALAPPDATA%.</summary>
     public Dictionary<string, string> PortHomes { get; set; } = new();
+    /// <summary>
+    /// Para onde foi o cache de shaders do Windows e do driver (MOVER PARA OUTRO DISCO, SystemCacheMove). Só para mostrar
+    /// e para o MOVER AS NOVAS: o que vale é a junção no AppData. "" = no lugar de sempre.
+    /// </summary>
+    public string SystemCacheDest { get; set; } = "";
     /// <summary>Depois do JOGAR: o launcher fica perto do relógio e volta quando o jogo fecha (false = fecha de vez).</summary>
     public bool ReturnAfterGame { get; set; } = true;
     /// <summary>A pessoa fechou o atalho do save pronto perto do JOGAR (o save continua no Backup dos saves).</summary>
