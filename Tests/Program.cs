@@ -2,6 +2,9 @@
 using System.IO.Compression;
 using LauncherDoRafa;
 
+// ponta a ponta no Windows (o runner windows-latest do Actions): fora do Windows, pula e diz isso
+if (args.Contains("--windows-e2e")) Environment.Exit(await WindowsE2E.Run());
+
 var root = Path.Combine(Path.GetTempPath(), "ldr-whiplash-v2-tests-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(root);
 int passed = 0;
