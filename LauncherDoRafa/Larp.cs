@@ -303,6 +303,10 @@ public sealed class LarpPort
         if (Sixmoon3) ToSixmoonNames(psi);
         if (!Alpha && !Coop4) OpenEnvironment(psi, o, exe); // o Donnie Alpha e o 4 Players Co-op ficam como estão
         if (Clancy) RenameLarpVars(psi, "CLANCY_");
+        // o Sherex, o Gellhorn e o 4 Players Co-op abrem sem mods (o .cmd, o preset e o script deles), mas o carregador do
+        // larp continua no .exe: com um mod da página MODS ligado neles, a pasta mods volta a valer (como o VICTORY_MODS=1
+        // que o ReVIctory recebe). Sem mod, fica como eles abrem.
+        if ((Sherex || Gellhorn || Coop4) && ExtraMods.AnyOn(Key, game)) psi.Environment.Remove("LARP_NO_MODS");
         // o log vai para a saída do processo: o launcher guarda em jogo-larp.log
         return psi;
     }
