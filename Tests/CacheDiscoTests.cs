@@ -20,7 +20,11 @@ static class CacheDiscoTests
             if (Directory.Exists(link) || File.Exists(link)) throw new IOException("já existe");
             Directory.CreateSymbolicLink(link, target);
         }
-        public void Unlink(string link) => File.Delete(link);
+        public void Unlink(string link)
+        {
+            // como o WindowsCacheDisk: no Windows, link de pasta sai com Directory.Delete (File.Delete falha); no Linux, com File.Delete
+            if (OperatingSystem.IsWindows()) Directory.Delete(link); else File.Delete(link);
+        }
         public void CopyFile(string from, string to)
         {
             if (FailCopy(from)) throw new IOException("em uso: " + from);
@@ -149,7 +153,7 @@ static class CacheDiscoTests
         disk.FailCopy = _ => false;
         // VOLTAR de verdade
         r = SystemCacheMove.MoveBack(SystemCacheMove.Linked(local, low, disk).Select(x => x.Source), disk, dest);
-        check(r.Done.Count == plan.Count && r.Failed.Count == 0, "cache disk: everything came back");
+        check(r.Done.Count == plan.Count && r.Failed.Count == 0, "cache disk: everything came back" + (r.Failed.Count + r.InUse.Count > 0 ? " — " + string.Join("; ", r.Failed.Select(f => f.Dir + ": " + f.Error).Concat(r.InUse)) : ""));
         check(SystemCaches.LinkTarget(d3d) is null && File.ReadAllText(Path.Combine(d3d, "again", "new.bin")) == "novo", "cache disk: back to a normal folder with its files");
         check(File.ReadAllText(Path.Combine(amd, "p1.bin")) == "amd1", "cache disk: AMD files back too");
         check(!Directory.Exists(Path.Combine(dest, "D3DSCache")) && !Directory.Exists(Path.Combine(dest, "AMD")) && Directory.Exists(dest),
