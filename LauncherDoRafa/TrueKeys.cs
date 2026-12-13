@@ -46,7 +46,11 @@ public static class TrueKeys
     /// </summary>
     public static readonly string[] Ports =
         [Larp.Key, Larp.AmdKey, Larp.IceKey, Larp.DilihKey, Larp.AlphaKey, Larp.AlphaAmdKey, MiniVi.Key, Bogdy.Key, Whiplash.NvidiaKey, Whiplash.AmdKey, "nvidia", "sixmoon", Donnie.Key, Darner.Key, Turing.Key, Leila.Key,
-         Larp.VodkaKey, Larp.Sixmoon3Key, "vamd", JaxeNvidia.Key, SandBar.Key, OldWolf.Key, "xmem", "foxhound", "revictory", Revive.Key];
+         Larp.VodkaKey, Larp.Sixmoon3Key, "vamd", JaxeNvidia.Key, SandBar.Key, OldWolf.Key, "xmem", "foxhound", "revictory", Revive.Key,
+         // 13/12: os que chegaram depois do truekeys e ficaram sem (a tela TECLAS deles abria vazia). O Sherex é o motor do
+         // VODKA; o Gellhorn, o larp AMD com um patch; o Clancy, o larp do iceboerg renomeado: as mesmas variáveis deles.
+         // O 4 Players Co-op fica de fora: o truekeys ignora o controle, e o co-op precisa de um controle por jogador.
+         Larp.SherexKey, Larp.GellhornKey, Larp.ClancyKey];
 
     /// <summary>O Whiplash só na v2 (a que o autor testou).</summary>
     public static bool Supported(string port, bool whiplashV2) => Ports.Contains(port) && (!Whiplash.IsWhiplash(port) || whiplashV2);
@@ -54,10 +58,11 @@ public static class TrueKeys
     /// <summary>O que cada port precisa para o mouse chegar ao truekeys e, onde dá, para não desenhar as teclas dele por cima.</summary>
     public static (string Name, string Value)[] Env(string port) => port switch
     {
-        Larp.Key or Larp.AmdKey or Larp.IceKey or Larp.DilihKey or Larp.AlphaKey or Larp.AlphaAmdKey or MiniVi.Key => [("LARP_CONTROLS", "mnk"), ("LARP_PROMPTS", "xbox")],
+        Larp.Key or Larp.AmdKey or Larp.IceKey or Larp.DilihKey or Larp.AlphaKey or Larp.AlphaAmdKey or MiniVi.Key or Larp.GellhornKey or Larp.ClancyKey => [("LARP_CONTROLS", "mnk"), ("LARP_PROMPTS", "xbox")],
         // o VODKA lê o LARP_MNK. Da v0.5.3 em diante ele lê o mouse numa thread própria (RIDEV_INPUTSINK), que tira o
         // WM_INPUT da janela do jogo, e é dali que o truekeys lê: a câmera não virava com o mouse (report #98, 11/12)
-        Larp.VodkaKey => [("LARP_CONTROLS", "mnk"), ("LARP_MNK", "1"), ("LARP_PROMPTS", "xbox"), ("LARP_MOUSE_RAW_THREAD", "0")],
+        // o Sherex AMD é o motor do VODKA (base 0.5.5, com a mesma thread de mouse): as mesmas, que valem por cima do LARP_MNK=0 dele
+        Larp.VodkaKey or Larp.SherexKey => [("LARP_CONTROLS", "mnk"), ("LARP_MNK", "1"), ("LARP_PROMPTS", "xbox"), ("LARP_MOUSE_RAW_THREAD", "0")],
         Larp.Sixmoon3Key => [("SIXMOON_CONTROLS", "mnk"), ("SIXMOON_PROMPTS", "xbox")], // as do larp, com o nome do sixmoon
         "vamd" or JaxeNvidia.Key => [("JAXE_CONTROLS", "mnk"), ("JAXE_MNK", "1"), ("JAXE_PROMPTS", "xbox")],
         SandBar.Key or OldWolf.Key or "xmem" or "foxhound" or "revictory" => [("VICTORY_MNK", "1"), ("VICTORY_PROMPTS", "xbox")],

@@ -91,6 +91,10 @@ static class TrueKeysTests
         check(new[] { Larp.VodkaKey, "vamd", JaxeNvidia.Key, SandBar.Key, OldWolf.Key, "xmem", "foxhound", "revictory" }.All(p => TrueKeys.Supported(p, false) && TrueKeys.Env(p).Length > 0)
               && TrueKeys.Env(Larp.VodkaKey).Contains(("LARP_MNK", "1")) && TrueKeys.Env("vamd").Contains(("JAXE_CONTROLS", "mnk")), "VODKA, jaxe and the VIctory ports get truekeys too");
         check(TrueKeys.Env(Larp.VodkaKey).Contains(("LARP_MOUSE_RAW_THREAD", "0")), "VODKA's own raw-input thread is off with truekeys, so the game window keeps the mouse WM_INPUT");
+        check(new[] { Larp.SherexKey, Larp.GellhornKey, Larp.ClancyKey }.All(p => TrueKeys.Supported(p, false))
+              && TrueKeys.Env(Larp.SherexKey).Contains(("LARP_MNK", "1")) && TrueKeys.Env(Larp.SherexKey).Contains(("LARP_MOUSE_RAW_THREAD", "0"))
+              && TrueKeys.Env(Larp.GellhornKey).Contains(("LARP_CONTROLS", "mnk")) && TrueKeys.Env(Larp.ClancyKey).Contains(("LARP_CONTROLS", "mnk"))
+              && !TrueKeys.Supported(Larp.Coop4Key, false), "Sherex (VODKA engine), Gellhorn and Clancy get truekeys; the co-op (one controller per player) does not");
         var novo = new Settings();
         var first = novo.ApplyTrueKeysDefault();
         novo.TrueKeys = "";

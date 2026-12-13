@@ -9,6 +9,8 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 
 ## Próxima versão
 
+- TECLAS: o Sherex AMD, o Port Gellhorn e o Clancy agora trocam as teclas pelo launcher, com o truekeys (antes a tela TECLAS deles abria vazia). Com o truekeys desligado, a tela explica e tem o botão para ligar.
+- MODS: sem a pasta do jogo (ou sem port com carregador de mods instalado), a página mostra todos os mods do mesmo jeito, com o botão para escolher a pasta ou instalar o port.
 - PRIMEIRA ABERTURA: uma tela de cada vez. O aviso, onde instalar, os atalhos e a escolha dos ports vêm em fila, depois da introdução, e nada abre por cima (antes o aviso abria em cima do Presente de Natal). Na primeira abertura o presente fica só no botão dele.
 - Sem nenhum port instalado, o launcher abre na Biblioteca e a introdução mostra o port do momento, o mais jogado agora para a sua placa.
 
