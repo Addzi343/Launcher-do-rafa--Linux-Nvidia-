@@ -389,6 +389,9 @@ public partial class MainWindow
             case OldWolf.Key: // a saída do victory.exe (vai para jogo-oldwolf.log) e o crashes.log em %LOCALAPPDATA%\victory-rx580\data
                 dirs.Add((OldWolf.DataDir, "crashes.log"));
                 break;
+            case Revive.Key: // o revive.exe grava cada partida em %LOCALAPPDATA%\VictoryX\logs\run-<hora>.log
+                dirs.Add((Revive.LogDir, "run-*.log"));
+                break;
             case Belobug.Key: // a saída do victory.exe (vai para jogo-belobug.log) e o crashes.log em %LOCALAPPDATA%\victory-belobug\data
                 dirs.Add((Belobug.DataDir, "crashes.log"));
                 break;

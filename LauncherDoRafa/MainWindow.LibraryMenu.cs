@@ -258,6 +258,7 @@ public partial class MainWindow
             "revictory" => System.IO.Path.Combine(game, ReVictory.Folder),
             OldWolf.Key => System.IO.Path.Combine(game, OldWolf.Folder),
             Belobug.Key => System.IO.Path.Combine(game, Belobug.Folder),
+            Revive.Key => System.IO.Path.Combine(game, Revive.Folder),
             Bogdy.Key => System.IO.Path.Combine(game, Bogdy.Folder),
             _ when Larp.Is(port) => System.IO.Path.Combine(game, Larp.Of(port).Folder),
             SandBar.Key => System.IO.Path.Combine(game, SandBar.Folder),

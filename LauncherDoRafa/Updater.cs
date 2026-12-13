@@ -724,6 +724,10 @@ public sealed record PortSource(string Owner, string Repo, string AssetName, str
     public static PortSource Belobug(Config c) =>
         new(c.BelobugOwner, c.BelobugRepo, c.BelobugAssetName, LauncherDoRafa.Belobug.ExeName, c.BelobugMirrorTagPrefix, LauncherDoRafa.Belobug.Folder) { MirrorOnly = true };
 
+    /// <summary>O ReVIve fica em &lt;pasta do jogo&gt;\revive (o revive.exe, o revive-runtime.exe e as pastas deles ao lado).</summary>
+    public static PortSource Revive(Config c) =>
+        new(c.ReviveOwner, c.ReviveRepo, c.ReviveAssetName, LauncherDoRafa.Revive.LauncherExe, c.ReviveMirrorTagPrefix, LauncherDoRafa.Revive.Folder) { MirrorOnly = true };
+
     /// <summary>
     /// O larp fica em &lt;pasta do jogo&gt;\larp (o pacote completo deles: Larp\bin\larp.exe, o DLSS, o FSR e os shaders
     /// trocados). Só dos backups daqui (o backup-larp.yml guarda cada release deles), como os outros ports guardados.

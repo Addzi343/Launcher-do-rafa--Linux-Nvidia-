@@ -52,6 +52,8 @@ public partial class MainWindow
             T("Fork do VIctory feito para placas antigas sem mesh shaders, como a AMD RX 580 8 GB: 10 a 18 fps, com cortes de qualidade e sombras ajustáveis. Pede 32 GB de RAM. Compilado pelo launcher a partir do código dele."), "#C0C8D8"),
         Belobug.Key => new(Belobug.Key, "Belobug", _cfg.BelobugOwner, _cfg.BelobugRepo, "GPL-3.0", ["AMD RX 7000+", "FSR 4K", "Ray tracing", T("EM TESTE")],
             T("Fork do VIctory feito numa RX 7900 XTX, que muda o renderizador do jogo para funcionar como um jogo de PC: uns 22 fps na rua. Pede 64 GB de RAM por enquanto. Saiu do GitHub: o launcher compila a partir da cópia guardada do código dele."), "#E5484D"),
+        Revive.Key => new(Revive.Key, "ReVIve", _cfg.ReviveOwner, _cfg.ReviveRepo, "GPL-3.0", ["AMD RX 7000+", "FSR 4", "Frame Gen", "Ray tracing", T("EM TESTE")],
+            T("O Project ReVIve (antes VictoryX), da família do VIctory, feito e medido numa RX 9070 XT: uns 38 fps em 4K com FSR 4 e ray tracing. Tem o launcher dele, com o melhor preset para o seu PC, e compila tudo na primeira partida para não travar depois. Pede placa com mesh shaders e 16 GB de RAM (32 recomendados). O launcher instala do backup guardado aqui de cada versão dele."), "#FF1A27"),
         Bogdy.Key => new(Bogdy.Key, Bogdy.Name, _cfg.BogdyOwner, _cfg.BogdyRepo, "GPL-3.0-or-later", ["AMD RX 6000+", "FSR 4", "Frame Gen", T("EM TESTE")],
             T("Port do ByBogdy para placas Radeon RX 6000 ou mais novas, com FSR 4, geração de quadros, ray tracing e o menu F1 em português. O autor mediu 22 a 25 fps numa RX 9060 XT, em 1440p na qualidade máxima. O launcher instala do backup guardado aqui de cada versão dele."), "#E0B341"),
         Larp.Key => new(Larp.Key, "larp", _cfg.LarpOwner, _cfg.LarpRepo, "GPL-3.0-or-later", ["NVIDIA", "DLSS", "Frame Gen"], // fora de teste (08/12)
@@ -96,7 +98,7 @@ public partial class MainWindow
 
     /// <summary>Todos os ports do launcher (o mod menu não vale para o mandy, que tem o trainer dele no F4).</summary>
     /// <summary>Os ports de Windows (no Linux não abrem: são programas de Windows).</summary>
-    private static readonly string[] WindowsPorts = ["nvidia", "amd", "sixmoon", Donnie.Key, Donnie.AmdKey, Darner.Key, "coolfox", "foxhound", "vamd", "mandy", "scarlett", "revictory", OldWolf.Key, Larp.Key, Larp.AmdKey, Larp.IceKey, Larp.DilihKey, Larp.VodkaKey, Larp.ClancyKey, Larp.SherexKey, Larp.GellhornKey, Larp.Coop4Key, Larp.Sixmoon3Key, Larp.AlphaKey, Larp.AlphaAmdKey, Bogdy.Key, MiniVi.Key, Turing.Key, Leila.Key, Whiplash.AmdKey, Whiplash.NvidiaKey];
+    private static readonly string[] WindowsPorts = ["nvidia", "amd", "sixmoon", Donnie.Key, Donnie.AmdKey, Darner.Key, "coolfox", "foxhound", "vamd", "mandy", "scarlett", "revictory", Revive.Key, OldWolf.Key, Larp.Key, Larp.AmdKey, Larp.IceKey, Larp.DilihKey, Larp.VodkaKey, Larp.ClancyKey, Larp.SherexKey, Larp.GellhornKey, Larp.Coop4Key, Larp.Sixmoon3Key, Larp.AlphaKey, Larp.AlphaAmdKey, Bogdy.Key, MiniVi.Key, Turing.Key, Leila.Key, Whiplash.AmdKey, Whiplash.NvidiaKey];
 
     /// <summary>
     /// Ports que saíram do launcher (pedido do Rafa, 08/12: quase ninguém jogava; partidas em 14 dias, abertos agora):
@@ -229,7 +231,7 @@ public partial class MainWindow
         var buttons = new (Button B, string Port)[]
         {
             (VendorNvidiaBtn, "nvidia"), (VendorSixmoonBtn, "sixmoon"), (VendorDonnieBtn, Donnie.Key), (VendorDarnerBtn, Darner.Key), (VendorFoxhoundBtn, "foxhound"),
-            (VendorAmdBtn, "amd"), (VendorVamdBtn, "vamd"), (VendorCoolFoxBtn, "coolfox"), (VendorMandyBtn, "mandy"), (VendorJaxeNvBtn, JaxeNvidia.Key), (VendorScarlettBtn, "scarlett"), (VendorReVictoryBtn, "revictory"), (VendorOldWolfBtn, OldWolf.Key), (VendorBelobugBtn, Belobug.Key), (VendorBogdyBtn, Bogdy.Key), (VendorLarpBtn, Larp.Key), (VendorLarpAmdBtn, Larp.AmdKey), (VendorLarpIceBtn, Larp.IceKey), (VendorLarpDilihBtn, Larp.DilihKey), (VendorVodkaBtn, Larp.VodkaKey), (VendorClancyBtn, Larp.ClancyKey), (VendorGellhornBtn, Larp.GellhornKey), (VendorSherexBtn, Larp.SherexKey), (VendorCoop4Btn, Larp.Coop4Key), (VendorSixmoon3Btn, Larp.Sixmoon3Key), (VendorAlphaBtn, Larp.AlphaKey), (VendorSandBarBtn, SandBar.Key), (VendorMiniViBtn, MiniVi.Key), (VendorTuringBtn, Turing.Key), (VendorLeilaBtn, Leila.Key), (VendorWhipAmdBtn, Whiplash.AmdKey), (VendorWhipNvBtn, Whiplash.NvidiaKey), (VendorXmemBtn, "xmem"), (VendorLarpXmemBtn, LarpXmem.Key),
+            (VendorAmdBtn, "amd"), (VendorVamdBtn, "vamd"), (VendorCoolFoxBtn, "coolfox"), (VendorMandyBtn, "mandy"), (VendorJaxeNvBtn, JaxeNvidia.Key), (VendorScarlettBtn, "scarlett"), (VendorReVictoryBtn, "revictory"), (VendorOldWolfBtn, OldWolf.Key), (VendorBelobugBtn, Belobug.Key), (VendorReviveBtn, Revive.Key), (VendorBogdyBtn, Bogdy.Key), (VendorLarpBtn, Larp.Key), (VendorLarpAmdBtn, Larp.AmdKey), (VendorLarpIceBtn, Larp.IceKey), (VendorLarpDilihBtn, Larp.DilihKey), (VendorVodkaBtn, Larp.VodkaKey), (VendorClancyBtn, Larp.ClancyKey), (VendorGellhornBtn, Larp.GellhornKey), (VendorSherexBtn, Larp.SherexKey), (VendorCoop4Btn, Larp.Coop4Key), (VendorSixmoon3Btn, Larp.Sixmoon3Key), (VendorAlphaBtn, Larp.AlphaKey), (VendorSandBarBtn, SandBar.Key), (VendorMiniViBtn, MiniVi.Key), (VendorTuringBtn, Turing.Key), (VendorLeilaBtn, Leila.Key), (VendorWhipAmdBtn, Whiplash.AmdKey), (VendorWhipNvBtn, Whiplash.NvidiaKey), (VendorXmemBtn, "xmem"), (VendorLarpXmemBtn, LarpXmem.Key),
         };
         foreach (var (b, port) in buttons)
         {
@@ -449,7 +451,7 @@ public partial class MainWindow
     }
 
     /// <summary>A ordem de sempre (quando ainda não tem dados).</summary>
-    private static readonly string[] DefaultPortOrder = [Donnie.Key, Donnie.AmdKey, Larp.AlphaKey, Larp.AlphaAmdKey, "nvidia", Darner.Key, "sixmoon", "foxhound", "amd", "vamd", "coolfox", "mandy", JaxeNvidia.Key, "scarlett", "revictory", OldWolf.Key, Belobug.Key, Larp.Key, Larp.AmdKey, Larp.IceKey, Larp.DilihKey, Larp.VodkaKey, Larp.ClancyKey, Larp.SherexKey, Larp.GellhornKey, Larp.Coop4Key, Larp.Sixmoon3Key, Bogdy.Key, SandBar.Key, MiniVi.Key, Turing.Key, Leila.Key, Whiplash.AmdKey, Whiplash.NvidiaKey, "xmem", LarpXmem.Key];
+    private static readonly string[] DefaultPortOrder = [Donnie.Key, Donnie.AmdKey, Larp.AlphaKey, Larp.AlphaAmdKey, "nvidia", Darner.Key, "sixmoon", "foxhound", "amd", "vamd", "coolfox", "mandy", JaxeNvidia.Key, "scarlett", "revictory", Revive.Key, OldWolf.Key, Belobug.Key, Larp.Key, Larp.AmdKey, Larp.IceKey, Larp.DilihKey, Larp.VodkaKey, Larp.ClancyKey, Larp.SherexKey, Larp.GellhornKey, Larp.Coop4Key, Larp.Sixmoon3Key, Bogdy.Key, SandBar.Key, MiniVi.Key, Turing.Key, Leila.Key, Whiplash.AmdKey, Whiplash.NvidiaKey, "xmem", LarpXmem.Key];
 
     /// <summary>
     /// Os ports do mais estável para o menos (a parte das partidas que caiu ou não abriu, 14 dias, de quem joga pelo

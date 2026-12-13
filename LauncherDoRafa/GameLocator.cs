@@ -83,7 +83,7 @@ public static class GameLocator
     public static readonly string[] PortFolderNames =
     [
         Installer.FolderName, "LauncherDoRafa", "victory", "sixmoon", Xen.Folder, CoolFox.Folder, Foxhound.Folder, VictoryAmd.Folder,
-        JaxeNvidia.Folder, OldWolf.Folder, Belobug.Folder, Bogdy.Folder, SandBar.Folder, MiniVi.Folder, Turing.Folder, ReVictory.Folder,
+        JaxeNvidia.Folder, OldWolf.Folder, Belobug.Folder, Revive.Folder, Bogdy.Folder, SandBar.Folder, MiniVi.Folder, Turing.Folder, ReVictory.Folder,
         Leila.Folder, Scarlett.Folder, Mandy.Folder, Donnie.Folder, Donnie.AmdFolder, Darner.Folder, LarpXmem.Folder,
         Whiplash.AmdFolder, Whiplash.NvidiaFolder, Larp.NvidiaPort.Folder, Larp.AmdPort.Folder, Larp.IcePort.Folder,
         Larp.DilihPort.Folder, Larp.VodkaPort.Folder, Larp.Sixmoon3Port.Folder, Larp.ClancyPort.Folder, Larp.SherexPort.Folder,
@@ -145,7 +145,7 @@ public static class GameLocator
         PortFolderNames.Concat([
             "larp", "larpamd", "vodka", "sherex", "sherexamd", "gellhorn", "portgellhorn", "clancy", "clancylarp", "dropitlikeitshot",
             "larpdilih", "darner", "donnie", "donnieamd", "victory", "victoryamd", "victoryxmem", "xmem", "oldwolf", "whiplash", "minixs",
-            "jaxe", "4playerscoop", "coop4", "larpxmem", "xen", "razda4axen", "coolfox", "leila", "turing", "sandbar", "belobug", "bogdy",
+            "jaxe", "4playerscoop", "coop4", "larpxmem", "xen", "razda4axen", "coolfox", "leila", "turing", "sandbar", "belobug", "revive", "victoryx", "bogdy",
             "victorybogdy", "mandy", "foxhound", "sixmoon", "sixmoon3", "scarlettport", "revictory", "launcherdorafa",
         ]).Select(StemKey).Where(k => k.Length > 0));
 

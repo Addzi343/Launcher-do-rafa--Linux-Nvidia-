@@ -19,6 +19,7 @@ const PORTS = [
   { key: "revictory", name: "ReVIctory", color: "var(--p-revictory)" },
   { key: "oldwolf", name: "Old Wolf", color: "var(--p-oldwolf)" },
   { key: "belobug", name: "Belobug", color: "var(--p-belobug)" },
+  { key: "revive", name: "ReVIve", color: "var(--p-revive)" },
   { key: "larp", name: "larp", color: "var(--p-larp)" },
   { key: "larpamd", name: "larp AMD", color: "var(--p-larpamd)" },
   { key: "larpice", name: "larp iceboerg", color: "var(--p-larpice)" },
