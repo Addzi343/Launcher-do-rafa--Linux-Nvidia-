@@ -13,7 +13,7 @@ namespace LauncherDoRafa;
 ///
 /// Chega junto com o assistente de IA e o DLSS mais novo (IaLaunch): até o servidor dizer "lancado" (ou a liberação local
 /// de teste, IaPreviewUnlocked / LAUNCHERDORAFA_IA=1), o menu tem o selo EM BREVE e a página é o "em breve", com a lista
-/// ao vivo só para ver (sem ENTRAR) e os créditos.
+/// ao vivo inteira (filtros e busca valem) só para ver: no lugar do ENTRAR, o selo EM BREVE. E os créditos.
 /// </summary>
 public partial class MainWindow
 {
@@ -111,7 +111,8 @@ public partial class MainWindow
         });
         head.Children.Add(new TextBlock
         {
-            Text = T("Entre nos servidores de outros jogadores, estilo RP: modo livre, história e o que cada servidor inventar. Escolha um na lista e clique ENTRAR."),
+            Text = on ? T("Entre nos servidores de outros jogadores, estilo RP: modo livre, história e o que cada servidor inventar. Escolha um na lista e clique ENTRAR.")
+                      : T("Os servidores de outros jogadores, estilo RP: modo livre, história e o que cada servidor inventar. A lista já está aqui para você ver quem está jogando; entrar chega junto com o assistente de IA."),
             FontSize = 12.5, Foreground = IaText2, TextWrapping = TextWrapping.Wrap, LineHeight = 19,
         });
         panel.Children.Add(head);
@@ -283,10 +284,8 @@ public partial class MainWindow
                 : T("Nenhum servidor com esse filtro agora."), IaMuted));
             return;
         }
-        // antes do lançamento, só uma amostra (para ver como vai ser)
-        foreach (var s in on ? list : list.Take(4)) rows.Children.Add(ServerRow(s, on));
-        if (!on && list.Count > 4)
-            rows.Children.Add(new TextBlock { Text = F("e mais {0}...", list.Count - 4), FontSize = 11, Foreground = IaMuted, Margin = new Thickness(2, 0, 0, 0) });
+        // antes do lançamento a lista vem inteira, só para ver: o botão de cada um é o EM BREVE (ainda não dá para entrar)
+        foreach (var s in list) rows.Children.Add(ServerRow(s, on));
     }
 
     private static Border ServersInfo(string text, IBrush brush) => new()

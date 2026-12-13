@@ -3564,6 +3564,7 @@ public static partial class Tr
         ["Ajuda: o assistente de IA chega em breve"] = "راهنما: دستیار هوش مصنوعی به‌زودی می‌آید",
         ["O assistente de IA chega em breve."] = "دستیار هوش مصنوعی به‌زودی می‌آید.",
         // SERVIDORES (o sixm, de traidy2222): chega junto com o assistente de IA
+        ["Os servidores de outros jogadores, estilo RP: modo livre, história e o que cada servidor inventar. A lista já está aqui para você ver quem está jogando; entrar chega junto com o assistente de IA."] = "سرورهای بازیکنان دیگر، به سبک RP: حالت آزاد، داستان و هر چه هر سرور بسازد. فهرست همین حالا اینجاست تا ببینید چه کسی بازی می‌کند؛ ورود همراه با دستیار هوش مصنوعی می‌آید.",
         ["SERVIDORES"] = "سرورها",
         ["Servidores"] = "سرورها",
         ["Servidores: entre nos servidores de outros jogadores pelo sixm"] = "سرورها: با sixm وارد سرورهای بازیکنان دیگر شوید",
@@ -3597,7 +3598,6 @@ public static partial class Tr
         ["{0} servidores abertos agora · {1} jogando"] = "{0} سرور الان باز است · {1} نفر در حال بازی",
         ["Nenhum servidor de RP aberto agora. Os servidores dizem o que são pelas etiquetas; quando um de RP abrir, ele aparece aqui."] = "الان هیچ سرور RP بازی نیست. سرورها با برچسب می‌گویند چه هستند؛ وقتی یک سرور RP باز شود، اینجا نشان داده می‌شود.",
         ["Nenhum servidor com esse filtro agora."] = "الان هیچ سروری با این فیلتر نیست.",
-        ["e mais {0}..."] = "و {0} سرور دیگر...",
         ["OFICIAL"] = "رسمی",
         ["cheio"] = "پر",
         ["jogando"] = "در حال بازی",

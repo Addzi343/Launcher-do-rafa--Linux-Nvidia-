@@ -4131,6 +4131,7 @@ public static partial class Tr
         ["Ajuda: o assistente de IA chega em breve"] = ("Help: the AI assistant is coming soon", "Ayuda: el asistente de IA llega muy pronto", "Помощь: ИИ-помощник скоро появится"),
         ["O assistente de IA chega em breve."] = ("The AI assistant is coming soon.", "El asistente de IA llega muy pronto.", "ИИ-помощник скоро появится."),
         // SERVIDORES (o sixm, de traidy2222): chega junto com o assistente de IA
+        ["Os servidores de outros jogadores, estilo RP: modo livre, história e o que cada servidor inventar. A lista já está aqui para você ver quem está jogando; entrar chega junto com o assistente de IA."] = ("Other players' servers, RP style: free roam, story and whatever each server comes up with. The list is already here so you can see who's playing; joining arrives together with the AI assistant.", "Los servidores de otros jugadores, estilo RP: modo libre, historia y lo que cada servidor invente. La lista ya está aquí para que veas quién está jugando; entrar llega junto con el asistente de IA.", "Серверы других игроков в стиле RP: свободный режим, сюжет и всё, что придумает каждый сервер. Список уже здесь — можно посмотреть, кто играет; вход появится вместе с ИИ-помощником."),
         ["SERVIDORES"] = ("SERVERS", "SERVIDORES", "СЕРВЕРЫ"),
         ["Servidores"] = ("Servers", "Servidores", "Серверы"),
         ["Servidores: entre nos servidores de outros jogadores pelo sixm"] = ("Servers: join other players' servers through sixm", "Servidores: entra a los servidores de otros jugadores con sixm", "Серверы: заходите на серверы других игроков через sixm"),
@@ -4164,7 +4165,6 @@ public static partial class Tr
         ["{0} servidores abertos agora · {1} jogando"] = ("{0} servers open now · {1} playing", "{0} servidores abiertos ahora · {1} jugando", "Открыто серверов: {0} · играют: {1}"),
         ["Nenhum servidor de RP aberto agora. Os servidores dizem o que são pelas etiquetas; quando um de RP abrir, ele aparece aqui."] = ("No RP servers open right now. Servers say what they are with tags; when an RP one opens, it shows up here.", "No hay servidores de RP abiertos ahora. Los servidores dicen qué son con etiquetas; cuando abra uno de RP, aparecerá aquí.", "Сейчас нет открытых RP-серверов. Серверы указывают свой тип тегами; когда откроется RP-сервер, он появится здесь."),
         ["Nenhum servidor com esse filtro agora."] = ("No servers match this filter right now.", "Ningún servidor con ese filtro ahora.", "Сейчас нет серверов с таким фильтром."),
-        ["e mais {0}..."] = ("and {0} more...", "y {0} más...", "и ещё {0}..."),
         ["OFICIAL"] = ("OFFICIAL", "OFICIAL", "ОФИЦИАЛЬНЫЙ"),
         ["cheio"] = ("full", "lleno", "заполнен"),
         ["jogando"] = ("playing", "jugando", "играют"),
