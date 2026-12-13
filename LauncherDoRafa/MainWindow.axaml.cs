@@ -366,7 +366,7 @@ public partial class MainWindow : Window
         InstallBtn.Click += async (_, _) => await RunInstallAsync();
         FoldersCloseBtn.Click += (_, _) => CloseFolders();
         ConfigLangBtn.Click += (_, _) => LanguageBtn.Flyout?.ShowAt(ConfigLangBtn); // abre ali mesmo (o botão de cima pode estar escondido atrás desta tela)
-        ConfigShortcutsBtn.Click += (_, _) => OpenShortcuts(firstTime: false);
+        InitShortcutToggles(); // Configurações > Atalhos: as chavinhas direto na aba (o aviso da primeira abertura continua)
         ConfigIntroToggle.IsCheckedChanged += (_, _) =>
         {
             if (!FoldersOverlay.IsVisible) return;
@@ -1941,6 +1941,7 @@ public partial class MainWindow : Window
         FoldersPortTitle.Text = F("PASTAS DO PORT · {0}", PortDisplayName.ToUpperInvariant());
         ConfigLangText.Text = Tr.Culture.NativeName is { Length: > 0 } lang ? char.ToUpper(lang[0], Tr.Culture) + lang[1..] : "";
         ConfigIntroToggle.IsChecked = _settings.IntroEnabled;
+        SyncShortcutToggles();
         ApplyFoldersNav();
         ConfigBaseText.Text = Settings.Dir;
         ConfigBackupsText.Text = SaveDest;
@@ -8757,6 +8758,37 @@ public partial class MainWindow : Window
         OfferPickPorts(); // o último passo da primeira abertura
     }
 
+    private bool _shortcutSync;
+
+    private void InitShortcutToggles()
+    {
+        void Hook(ToggleSwitch t, ShortcutPlace place) => t.IsCheckedChanged += (_, _) =>
+        {
+            if (_shortcutSync) return;
+            try { Shortcuts.Set(place, t.IsChecked == true); }
+            catch (Exception ex)
+            {
+                FoldersNote.Foreground = Red;
+                FoldersNote.Text = F("Não deu para criar o atalho: {0}", ex.Message);
+                SyncShortcutToggles(); // volta a chavinha para o que ficou de verdade
+            }
+        };
+        Hook(ConfigShortcutDesktopToggle, ShortcutPlace.Desktop);
+        Hook(ConfigShortcutStartToggle, ShortcutPlace.StartMenu);
+    }
+
+    /// <summary>As chavinhas dos atalhos com o que existe agora (a pessoa pode ter apagado o atalho na mão).</summary>
+    private void SyncShortcutToggles()
+    {
+        _shortcutSync = true;
+        try
+        {
+            ConfigShortcutDesktopToggle.IsChecked = Shortcuts.Supported && Shortcuts.Exists(ShortcutPlace.Desktop);
+            ConfigShortcutStartToggle.IsChecked = Shortcuts.Supported && Shortcuts.Exists(ShortcutPlace.StartMenu);
+        }
+        finally { _shortcutSync = false; }
+    }
+
     private void SaveShortcuts()
     {
         try
@@ -9427,7 +9459,7 @@ public partial class MainWindow : Window
                 SetPrimary(T("JOGAR"), PlayIcon, null);
                 PortWatchNudge.IsVisible = true;
                 break;
-            case "menulongo" or "menuarrastado" or "menunovidades" or "confignovo": // a barra lateral (degradês, arrastar) e as bolinhas de novidade
+            case "menulongo" or "menuarrastado" or "menunovidades" or "confignovo" or "menuembreve" or "configatalhos": // a barra lateral (degradês, arrastar) e as bolinhas de novidade
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
                 Progress.IsVisible = false;
                 SetPrimary(T("JOGAR"), PlayIcon, null);

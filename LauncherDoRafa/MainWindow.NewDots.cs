@@ -4,22 +4,33 @@ namespace LauncherDoRafa;
 /// As bolinhas rosa de novidade (pedido do usuário, 14/12): levam a pessoa até o que chegou e somem quando ela abre.
 ///   "rank-jogadores": Comunidade (menu) → aba RANKING → botão JOGADORES; some ao abrir o ranking de jogadores.
 ///   "dlss-novo": Configurações (menu) → aba Geral → o selo NOVO no DLSS mais novo; some ao abrir a aba Geral.
-/// Cada uma só aparece com a novidade liberada (o lançamento da IA, IaLaunch): antes disso é "em breve".
+///   "ia-nova": o item Ajuda (o assistente de IA); some ao abrir a página.
+///   "servidores": o item Multiplayer (os SERVIDORES); some ao abrir a aba SERVIDORES.
+/// Tudo que vem no próximo lançamento (pedido do usuário, 14/12): antes dele, a bolinha fica acesa o tempo todo (em
+/// breve, para chamar a atenção); depois, até a pessoa abrir.
 /// </summary>
 public partial class MainWindow
 {
-    public const string NewRankPlayers = "rank-jogadores", NewDlss = "dlss-novo";
+    public const string NewRankPlayers = "rank-jogadores", NewDlss = "dlss-novo", NewIa = "ia-nova", NewServers = "servidores";
 
-    private bool IsNew(string key) => !_settings.SeenNew.Contains(key) && key switch
+    private bool NewUnlocked(string key) => key switch
     {
         NewRankPlayers => PlayersRankUnlocked,
         NewDlss => DlssNovoUnlocked,
+        NewIa => IaUnlocked,
+        NewServers => ServersUnlocked,
         _ => false,
     };
 
+    /// <summary>Já liberada e ainda não vista.</summary>
+    private bool IsNew(string key) => NewUnlocked(key) && !_settings.SeenNew.Contains(key);
+
+    /// <summary>A bolinha acesa: em breve (sempre) ou nova e ainda não vista.</summary>
+    private bool ShowDot(string key) => !NewUnlocked(key) || !_settings.SeenNew.Contains(key);
+
     private void MarkSeen(string key)
     {
-        if (_settings.SeenNew.Contains(key)) return;
+        if (!NewUnlocked(key) || _settings.SeenNew.Contains(key)) return; // em breve não conta como visto
         _settings.SeenNew.Add(key);
         _settings.Save();
         ApplyNewDots();
@@ -39,6 +50,8 @@ public partial class MainWindow
         };
         FoldersTabGeral.Click += (_, _) => SeenDlssIfShown();
         RankingOverlay.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) SeenRankIfShown(); };
+        IaOverlay.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty && IaOverlay.IsVisible) MarkSeen(NewIa); };
+        ServersOverlay.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty && ServersOverlay.IsVisible) MarkSeen(NewServers); };
         ApplyNewDots();
     }
 
@@ -60,8 +73,10 @@ public partial class MainWindow
     /// <summary>Acende ou apaga as bolinhas (no lançamento, ao abrir as telas e ao marcar como vista).</summary>
     private void ApplyNewDots()
     {
-        var rank = IsNew(NewRankPlayers);
-        var dlss = IsNew(NewDlss);
+        var rank = ShowDot(NewRankPlayers);
+        var dlss = ShowDot(NewDlss);
+        IaSoonDot.IsVisible = ShowDot(NewIa);
+        ServersSoonDot.IsVisible = ShowDot(NewServers);
         CommNewDot.IsVisible = rank;
         FoldersNewDot.IsVisible = FoldersGeralNewDot.IsVisible = dlss;
         DlssNewBadge.IsVisible = DlssNovoUnlocked && (dlss || _dlssSeenThisVisit);
@@ -82,7 +97,7 @@ public partial class MainWindow
     /// </summary>
     internal void DemoSidebarExtras(string state)
     {
-        _settings.IaPreviewUnlocked = true; // as novidades liberadas (como depois do lançamento)
+        _settings.IaPreviewUnlocked = state != "menuembreve"; // as novidades liberadas (como depois do lançamento); "menuembreve": antes
         _settings.SeenNew.Clear();
         _settings.WantedPorts = [.. AllPorts.Where(p => !IsTopKey(p)).Take(12)];
         _settings.SidebarUnpinned.Clear();
@@ -95,6 +110,7 @@ public partial class MainWindow
                 SidebarScroll.Offset = new Avalonia.Vector(0, Math.Max(0, (SidebarScroll.Extent.Height - SidebarScroll.Viewport.Height) / 2));
                 UpdateSidebarFades();
             }, Avalonia.Threading.DispatcherPriority.Background);
+        if (state == "configatalhos") { _foldersTab = "short"; OpenPage(FoldersOverlay, OpenFolders); ApplyFoldersNav(); }
         if (state == "confignovo") { _foldersTab = "geral"; OpenPage(FoldersOverlay, OpenFolders); ApplyFoldersNav(); }
         if (state == "menunovidades") OpenCommunity(MuralAvailable ? MuralOverlay : RankingOverlay);
         ApplyNewDots();

@@ -271,7 +271,7 @@
     </Style>
     <!-- a lista dos ports na barra lateral (capa pequena, nome, saúde) -->
     <Style Selector="Button.portrow">
-      <Setter Property="Height" Value="34"/>
+      <Setter Property="Height" Value="44"/>
       <Setter Property="Margin" Value="0"/>
       <Setter Property="Padding" Value="5,3,8,3"/>
       <Setter Property="Background" Value="Transparent"/>
@@ -1254,9 +1254,9 @@
                 <StackPanel Orientation="Horizontal" Spacing="10">
                   <Panel>
                     <Path Width="14" Height="14" Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Data="M2,1 L14,1 C15.1,1 16,1.9 16,3 L16,10 C16,11.1 15.1,12 14,12 L7,12 L3,15.5 L3,12 L2,12 C0.9,12 0,11.1 0,10 L0,3 C0,1.9 0.9,1 2,1 Z M8,3.5 L8.9,5.6 L11,6.5 L8.9,7.4 L8,9.5 L7.1,7.4 L5,6.5 L7.1,5.6 Z"/>
-                    <!-- com a barra recolhida, o "em breve" vira um ponto rosa no ícone -->
+                    <!-- em breve ou nova: um ponto rosa no ícone, nos dois modos (MainWindow.NewDots.cs) -->
                     <Panel x:Name="IaSoonDot" IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-4,0">
-                      <Ellipse Classes="onlycollapsed" Width="8" Height="8" Fill="#FF6A95" Stroke="#0C0915" StrokeThickness="1.5"/>
+                      <Ellipse Width="8" Height="8" Fill="#FF6A95" Stroke="#0C0915" StrokeThickness="1.5"/>
                     </Panel>
                   </Panel>
                   <TextBlock Text="Ajuda" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Classes="navlabel"/>
@@ -1334,7 +1334,7 @@
             <!-- os ports rolam; o degradê em cima e embaixo mostra que tem mais (MainWindow.SidebarDrag.cs) -->
             <Panel>
             <ScrollViewer x:Name="SidebarScroll" Classes="slim" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-              <StackPanel x:Name="SidebarList" Spacing="2" Margin="0,0,6,0">
+              <StackPanel x:Name="SidebarList" Spacing="3" Margin="0,0,6,0">
                 <Button x:Name="VendorDonnieBtn" Classes="vendor portrow" Content="DONNIE BETA"/>
                 <Button x:Name="VendorAlphaBtn" Classes="vendor portrow" Content="DONNIE ALPHA"/>
                 <Button x:Name="VendorNvidiaBtn" Classes="vendor portrow" Content="NVIDIA"/>
@@ -3205,10 +3205,17 @@
                     </Grid>
                     <Grid Classes="cfgrow" Tag="short" ColumnDefinitions="*,Auto" x:Name="ConfigShortcutsRow">
                       <StackPanel Spacing="1" VerticalAlignment="Center" Margin="0,0,12,0">
-                        <TextBlock Text="Atalhos" FontSize="12" FontWeight="Bold" Foreground="White" TextWrapping="Wrap"/>
-                        <TextBlock Text="Área de trabalho e Menu Iniciar" FontSize="10.5" Foreground="#A79FB7" TextWrapping="Wrap"/>
+                        <TextBlock Text="Atalho na área de trabalho" FontSize="12" FontWeight="Bold" Foreground="White" TextWrapping="Wrap"/>
+                        <TextBlock Text="O ícone do launcher na tela inicial do Windows" FontSize="10.5" Foreground="#A79FB7" TextWrapping="Wrap"/>
                       </StackPanel>
-                      <Button Grid.Column="1" x:Name="ConfigShortcutsBtn" Classes="mk2 sm" Content="Ajustar" VerticalAlignment="Center"/>
+                      <ToggleSwitch Grid.Column="1" x:Name="ConfigShortcutDesktopToggle" Classes="modtoggle" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid Classes="cfgrow" Tag="short" ColumnDefinitions="*,Auto" x:Name="ConfigShortcutStartRow">
+                      <StackPanel Spacing="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="Atalho no Menu Iniciar" FontSize="12" FontWeight="Bold" Foreground="White" TextWrapping="Wrap"/>
+                        <TextBlock Text="Para achar o launcher pesquisando no Windows" FontSize="10.5" Foreground="#A79FB7" TextWrapping="Wrap"/>
+                      </StackPanel>
+                      <ToggleSwitch Grid.Column="1" x:Name="ConfigShortcutStartToggle" Classes="modtoggle" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center"/>
                     </Grid>
                     <Grid Classes="cfgrow" Tag="about" ColumnDefinitions="*,Auto">
                       <StackPanel Spacing="1" VerticalAlignment="Center" Margin="0,0,12,0">

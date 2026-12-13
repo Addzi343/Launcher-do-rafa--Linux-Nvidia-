@@ -3550,6 +3550,10 @@ public static partial class Tr
         ["O assistente de IA olha os logs e o seu PC e pode achar a causa na hora"] = "دستیار هوش مصنوعی لاگ‌ها و کامپیوتر شما را نگاه می‌کند و شاید همان لحظه علت را پیدا کند",
         // o assistente de IA ainda não lançado (o "em breve" da AJUDA)
         ["EM BREVE"] = "به‌زودی",
+        ["Atalho na área de trabalho"] = "میان‌بر روی دسکتاپ",
+        ["O ícone do launcher na tela inicial do Windows"] = "آیکون لانچر روی دسکتاپ ویندوز",
+        ["Atalho no Menu Iniciar"] = "میان‌بر در منوی شروع",
+        ["Para achar o launcher pesquisando no Windows"] = "برای پیدا کردن لانچر با جستجو در ویندوز",
         ["🎉 {0} batidos! A atualização sai antes de terça."] = "🎉 به {0} رسیدیم! به‌روزرسانی قبل از سه‌شنبه منتشر می‌شود.",
         ["🚀 Faltam R$ {0} para {1}: aí a atualização sai antes de terça."] = "🚀 R$ {0} تا {1} مانده: آن‌وقت به‌روزرسانی قبل از سه‌شنبه منتشر می‌شود.",
         ["Meta para a próxima atualização: {0}"] = "هدف برای به‌روزرسانی بعدی: {0}",

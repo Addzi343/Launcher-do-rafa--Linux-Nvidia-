@@ -130,7 +130,7 @@ public partial class MainWindow
     private void ApplyIaGate()
     {
         var on = IaUnlocked;
-        IaSoonBadge.IsVisible = IaSoonDot.IsVisible = !on;
+        IaSoonBadge.IsVisible = !on; // a bolinha: MainWindow.NewDots.cs
         ToolTip.SetTip(NavIaBtn, on ? T("Ajuda: o assistente de IA olha a pasta do jogo, os logs e o seu PC e sugere o que fazer")
                                     : T("Ajuda: o assistente de IA chega em breve"));
         CrashAskIaBtn.IsVisible = ReportsAskIaBtn.IsVisible = on;

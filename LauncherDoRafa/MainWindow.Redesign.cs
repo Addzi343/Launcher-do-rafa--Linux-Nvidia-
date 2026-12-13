@@ -282,7 +282,7 @@ public partial class MainWindow
             var show = q.Length == 0
                 ? tag.Split(' ').Contains(_foldersTab)
                 : Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(row).OfType<TextBlock>().Any(t => (t.Text ?? "").Contains(q, StringComparison.CurrentCultureIgnoreCase));
-            if (row == ConfigShortcutsRow) show &= Shortcuts.Supported || PreviewMode;
+            if (row == ConfigShortcutsRow || row == ConfigShortcutStartRow) show &= Shortcuts.Supported || PreviewMode;
             if (row == ConfigPresenceRow) show &= DiscordPresenceCheck.IsVisible;
             if (row == IaConfigRows) show &= FoldersTabIa.IsVisible; // o assistente ainda não lançado (IaLaunch)
             row.IsVisible = show;

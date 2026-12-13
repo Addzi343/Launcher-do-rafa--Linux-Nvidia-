@@ -4117,6 +4117,10 @@ public static partial class Tr
         ["O assistente de IA olha os logs e o seu PC e pode achar a causa na hora"] = ("The AI assistant looks at the logs and your PC and may find the cause right away", "El asistente de IA mira los logs y tu PC y puede encontrar la causa al momento", "ИИ-помощник посмотрит логи и ваш ПК и может сразу найти причину"),
         // o assistente de IA ainda não lançado (o "em breve" da AJUDA)
         ["EM BREVE"] = ("SOON", "PRONTO", "СКОРО"),
+        ["Atalho na área de trabalho"] = ("Desktop shortcut", "Acceso directo en el escritorio", "Ярлык на рабочем столе"),
+        ["O ícone do launcher na tela inicial do Windows"] = ("The launcher icon on your Windows desktop", "El icono del launcher en el escritorio de Windows", "Значок лаунчера на рабочем столе Windows"),
+        ["Atalho no Menu Iniciar"] = ("Start menu shortcut", "Acceso directo en el menú Inicio", "Ярлык в меню «Пуск»"),
+        ["Para achar o launcher pesquisando no Windows"] = ("To find the launcher by searching in Windows", "Para encontrar el launcher buscando en Windows", "Чтобы найти лаунчер через поиск Windows"),
         ["🎉 {0} batidos! A atualização sai antes de terça."] = ("🎉 {0} reached! The update comes out before Tuesday.", "🎉 ¡{0} alcanzados! La actualización sale antes del martes.", "🎉 {0} собрано! Обновление выйдет до вторника."),
         ["🚀 Faltam R$ {0} para {1}: aí a atualização sai antes de terça."] = ("🚀 R$ {0} to go until {1}: then the update comes out before Tuesday.", "🚀 Faltan R$ {0} para {1}: así la actualización sale antes del martes.", "🚀 До {1} осталось R$ {0}: тогда обновление выйдет до вторника."),
         ["Meta para a próxima atualização: {0}"] = ("Goal for the next update: {0}", "Meta para la próxima actualización: {0}", "Цель для следующего обновления: {0}"),
