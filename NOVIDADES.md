@@ -9,6 +9,8 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 
 ## Próxima versão
 
+## v4.5.0 · 13/12/2026
+
 - SERVIDORES: cada servidor mostra quantos do launcher estão nele (quem entrou pelo ENTRAR e está com o jogo aberto), e o total aparece em cima da lista.
 - SERVIDORES: o cartão do sixm (pronto, a versão e o aviso do autor) aparece só na primeira vez; depois a página abre direto na lista. Se faltar algo (instalar, ligar, trocar de port), ele volta.
 - Novo save pronto em SAVES > Escolher um save: o Capítulo 2 (missões 1 a 10), de Down to Earth a Afternoon Delight, com um save em cada missão.
