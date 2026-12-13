@@ -445,7 +445,7 @@ public partial class MainWindow
     {
         if (PreviewMode || !HasFolder) return;
         await Task.Delay(TimeSpan.FromSeconds(40));
-        if (WipeBlocked() is not null || _wipeCard is not null || DonateNudge.IsVisible || PortWatchNudge.IsVisible) return;
+        if (WipeBlocked() is not null || _wipeCard is not null || DonateNudge.IsVisible || PortWatchNudge.IsVisible || BusyOverlayOpen) return;
         var game = _settings.GamePath;
         var installed = AllPorts.Select(p => (p, rec: _settings.InstalledFor(game, p))).Where(x => x.rec is not null).ToList();
         if (installed.Count == 0) return;

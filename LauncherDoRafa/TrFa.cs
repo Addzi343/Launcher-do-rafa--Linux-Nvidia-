@@ -3808,5 +3808,7 @@ public static partial class Tr
         ["{0} não é uma junção."] = "{0} یک جانکشن نیست.",
         ["✓ O cache voltou para o {0}."] = "✓ کش به {0} برگشت.",
         ["✓ Pronto. O cache do Windows e da placa de vídeo agora fica em {0}."] = "✓ انجام شد. کش ویندوز و کارت گرافیک اکنون در {0} است.",
+        ["o port do momento"] = "پورت این روزها",
+        ["o port do launcher"] = "پورت خودِ لانچر",
     };
 }

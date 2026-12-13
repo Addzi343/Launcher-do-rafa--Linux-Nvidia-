@@ -9,6 +9,9 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 
 ## Próxima versão
 
+- PRIMEIRA ABERTURA: uma tela de cada vez. O aviso, onde instalar, os atalhos e a escolha dos ports vêm em fila, depois da introdução, e nada abre por cima (antes o aviso abria em cima do Presente de Natal). Na primeira abertura o presente fica só no botão dele.
+- Sem nenhum port instalado, o launcher abre na Biblioteca e a introdução mostra o port do momento, o mais jogado agora para a sua placa.
+
 ## v4.5.2 · 13/12/2026
 
 - MODS: três mods novos, todos instalados com um clique. GTA VI Spotify Radio põe o seu Spotify como uma estação na roda de rádios do carro. Local Achievements mostra conquistas com aviso e lista. Modmee Character Editor muda corpo, rosto, altura e cabelo, e precisa do VISE.

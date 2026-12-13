@@ -30,7 +30,7 @@ public partial class MainWindow
         // o DonateNudgeOpens conta as aberturas (o aviso da caixinha soma antes): quem acabou de chegar conhece o launcher primeiro
         if (_settings.DonateNudgeOpens <= 2) return;
         await Task.Delay(TimeSpan.FromSeconds(20)); // depois da caixinha (12 s): os dois não aparecem juntos
-        if (SaveBackups.GameRunning() || IntroOverlay.IsVisible || StarsNagOverlay.IsVisible || DonateOverlay.IsVisible
+        if (SaveBackups.GameRunning() || BusyOverlayOpen || IntroOverlay.IsVisible || StarsNagOverlay.IsVisible || DonateOverlay.IsVisible
             || DonateNudge.IsVisible || NoticeOverlay.IsVisible || Progress.IsVisible || _askedThisRun) return; // fica para a próxima vez
         _askedThisRun = true;
         PortWatchNudge.IsVisible = true;
