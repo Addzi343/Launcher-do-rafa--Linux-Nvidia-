@@ -1995,12 +1995,15 @@
               <Panel x:Name="VideosMain"/>
               <DockPanel Grid.Column="2" x:Name="VideosSideBox">
                 <Panel DockPanel.Dock="Bottom" x:Name="VideosInvite" Height="150" Margin="0,12,0,0"/>
-                <ScrollViewer Classes="slim" VerticalScrollBarVisibility="Auto">
-                  <StackPanel x:Name="VideosSide" Spacing="12"/>
-                </ScrollViewer>
+                <!-- até dois vídeos (um, com o cartão de mandar o seu); o resto vai para a grade de baixo -->
+                <StackPanel x:Name="VideosSide" Spacing="12"/>
               </DockPanel>
             </Grid>
-            <UniformGrid x:Name="VideosList" Columns="3" IsVisible="False"/>
+            <!-- MAIS VÍDEOS: os que não couberam no destaque, em três colunas, sem rolagem escondida -->
+            <StackPanel x:Name="VideosAllBox" IsVisible="False" Spacing="8" Margin="0,14,0,0">
+              <TextBlock x:Name="VideosAllTitle" FontFamily="avares://LauncherDoRafa/Assets/Fonts#Bebas Neue" FontSize="24" Foreground="White" Margin="2,0,0,0"/>
+              <UniformGrid x:Name="VideosList" Columns="3" Margin="-6,0"/>
+            </StackPanel>
           </StackPanel>
           <!-- redesign: os detalhes do port (novidades, placa, pasta, versões, shaders, controle) ficam rolando para baixo -->
           <Border x:Name="PortDetails" Margin="6,6,6,0">

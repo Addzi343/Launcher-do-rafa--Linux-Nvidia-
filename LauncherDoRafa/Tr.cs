@@ -4117,6 +4117,9 @@ public static partial class Tr
         ["O assistente de IA olha os logs e o seu PC e pode achar a causa na hora"] = ("The AI assistant looks at the logs and your PC and may find the cause right away", "El asistente de IA mira los logs y tu PC y puede encontrar la causa al momento", "ИИ-помощник посмотрит логи и ваш ПК и может сразу найти причину"),
         // o assistente de IA ainda não lançado (o "em breve" da AJUDA)
         ["EM BREVE"] = ("SOON", "PRONTO", "СКОРО"),
+        ["Mais 1 vídeo ↓"] = ("1 more video ↓", "1 video más ↓", "Ещё 1 видео ↓"),
+        ["Mais {0} vídeos ↓"] = ("{0} more videos ↓", "{0} videos más ↓", "Ещё {0} видео ↓"),
+        ["Mais vídeos ({0})"] = ("More videos ({0})", "Más videos ({0})", "Ещё видео ({0})"),
         ["Multiplayer"] = ("Multiplayer", "Multijugador", "Мультиплеер"),
         ["Servidores abertos, estilo RP: qualquer um entra. Nos ports do larp."] = ("Open RP-style servers: anyone can join. On the larp ports.", "Servidores abiertos, estilo RP: cualquiera puede entrar. En los ports de larp.", "Открытые RP-серверы: войти может любой. На портах larp."),
         ["Multiplayer: co-op com os amigos e os servidores de outros jogadores"] = ("Multiplayer: co-op with friends and other players' servers", "Multijugador: co-op con amigos y los servidores de otros jugadores", "Мультиплеер: кооператив с друзьями и серверы других игроков"),

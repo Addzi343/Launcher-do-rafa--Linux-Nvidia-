@@ -3550,6 +3550,9 @@ public static partial class Tr
         ["O assistente de IA olha os logs e o seu PC e pode achar a causa na hora"] = "دستیار هوش مصنوعی لاگ‌ها و کامپیوتر شما را نگاه می‌کند و شاید همان لحظه علت را پیدا کند",
         // o assistente de IA ainda não lançado (o "em breve" da AJUDA)
         ["EM BREVE"] = "به‌زودی",
+        ["Mais 1 vídeo ↓"] = "۱ ویدیوی دیگر ↓",
+        ["Mais {0} vídeos ↓"] = "{0} ویدیوی دیگر ↓",
+        ["Mais vídeos ({0})"] = "ویدیوهای بیشتر ({0})",
         ["Multiplayer"] = "چندنفره",
         ["Servidores abertos, estilo RP: qualquer um entra. Nos ports do larp."] = "سرورهای باز به سبک RP: هر کسی می‌تواند وارد شود. روی پورت‌های larp.",
         ["Multiplayer: co-op com os amigos e os servidores de outros jogadores"] = "چندنفره: همکاری با دوستان و سرورهای بازیکنان دیگر",
