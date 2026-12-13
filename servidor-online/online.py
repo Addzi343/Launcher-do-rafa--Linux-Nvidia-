@@ -452,7 +452,7 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 goal = 5000
             self.reply(200, {"pcs_30d": relatorios.players(30), "meta": goal, "ativo": doacao.active() or paypal.active(),
-                             **doacao.totals()})
+                             **doacao.totals(), "sprint": doacao.sprint()})
         elif url.path == "/doar/mural":
             self.reply(200, {"mensagens": doacao.mural(uid=(parse_qs(url.query).get("uid") or [""])[0]),
                              "reacoes": doacao.REACTIONS})
