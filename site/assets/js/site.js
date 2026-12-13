@@ -61,7 +61,7 @@
     for (const e of entries) if (e.isIntersecting) links.forEach((a) => a.classList.toggle("is-active", a.hash === "#" + e.target.id));
   }, { rootMargin: "-45% 0px -50% 0px" });
   // o topo (#baixar) também: lá nenhum item do menu fica marcado (antes ficava o último por onde a pessoa passou)
-  ["baixar", "em-alta", "instalar", "placa", "ports", "mods", "novidades", "faq"].forEach((id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
+  ["baixar", "em-alta", "instalar", "placa", "ports", "multiplayer", "assistente", "mods", "novidades", "faq"].forEach((id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
 
   /* link com #seção (compartilhado, ou F5 parado nela): a página pula antes de os ports, os cards "em alta" e os mods
      chegarem, e eles empurram a seção para baixo. Enquanto a pessoa não mexer, volta para ela a cada mudança de altura */
@@ -675,16 +675,7 @@
         </article>`;
       }).join("");
       if (!html) throw 0;
-      // a "Próxima versão": as primeiras linhas são as novidades grandes (a grande atualização chegando)
-      const next = md.split(/^## /m).slice(1).find((p) => /^Próxima versão/.test(p));
-      const nextItems = next ? next.split("\n").filter((l) => /^- /.test(l)).map((l) => l.slice(2).trim()) : [];
-      const soon = nextItems.length ? `<article class="release release--soon">
-          <div class="release__head"><span class="release__v">Próxima versão<span class="release__tag release__tag--soon">EM BREVE</span></span><span class="release__date">chega na próxima atualização</span></div>
-          <ul>${nextItems.slice(0, 5).map((t) => `<li><span class="em" aria-hidden="true">•</span><span>${inline(t)}</span></li>`).join("")}</ul>
-          ${nextItems.length > 5 ? `<p class="more">+ ${nextItems.length - 5} mudanças nela</p>` : ""}
-          <a class="btn btn--primary btn--sm" href="#apoiar">Ajudar a caixinha</a>
-        </article>` : "";
-      box.innerHTML = soon + html;
+      box.innerHTML = html;
       const v = parts[0].split("\n")[0].split("·")[0].trim();
       $("[data-latest-version]").textContent = "da " + v;
     } catch {

@@ -63,6 +63,25 @@ static class ReviveTests
         File.WriteAllText(exe, "");
         check(Revive.Exe(game, null) == exe, "ReVIve: acha o revive.exe na pasta revive");
 
+        // mod menu: o carregador (d3dcompiler_47.dll) e o zrox.toml ao lado do revive-runtime.exe
+        var bin = Path.Combine(game, Revive.Folder);
+        File.WriteAllText(Path.Combine(bin, Revive.RuntimeExe), "");
+        check(ModMenu.Supported(Revive.Key), "ReVIve: tem mod menu");
+        check(ModMenu.PortDir(Revive.Key, game) == bin, "ReVIve: mod menu ao lado do revive-runtime.exe");
+        var keys = ModMenu.TakenKeys(Revive.Key, []).Select(k => k.Key).ToList();
+        check(new[] { "F5", "F6", "F7", "F8", "F9", "F10" }.All(keys.Contains), "ReVIve: teclas do port (F5 a F10) não vão para o LDR Menu");
+        check(ModMenu.PortName(Revive.Key) == "ReVIve", "ReVIve: nome na tela de teclas");
+
+        // página MODS: a pasta mods ao lado do revive-runtime.exe; só os mods de .dll/.asi soltos
+        check(ExtraMods.Supported(Revive.Key) && ExtraMods.VictoryLike(Revive.Key), "ReVIve: página MODS com a receita do VIctory");
+        var folders = ExtraMods.FoldersOf(Revive.Key, game);
+        check(folders is not null && folders.Bin == bin && folders.Mods == Path.Combine(bin, "mods") && folders.Root == bin, "ReVIve: pastas dos mods");
+        bool On(string id) => ExtraMods.All.First(m => m.Id == id).On(Revive.Key);
+        check(On("vimenu") && On("vicecam") && On("vicemon") && On("fp-drivecam") && On("protagonist-swap") && On("vise") && On("menyoo"), "ReVIve: mods que carregam");
+        check(!On("kerosene") && !On("larpfpv") && !On(Sixm.ModId) && !On("spotify-radio"), "ReVIve: sem os que não carregam (Kerosene, LarpFPV, sixm)");
+
+        check(TrueKeys.Supported(Revive.Key, false), "ReVIve: truekeys (mouse e teclado) vale");
+
         // as versões: só os backups daqui, revive-<versão>, revive-windows.zip na pasta revive
         var src = PortSource.Revive(new Config());
         check(src.MirrorOnly && src.MirrorPrefix == "revive-" && src.AssetName == "revive-windows.zip" && src.SubDir == "revive" && src.ExeName == "revive.exe",

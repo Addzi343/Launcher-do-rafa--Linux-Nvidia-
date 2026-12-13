@@ -44,6 +44,7 @@
         <a href="#placa">Sua placa</a>
         <a href="#ports">Ports</a>
         <a href="#multiplayer">Multiplayer</a>
+        <a href="#assistente">Assistente</a>
         <a href="#mods">Mods</a>
         <a href="#novidades">Novidades</a>
         <a href="#faq">Dúvidas</a>
@@ -60,6 +61,7 @@
       <a href="#placa">Qual port para a minha placa?</a>
       <a href="#ports">Ports</a>
       <a href="#multiplayer">Multiplayer</a>
+      <a href="#assistente">Assistente de IA</a>
       <a href="#mods">Mods</a>
       <a href="#recursos">Recursos</a>
       <a href="#apoiar">Apoiar o projeto</a>
@@ -317,6 +319,51 @@
     </div>
   </section>
 
+  <!-- ====================================================== assistente de IA -->
+  <section class="section" id="assistente" aria-labelledby="t-ia">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="eyebrow">Novo · Assistente de IA</p>
+        <h2 id="t-ia" class="h2">Deu problema? <span class="grad">Pergunte</span> para a IA</h2>
+        <p class="section__lead">Na aba <strong>AJUDA</strong> do launcher tem um assistente que entende de ports: você conta o que aconteceu e ele mesmo olha os logs, a pasta do jogo e o seu PC para achar a causa.</p>
+      </header>
+
+      <div class="ldr ldr--flip ia">
+        <div class="ldr__text">
+          <p class="eyebrow">Grátis · em português</p>
+          <h3 class="ldr__title">Ajuda na hora</h3>
+          <p>Nada de caçar arquivo nem esperar resposta no Discord. Escreva "o jogo fecha ao abrir" e ele vê a última partida, lê o log do port e diz o que fazer, passo a passo.</p>
+          <ul class="ldr__list">
+            <li>Lê os logs dos ports, a pasta do jogo e as opções de cada port</li>
+            <li>Confere se o seu PC está pronto para o port escolhido</li>
+            <li>Sugere a correção como um botão: limpar o cache, trocar a versão, mudar uma opção</li>
+            <li>Nada muda sem você clicar</li>
+          </ul>
+        </div>
+        <figure class="ldr__shot"><img loading="lazy" src="/assets/img/telas/assistente-735.webp" srcset="/assets/img/telas/assistente-735.webp 735w, /assets/img/telas/assistente.webp 980w" sizes="(max-width: 900px) 100vw, 560px" width="735" height="435" alt="O assistente de IA do launcher explicando por que o jogo fechou e sugerindo a correção com um botão"></figure>
+      </div>
+
+      <div class="mp-ways">
+        <article class="mp-way">
+          <h3>Como usar</h3>
+          <ol>
+            <li>Atualize o launcher (versão <strong>4.5.0</strong> ou mais nova).</li>
+            <li>Abra a aba <strong>AJUDA</strong> e conte o que está acontecendo.</li>
+            <li>Se ele sugerir uma correção, confira e clique <strong>FAZER ISSO</strong>.</li>
+          </ol>
+        </article>
+        <article class="mp-way">
+          <h3>Quem responde</h3>
+          <p>A IA grátis do launcher, com um limite de perguntas por hora e por dia. Para não esperar, use a sua própria chave grátis (OpenRouter, Groq ou Gemini) ou um modelo rodando no seu PC (Ollama ou LM Studio): aí o limite fica só seu.</p>
+        </article>
+        <article class="mp-way">
+          <h3>Privacidade</h3>
+          <p>Antes de sair do PC, o launcher tira o seu nome, o nome do PC, e-mails e chaves. Da pasta do jogo ele vê só nomes e tamanhos, e você vê tudo o que ele leu.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <!-- ====================================================== mods -->
   <section class="section" id="mods" aria-labelledby="t-mods">
     <div class="wrap">
@@ -342,7 +389,7 @@
 
       <div class="mods-head">
         <h3 class="h3">E mais <span data-mod-count>15</span> mods da comunidade</h3>
-        <p class="muted">Funcionam nos ports da família do <strong>larp</strong> (larp, larp AMD, larp iceboerg, DILIH, VODKA, sixmoon 3) e quase todos também no <strong>Darner</strong>, VIctory AMD (jaxe) e ReVIctory.</p>
+        <p class="muted">Funcionam nos ports da família do <strong>larp</strong> (larp, larp AMD, larp iceboerg, DILIH, VODKA, sixmoon 3) e quase todos também no <strong>Darner</strong>, VIctory AMD (jaxe), ReVIctory e ReVIve.</p>
       </div>
       <div class="mods" data-mods></div>
     </div>
@@ -523,6 +570,10 @@
         <details>
           <summary>Dá para jogar online?</summary>
           <p>Dá. Em <strong>MULTIPLAYER &gt; SERVIDORES</strong> você entra nos servidores abertos do <a href="https://github.com/traidy2222/sixm" rel="noopener">sixm</a> (estilo RP, modo livre ou história) com um clique, nos ports da família do larp. E em <strong>MULTIPLAYER &gt; CO-OP</strong> joga a história com os amigos, pelo LDR Menu. <a href="#multiplayer">Veja como funciona</a>.</p>
+        </details>
+        <details>
+          <summary>O launcher tem ajuda com IA?</summary>
+          <p>Tem. Na aba <strong>AJUDA</strong>, conte o que aconteceu: o assistente lê os logs do port, a pasta do jogo e o seu PC, explica a causa e sugere a correção como um botão (nada muda sem o seu clique). É grátis, e dá para usar a sua própria chave ou uma IA no seu PC. <a href="#assistente">Veja como funciona</a>.</p>
         </details>
         <details>
           <summary>Funciona no Linux? E no Mac?</summary>
