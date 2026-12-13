@@ -25,6 +25,10 @@ public sealed record ReadySave(string Resource, string Title, string Detail)
             "Para testar sem jogar desde o começo: a história já bem adiantada."),
         new("SavesProntos/historia-70-dinheiro.zip", "70% da história + dinheiro",
             "O mesmo ponto da história (Carros da companhia), com 999.999.999 de dinheiro. Feito pela comunidade."),
+        new("SavesProntos/capitulo-1.zip", "Capítulo 1: missões 1 a 19",
+            "Um save em cada missão do capítulo 1, de Gone Fishing a Recalibration (21%). No jogo, escolha a missão em Carregar."),
+        new("SavesProntos/capitulo-3.zip", "Capítulo 3: missões 1 a 5",
+            "Um save em cada missão do começo do capítulo 3, de Moses a Mami Knows Best (46%). No jogo, escolha a missão em Carregar."),
     ];
 
     public bool Available => typeof(ReadySave).Assembly.GetManifestResourceNames().Contains(Resource);
@@ -550,6 +554,29 @@ public static class SaveBackups
     /// Começar do zero (jogador novo): tira os saves e deixa o perfil de configurações do jogo (brilho, áudio,
     /// controles). No formato do Victory só a pasta saves\ é mexida. Quem chama guarda o save antes.
     /// </summary>
+    /// <summary>A pasta de um espaço do jogo ("SARC0001~&lt;hash&gt;") dentro de saves\; null se não achar.</summary>
+    public static string? SlotDir(string? source, string slot)
+    {
+        if (string.IsNullOrWhiteSpace(source) || !System.Text.RegularExpressions.Regex.IsMatch(slot, @"^SARC\d{1,6}$")) return null;
+        var saves = Path.Combine(source, "saves");
+        if (!Directory.Exists(saves)) return null;
+        try { return Directory.EnumerateDirectories(saves, slot + "~*", SearchOption.AllDirectories).FirstOrDefault(); }
+        catch { return null; }
+    }
+
+    /// <summary>
+    /// Apaga um espaço do save (o cartão da tela SAVES), com um backup de tudo antes ("antes de apagar ..."). Devolve o
+    /// zip do backup. Com o jogo aberto, não deixa.
+    /// </summary>
+    public static string DeleteSlot(string source, string backupDir, string slot)
+    {
+        if (GameRunning()) throw new InvalidOperationException("game running");
+        var dir = SlotDir(source, slot) ?? throw new DirectoryNotFoundException(slot);
+        var zip = Create(source, backupDir, auto: false, label: "antes de apagar " + slot + " ");
+        Directory.Delete(dir, recursive: true);
+        return zip;
+    }
+
     public static void Clear(string source)
     {
         if (GameRunning()) throw new InvalidOperationException("game running");

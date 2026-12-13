@@ -180,7 +180,7 @@ public partial class MainWindow
     {
         var left = width ?? _pagesLeft ?? ShellGrid.ColumnDefinitions[0].Width.Value;
         _pagesLeft = left;
-        var top = 50 + (UpdateBanner.IsVisible ? UpdateBanner.Bounds.Height + 8 : 0);
+        var top = 50 + (UpdateBanner.IsVisible ? UpdateBanner.Bounds.Height + 8 : 0) + (SprintBanner.IsVisible ? SprintBanner.Bounds.Height + 8 : 0);
         foreach (var (page, _) in Pages) page.Margin = new Thickness(left, top, 0, 0);
         // o Configurar e as Teclas acompanham a barra lateral aberta ou fechada
         SettingsOverlay.Margin = BindingsOverlay.Margin = new Thickness(left, 50, 0, 0);
