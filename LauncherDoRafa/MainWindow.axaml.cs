@@ -366,6 +366,8 @@ public partial class MainWindow : Window
         InstallBtn.Click += async (_, _) => await RunInstallAsync();
         FoldersCloseBtn.Click += (_, _) => CloseFolders();
         ConfigLangBtn.Click += (_, _) => LanguageBtn.Flyout?.ShowAt(ConfigLangBtn); // abre ali mesmo (o botão de cima pode estar escondido atrás desta tela)
+        // o aviso das teclas só ocupa a linha dele quando tem o que dizer
+        BindingsNote.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) BindingsNote.IsVisible = !string.IsNullOrEmpty(BindingsNote.Text); };
         InitShortcutToggles(); // Configurações > Atalhos: as chavinhas direto na aba (o aviso da primeira abertura continua)
         ConfigIntroToggle.IsCheckedChanged += (_, _) =>
         {
@@ -9551,7 +9553,7 @@ public partial class MainWindow : Window
                 SetStarsAt(1.4, hover: false); // as 6 acesas
                 StarsCount.Text = "73"; StarsCount.IsVisible = true;
                 break;
-            case "truekeysbindings" or "truekeysbindingswait" or "truekeysair" or "truekeysmenu" or "truekeyscards": // a tela de teclas do truekeys (uma tecla trocada; esperando a nova; outras abas)
+            case "truekeysbindings" or "truekeysbindingslivre" or "truekeysbindingswait" or "truekeysair" or "truekeysmenu" or "truekeyscards": // a tela de teclas do truekeys (uma tecla trocada; esperando a nova; outras abas)
                 VersionInstalled.Text = _latest!.Tag;
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
                 Progress.IsVisible = false;
@@ -9561,6 +9563,7 @@ public partial class MainWindow : Window
                 _settings.TrueKeysKeys["duck"] = "C";
                 OpenBindings();
                 BindingsNote.Text = "";
+                if (state == "truekeysbindingslivre") { BindingsNote.Foreground = Yellow; BindingsNote.Text = F("{0} está livre nesta situação. Para pôr uma ação nela, clique na ação e aperte {0}.", "6"); }
                 if (state == "truekeysbindingswait") { _tkTab = "car"; StartTrueKeysCapture("handbrake"); }
                 if (state is "truekeysair" or "truekeysmenu") { _tkTab = state == "truekeysair" ? "air" : "menu"; BuildTrueKeysList(); }
                 if (state == "truekeyscards") Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (BindingsList.Parent?.Parent is ScrollViewer sv) sv.Offset = new Vector(0, 99999); }, Avalonia.Threading.DispatcherPriority.Background);

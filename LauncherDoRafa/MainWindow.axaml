@@ -2352,18 +2352,19 @@
               </Border>
             </StackPanel>
             <!-- maquete: a sensibilidade à esquerda; à direita o padrão (link), o arquivo completo e o Pronto -->
-            <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" Margin="0,12,0,0">
-              <StackPanel x:Name="BindingsFootSens" VerticalAlignment="Center"/>
-              <TextBlock Grid.Column="1" x:Name="BindingsNote" FontSize="11" Foreground="#3DDC97" VerticalAlignment="Center"
-                         Margin="12,0" TextTrimming="CharacterEllipsis"/>
-              <Button Grid.Column="2" x:Name="BindingsLdrBtn" Classes="mk2" IsVisible="False" Margin="0,0,8,0" Content="Teclas do mod menu"
+            <!-- o aviso (tecla livre, salvo, erro) numa linha só dele, inteiro: entre a sensibilidade e os botões ele era cortado -->
+            <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto" Margin="0,12,0,0">
+              <TextBlock Grid.ColumnSpan="7" x:Name="BindingsNote" FontSize="11.5" Foreground="#3DDC97" IsVisible="False"
+                         Margin="2,0,2,10" TextWrapping="Wrap"/>
+              <StackPanel Grid.Row="1" x:Name="BindingsFootSens" VerticalAlignment="Center"/>
+              <Button Grid.Row="1" Grid.Column="2" x:Name="BindingsLdrBtn" Classes="mk2" IsVisible="False" Margin="0,0,8,0" Content="Teclas do mod menu"
                       ToolTip.Tip="Escolher as teclas do LDR Menu (o mod menu) e ver as teclas fixas do port"/>
-              <Button Grid.Column="3" x:Name="BindingsPortBtn" Classes="mk2" IsVisible="False" Margin="0,0,8,0" Content="Trocar na janela do foxhound"/>
-              <Button Grid.Column="4" x:Name="BindingsResetBtn" Classes="mklk" Content="Padrão do Victory" Margin="0,0,14,0" VerticalAlignment="Center"
+              <Button Grid.Row="1" Grid.Column="3" x:Name="BindingsPortBtn" Classes="mk2" IsVisible="False" Margin="0,0,8,0" Content="Trocar na janela do foxhound"/>
+              <Button Grid.Row="1" Grid.Column="4" x:Name="BindingsResetBtn" Classes="mklk" Content="Padrão do Victory" Margin="0,0,14,0" VerticalAlignment="Center"
                       ToolTip.Tip="Volta as teclas e a sensibilidade para as que vêm com o Victory"/>
-              <Button Grid.Column="5" x:Name="BindingsFileBtn" Classes="mk2" IsVisible="False" Margin="0,0,8,0" Content="Arquivo completo"
+              <Button Grid.Row="1" Grid.Column="5" x:Name="BindingsFileBtn" Classes="mk2" IsVisible="False" Margin="0,0,8,0" Content="Arquivo completo"
                       ToolTip.Tip="Abre o truekeys.ini inteiro no Bloco de Notas, para mexer em tudo"/>
-              <Button Grid.Column="6" x:Name="BindingsDoneBtn" Classes="mk1" Content="Pronto"/>
+              <Button Grid.Row="1" Grid.Column="6" x:Name="BindingsDoneBtn" Classes="mk1" Content="Pronto"/>
             </Grid>
             <ScrollViewer VerticalScrollBarVisibility="Auto">
               <StackPanel Spacing="6" Margin="0,0,12,0">

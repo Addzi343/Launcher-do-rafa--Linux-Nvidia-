@@ -18,6 +18,7 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 - Novo menu nos cartões de SAVES (botão direito ou o ⋯): abrir a pasta do save, fazer backup ou apagar um save (o launcher faz um backup de tudo antes).
 - Novo: arraste os ports na barra lateral para pôr na ordem que quiser. A lista ganhou um degradê em cima e embaixo ao rolar, o "+" não fica mais cortado, e uma bolinha rosa mostra onde tem novidade (Ajuda, Multiplayer, o ranking de jogadores e o DLSS mais novo). Os ports ficaram menos colados, e abrir e recolher o menu ficou mais suave, sem os nomes pularem.
 - Atalhos: nas Configurações, os atalhos da área de trabalho e do Menu Iniciar agora ligam e desligam direto na aba, sem a janelinha.
+- Teclas: o aviso amarelo (tecla livre, salvo, erro) agora aparece inteiro numa linha acima dos botões, em vez de cortado.
 - Corrigido: o salvamento automático do jogo em inglês aparecia como "manual" em SAVES; agora diz "automático", e os outros mostram o espaço (espaço 1, espaço 2...).
 
 ## v4.0.7 · 13/12/2026
