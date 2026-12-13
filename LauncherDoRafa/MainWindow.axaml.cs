@@ -9384,11 +9384,12 @@ public partial class MainWindow : Window
             case "cardmenuapagar" or "recomecar" or "apagadook" or "apagadosobrou" or "portparado":
                 DemoWipe(state);
                 break;
-            case "library" or "librarymin":
+            case "library" or "librarymin" or "librarymeta":
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
                 Progress.IsVisible = false;
                 SetPrimary(T("JOGAR"), PlayIcon, null);
                 _mural = [new MuralItem { Id = 1, Nick = "Juvitando", Msg = "Bora tropa! Launcher brabo demais", Ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 300 }];
+                if (state == "librarymeta") { _sprint = new DonationSprint(1500, 1173.49, 175, DateTimeOffset.Now.AddHours(20), false); _muralRaised = 1173.49; }
                 RenderLibNow();
                 DemoLibrary(state != "librarymin"); // librarymin: a barra lateral aberta
                 break;
@@ -9495,11 +9496,12 @@ public partial class MainWindow : Window
                 SetPrimary(T("JOGAR"), PlayIcon, null);
                 DemoServers(state);
                 break;
-            case "mural":
+            case "mural" or "muralmeta":
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
                 Progress.IsVisible = false;
                 SetPrimary(T("JOGAR"), PlayIcon, null);
-                DemoMural();
+                DemoMural(state == "muralmeta");
+                if (state == "muralmeta") { ShowMuralRaised(); ShowSprint(); }
                 break;
             case "stars":
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);

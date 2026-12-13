@@ -14,7 +14,7 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 - Nova liberação do ranking de jogadores, em COMUNIDADE > RANKING > JOGADORES: quem mais joga, em horas. Só aparece quem escolher um apelido e marcar "Aparecer no ranking".
 - Novos SERVIDORES liberados, em MULTIPLAYER > SERVIDORES: entre nos servidores abertos do sixm (estilo RP) nos ports da família larp. O mod é do traidy2222, com os créditos para ele.
 - Novos saves prontos em SAVES > Escolher um save: o Capítulo 1 inteiro (missões 1 a 19) e o começo do Capítulo 3 (missões 1 a 5), com um save em cada missão. É só escolher a missão em Carregar, no jogo.
-- Nova faixa da meta em cima do launcher: quanto a caixinha já juntou, quanto falta e quanto tempo resta para a próxima atualização sair antes. O botão O QUE VEM mostra tudo o que chega nela.
+- Nova faixa da meta em cima do launcher: quanto a caixinha já juntou, quanto falta e quanto tempo resta para a próxima atualização sair antes. O botão O QUE VEM mostra tudo o que chega nela, e as barras da caixinha (no Mural e na Biblioteca) ganham a marca da meta, com quanto falta.
 - Novo menu nos cartões de SAVES (botão direito ou o ⋯): abrir a pasta do save, fazer backup ou apagar um save (o launcher faz um backup de tudo antes).
 - Corrigido: o salvamento automático do jogo em inglês aparecia como "manual" em SAVES; agora diz "automático", e os outros mostram o espaço (espaço 1, espaço 2...).
 

@@ -1642,7 +1642,11 @@
                       <TextBlock x:Name="LibDonateRaised" FontFamily="avares://LauncherDoRafa/Assets/Fonts#Bebas Neue" FontSize="26" Foreground="White" VerticalAlignment="Bottom"/>
                       <TextBlock x:Name="LibDonateGoal" FontSize="10" Foreground="#A79FB7" VerticalAlignment="Bottom" Margin="0,0,0,5"/>
                     </StackPanel>
-                    <ProgressBar x:Name="LibDonateBar" Height="4" MinHeight="4" MinWidth="0" CornerRadius="9" Minimum="0" Maximum="100" Background="#26FFFFFF" Foreground="{StaticResource PlayGradient}"/>
+                    <Panel>
+                      <ProgressBar x:Name="LibDonateBar" Height="4" MinHeight="4" MinWidth="0" CornerRadius="9" Minimum="0" Maximum="100" Background="#26FFFFFF" Foreground="{StaticResource PlayGradient}"/>
+                      <Canvas x:Name="LibMarkLayer" IsVisible="False" Height="4" ClipToBounds="False"/>
+                    </Panel>
+                    <TextBlock x:Name="LibMarkText" IsVisible="False" FontSize="10" FontWeight="SemiBold" Foreground="#9FE6FF" TextWrapping="Wrap" Margin="0,3,0,0"/>
                     <TextBlock Text="Ajuda a manter o launcher e os testes dos ports. Seu recado aparece no mural." FontSize="10" Foreground="#C9C1D6" TextWrapping="Wrap" Margin="0,5,0,6"/>
                     <Button x:Name="LibDonateBtn" Classes="mk1" Content="Doar agora" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
                   </StackPanel>
@@ -2851,14 +2855,19 @@
                     <StackPanel x:Name="MuralRaisedBox" IsVisible="False" Spacing="6">
                       <TextBlock x:Name="MuralRaisedText" FontFamily="avares://LauncherDoRafa/Assets/Fonts#Bebas Neue" FontSize="44" Foreground="White" Margin="0,-4,0,-8"/>
                       <TextBlock x:Name="MuralRaisedGoal" FontSize="10.5" Foreground="#A79FB7" TextWrapping="Wrap"/>
-                      <ProgressBar x:Name="MuralRaisedBar" Height="5" MinHeight="5" MinWidth="0" CornerRadius="9" Minimum="0" Maximum="100" Background="#26FFFFFF">
-                        <ProgressBar.Foreground>
-                          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
-                            <GradientStop Offset="0" Color="#FF2A6D"/>
-                            <GradientStop Offset="1" Color="#FF7A45"/>
-                          </LinearGradientBrush>
-                        </ProgressBar.Foreground>
-                      </ProgressBar>
+                      <!-- a barra e, por cima, a marca da meta curta (R$ 1.500: a atualização sai antes; MainWindow.Sprint.cs) -->
+                      <Panel>
+                        <ProgressBar x:Name="MuralRaisedBar" Height="5" MinHeight="5" MinWidth="0" CornerRadius="9" Minimum="0" Maximum="100" Background="#26FFFFFF">
+                          <ProgressBar.Foreground>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                              <GradientStop Offset="0" Color="#FF2A6D"/>
+                              <GradientStop Offset="1" Color="#FF7A45"/>
+                            </LinearGradientBrush>
+                          </ProgressBar.Foreground>
+                        </ProgressBar>
+                        <Canvas x:Name="MuralMarkLayer" IsVisible="False" Height="5" ClipToBounds="False"/>
+                      </Panel>
+                      <TextBlock x:Name="MuralMarkText" IsVisible="False" FontSize="10.5" FontWeight="SemiBold" Foreground="#9FE6FF" TextWrapping="Wrap" Margin="0,2,0,0"/>
                     </StackPanel>
                     <TextBlock FontSize="10.5" Foreground="#A79FB7" TextWrapping="Wrap" LineHeight="15">
                       <Run x:Name="MuralRaisedCount"/><Run Text="Ninguém é obrigado: ajuda a montar um PC para testar os ports de perto."/>

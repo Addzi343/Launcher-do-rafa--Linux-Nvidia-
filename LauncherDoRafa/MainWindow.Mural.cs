@@ -168,6 +168,7 @@ public partial class MainWindow
         MuralRaisedBar.Value = Math.Clamp(raised * 100 / _muralGoal, 2, 100);
         ToolTip.SetTip(MuralRaisedBox, T("O que já chegou para o projeto. Obrigado a todo mundo que ajudou! 💜"));
         MuralRaisedBox.IsVisible = true;
+        ShowSprintMark(MuralMarkLayer, MuralMarkText, raised, _muralGoal);
         return;
     }
 
@@ -331,9 +332,11 @@ public partial class MainWindow
     }
 
     /// <summary>Para as prévias: o mural com recados e reações de exemplo.</summary>
-    internal void DemoMural()
+    internal void DemoMural(bool sprint = false)
     {
         _muralDemo = true;
+        // muralmeta: o total perto da meta curta (a marca dos R$ 1.500 na barra)
+        if (sprint) _sprint = new DonationSprint(1500, 1173.49, 175, DateTimeOffset.Now.AddHours(20), false);
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         _mural =
         [
@@ -343,8 +346,8 @@ public partial class MainWindow
             new() { Id = 4, Nick = "Bia", Msg = "Meu primeiro Pix pra um projeto de jogo, obrigado por tudo! Joguei a noite inteira com o Donnie", Ts = now - 120000, Counts = new() { ["❤️"] = 15 } },
             new() { Id = 5, Nick = "Leo", Msg = "Valeu Rafa, o mod menu ficou muito bom", Ts = now - 160000, Counts = new() { ["👏"] = 4 } },
         ];
-        _muralRaised = 1847.5;
-        _muralDonations = 212;
+        _muralRaised = sprint ? 1173.49 : 1847.5;
+        _muralDonations = sprint ? 175 : 212;
         NavMuralBtn.IsVisible = true;
         _settings.MuralSeenTs = now - 3600; // o primeiro é novo
         OpenPage(MuralOverlay, OpenMural);

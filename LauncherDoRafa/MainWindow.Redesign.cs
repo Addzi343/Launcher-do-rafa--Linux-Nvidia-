@@ -384,6 +384,7 @@ public partial class MainWindow
         LibDonateGoal.Text = raised > 0 ? F("de R$ {0}", _muralGoal.ToString("N0", money)) : "";
         LibDonateBar.IsVisible = raised > 0;
         LibDonateBar.Value = Math.Clamp(raised * 100 / Math.Max(1, _muralGoal), 2, 100);
+        ShowSprintMark(LibMarkLayer, LibMarkText, raised, _muralGoal);
     }
 
     /// <summary>Uma linha de lista com a arte à esquerda (saves, mods): como os cartões da maquete.</summary>

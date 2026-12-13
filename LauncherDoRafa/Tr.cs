@@ -4117,6 +4117,9 @@ public static partial class Tr
         ["O assistente de IA olha os logs e o seu PC e pode achar a causa na hora"] = ("The AI assistant looks at the logs and your PC and may find the cause right away", "El asistente de IA mira los logs y tu PC y puede encontrar la causa al momento", "ИИ-помощник посмотрит логи и ваш ПК и может сразу найти причину"),
         // o assistente de IA ainda não lançado (o "em breve" da AJUDA)
         ["EM BREVE"] = ("SOON", "PRONTO", "СКОРО"),
+        ["🎉 {0} batidos! A atualização sai antes de terça."] = ("🎉 {0} reached! The update comes out before Tuesday.", "🎉 ¡{0} alcanzados! La actualización sale antes del martes.", "🎉 {0} собрано! Обновление выйдет до вторника."),
+        ["🚀 Faltam R$ {0} para {1}: aí a atualização sai antes de terça."] = ("🚀 R$ {0} to go until {1}: then the update comes out before Tuesday.", "🚀 Faltan R$ {0} para {1}: así la actualización sale antes del martes.", "🚀 До {1} осталось R$ {0}: тогда обновление выйдет до вторника."),
+        ["Meta para a próxima atualização: {0}"] = ("Goal for the next update: {0}", "Meta para la próxima actualización: {0}", "Цель для следующего обновления: {0}"),
         ["Botão direito: abrir a pasta, fazer backup ou apagar"] = ("Right-click: open the folder, back up or delete", "Clic derecho: abrir la carpeta, hacer backup o borrar", "Правый клик: открыть папку, сделать бэкап или удалить"),
         ["Opções deste save"] = ("Options for this save", "Opciones de este save", "Действия с сохранением"),
         ["espaço {0}"] = ("slot {0}", "espacio {0}", "слот {0}"),
