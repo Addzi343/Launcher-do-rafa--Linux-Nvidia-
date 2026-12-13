@@ -43,6 +43,7 @@
         <a href="#instalar">Como instalar</a>
         <a href="#placa">Sua placa</a>
         <a href="#ports">Ports</a>
+        <a href="#multiplayer">Multiplayer</a>
         <a href="#mods">Mods</a>
         <a href="#novidades">Novidades</a>
         <a href="#faq">Dúvidas</a>
@@ -58,6 +59,7 @@
       <a href="#instalar">Como instalar</a>
       <a href="#placa">Qual port para a minha placa?</a>
       <a href="#ports">Ports</a>
+      <a href="#multiplayer">Multiplayer</a>
       <a href="#mods">Mods</a>
       <a href="#recursos">Recursos</a>
       <a href="#apoiar">Apoiar o projeto</a>
@@ -263,6 +265,58 @@
     </div>
   </section>
 
+  <!-- ====================================================== multiplayer -->
+  <section class="section section--tint" id="multiplayer" aria-labelledby="t-mp">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="eyebrow">Novo · Multiplayer</p>
+        <h2 id="t-mp" class="h2">Jogue <span class="grad">online</span> com a galera</h2>
+        <p class="section__lead">Na aba <strong>MULTIPLAYER</strong> do launcher tem dois jeitos de jogar junto: os <strong>servidores</strong> abertos, estilo RP, e o <strong>co-op</strong> da história com os seus amigos.</p>
+      </header>
+
+      <div class="ldr mp">
+        <div class="ldr__text">
+          <p class="eyebrow">Estilo RP · nos ports do larp</p>
+          <h3 class="ldr__title">Servidores</h3>
+          <p>Escolha um servidor na lista e clique <strong>ENTRAR</strong>: o launcher instala o mod <strong>sixm</strong>, abre o jogo e, com você no modo livre, entra no servidor. Sem copiar DLL nem digitar endereço.</p>
+          <ul class="ldr__list">
+            <li>A lista é ao vivo: quantos estão jogando e a vaga de cada servidor</li>
+            <li>Filtros de RP, modo livre e história, e uma busca</li>
+            <li>Mostra quantos jogadores do launcher estão em cada servidor</li>
+          </ul>
+        </div>
+        <figure class="ldr__shot"><img loading="lazy" src="/assets/img/telas/servidores-735.webp" srcset="/assets/img/telas/servidores-735.webp 735w, /assets/img/telas/servidores.webp 980w" sizes="(max-width: 900px) 100vw, 560px" width="735" height="435" alt="A tela de servidores do launcher, com a lista ao vivo e o botão ENTRAR"></figure>
+      </div>
+
+      <div class="mp-live" data-mp>
+        <div class="mp-live__head">
+          <h3 class="h3"><span class="live__dot" aria-hidden="true"></span> Abertos agora</h3>
+          <p class="muted" data-mp-sum>Carregando os servidores…</p>
+        </div>
+        <ol class="mp-list" data-mp-list></ol>
+      </div>
+
+      <div class="mp-ways">
+        <article class="mp-way">
+          <h3>Como entrar</h3>
+          <ol>
+            <li>Atualize o launcher (versão <strong>4.5.0</strong> ou mais nova).</li>
+            <li>Use um port da família do larp: larp, larp AMD, VODKA, Clancy, Sherex AMD, Donnie Alpha e outros.</li>
+            <li>Vá em <strong>MULTIPLAYER &gt; SERVIDORES</strong> e clique <strong>ENTRAR</strong> no servidor que quiser.</li>
+          </ol>
+        </article>
+        <article class="mp-way">
+          <h3>Co-op com os amigos</h3>
+          <p>Em <strong>MULTIPLAYER &gt; CO-OP</strong>, pelo LDR Menu: o modo história no mesmo mapa que os amigos. Crie uma sala e mande o link, ou entre na de alguém. Cada um com as suas missões, o seu dinheiro e o seu save.</p>
+        </article>
+        <article class="mp-way">
+          <h3>Créditos</h3>
+          <p>O multiplayer dos servidores é o <a href="https://github.com/traidy2222/sixm" rel="noopener">sixm</a>, do <strong>traidy2222</strong> (GPL-3.0). O launcher baixa o mod direto do GitHub dele. Ainda está em testes: pode fechar o jogo em lugar cheio.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <!-- ====================================================== mods -->
   <section class="section" id="mods" aria-labelledby="t-mods">
     <div class="wrap">
@@ -465,6 +519,10 @@
         <details>
           <summary>O jogo caiu. E agora?</summary>
           <p>O launcher manda o erro (sem nada pessoal) para o painel e, na próxima abertura, sugere o que fazer: outra versão, um preset mais leve ou um ajuste no PC. Se continuar, use <strong>Reportar</strong> na aba Comunidade ou chame no <a href="https://discord.gg/XYz2nQbBRT" rel="noopener">Discord</a>.</p>
+        </details>
+        <details>
+          <summary>Dá para jogar online?</summary>
+          <p>Dá. Em <strong>MULTIPLAYER &gt; SERVIDORES</strong> você entra nos servidores abertos do <a href="https://github.com/traidy2222/sixm" rel="noopener">sixm</a> (estilo RP, modo livre ou história) com um clique, nos ports da família do larp. E em <strong>MULTIPLAYER &gt; CO-OP</strong> joga a história com os amigos, pelo LDR Menu. <a href="#multiplayer">Veja como funciona</a>.</p>
         </details>
         <details>
           <summary>Funciona no Linux? E no Mac?</summary>
