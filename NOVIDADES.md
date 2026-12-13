@@ -9,6 +9,8 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 
 ## Próxima versão
 
+## v4.0.8 · 13/12/2026
+
 - Novo assistente de IA na AJUDA: olha a pasta do jogo, os logs e o seu PC e diz o que fazer quando algo dá errado. De graça, sem precisar de chave (quem quiser pode usar a própria, ou uma IA no PC).
 - Novo DLSS mais novo, em Configurações > Geral: baixa da NVIDIA a versão mais recente do DLSS e troca nos ports NVIDIA, guardando a original para voltar quando quiser.
 - Nova liberação do ranking de jogadores, em COMUNIDADE > RANKING > JOGADORES: quem mais joga, em horas. Só aparece quem escolher um apelido e marcar "Aparecer no ranking".
