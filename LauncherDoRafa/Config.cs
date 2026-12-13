@@ -166,6 +166,13 @@ public sealed class Config
     /// <summary>Prefixo das releases do Belobug compiladas pelo launcher (ex.: belobug-v2026.11.26-4eb6cfd).</summary>
     public string BelobugMirrorTagPrefix { get; set; } = "belobug-";
 
+    // ---- Project ReVIve (VictoryX-dev/Revive, antes VictoryX): o backup-revive.yml guarda aqui cada pré-release deles
+    public string ReviveOwner { get; set; } = "VictoryX-dev";
+    public string ReviveRepo { get; set; } = "Revive";
+    public string ReviveAssetName { get; set; } = "revive-windows.zip";
+    /// <summary>Prefixo dos backups (a tag deles dev-2026.12.13-82-de103ac vira revive-2026.12.13-82-de103ac).</summary>
+    public string ReviveMirrorTagPrefix { get; set; } = "revive-";
+
     // ---- larp (o fork da comunidade do larp da CNF): a fonte oficial é git.larpcity.xyz/larpcity/larp desde 10/12/2026, e
     // github.com/larpcity/larp (o antigo gamingwithhomie/larp) é o espelho dela, com as mesmas releases: o launcher pergunta
     // a ele. O backup-larp.yml guarda os pacotes completos aqui

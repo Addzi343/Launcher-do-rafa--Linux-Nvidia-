@@ -61,6 +61,7 @@ jobs:
           - { port: vodka, url: 'https://github.com/skuza-oss/vodka', alt: 'https://git.gtahub.st/skuza/vodka.git' } # o README aponta o gtahub como espelho oficial
           - { port: clancy, url: 'https://github.com/ka1qux/clancy-larp' }
           - { port: port-gellhorn, url: 'https://github.com/luannzin/port-gellhorn' } # o larp AMD para PC fraco (port "gellhorn")
+          - { port: revive, url: 'https://github.com/VictoryX-dev/Revive' } # o Project ReVIve, antes VictoryX (port "revive")
           - { port: sherex-amd, url: 'https://github.com/lyrio4148-code/Sherex-AMD' } # o motor do VODKA para Radeon (port "sherex")
           - { port: 4playerscoop, url: 'https://github.com/vyksav/4PlayersCoop' } # o co-op na mesma tela (port "coop4")
           - { port: victory-bogdy, url: 'https://github.com/ByBogdy/victory-bogdy' }

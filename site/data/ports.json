@@ -154,6 +154,23 @@
   "aka": "VODKA AMD"
  },
  {
+  "key": "revive",
+  "name": "ReVIve",
+  "by": "VictoryX-dev",
+  "url": "https://github.com/VictoryX-dev/Revive",
+  "vendor": "amd",
+  "tags": [
+   "AMD RX 7000+",
+   "FSR 4",
+   "Frame Gen"
+  ],
+  "desc": "O Project ReVIve (antes VictoryX), da família do VIctory, feito numa RX 9070 XT: uns 38 fps em 4K com FSR 4 e ray tracing. Tem o launcher dele, com o melhor preset para o seu PC, e compila tudo na primeira partida para não travar depois.",
+  "color": "#FF1A27",
+  "status": "novo",
+  "group": "main",
+  "aka": "VictoryX"
+ },
+ {
   "key": "gellhorn",
   "name": "Port Gellhorn",
   "by": "luannzin",

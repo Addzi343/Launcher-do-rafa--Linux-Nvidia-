@@ -89,7 +89,7 @@ public partial class MainWindow
     /// <summary>O atalho dos shaders: o texto e o estado do botão da linha SHADERS; some quando a linha some (port sem pré-compilar).</summary>
     private void UpdateQaShaders()
     {
-        QaBtn4.IsVisible = PreloadRow.IsVisible && PreloadOpenBtn.IsVisible;
+        QaBtn4.IsVisible = PreloadRow.IsVisible && PreloadOpenBtn.IsVisible && !IsRevive; // o ReVIve compila tudo sozinho na primeira partida
         QaBtn4.IsEnabled = PreloadOpenBtn.IsEnabled;
         QaSub4.Text = PreloadStatus.Text ?? "";
         var action = PreloadOpenBtn.Content as string ?? "";
@@ -121,7 +121,7 @@ public partial class MainWindow
             QaArt4.Source = ArtThumbAt(PortArtCount + (k * 3 + 3) % 43);
         }
         string[] presets = [T("Qualidade"), T("Equilíbrio"), T("Desempenho")];
-        QaSub1.Text = _settings.PresetApplied.TryGetValue(PortKey, out var pi) && pi is >= 0 and < 3 ? F("Preset {0}", presets[pi]) : T("As opções do F1");
+        QaSub1.Text = _settings.PresetApplied.TryGetValue(PortKey, out var pi) && pi is >= 0 and < 3 ? F("Preset {0}", presets[pi]) : IsRevive ? T("No launcher dele") : T("As opções do F1");
         // maquete: "TrueKeys ligado" quando ele está no jogo; senão o controle conectado
         QaSub2.Text = _settings.TrueKeys.Length > 0 && HasFolder && TrueKeys.Supported(PortKey, IsWhiplashV2For(PortKey)) && TrueKeys.InGame(_settings.GamePath)
             ? T("TrueKeys ligado")

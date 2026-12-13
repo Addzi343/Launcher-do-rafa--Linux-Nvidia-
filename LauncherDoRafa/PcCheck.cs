@@ -149,6 +149,19 @@ public static class PcCheck
             items.Add(new PcItem("bg-avx2", PcItem.Bad, Tr.T("Processador sem AVX2"),
                 Tr.F("O {0} precisa de um processador com AVX2 (Intel de 4ª geração ou AMD Ryzen em diante). Neste PC ele não abre.", Bogdy.Name)));
         if (port == Belobug.Key) items.AddRange(BelobugNeeds(gpuName, amdCard));
+        // o ReVIve (README deles): compilado para x86-64-v3 (AVX2, BMI2 e FMA); 16 GB de RAM no mínimo, 32 recomendados
+        if (port == Revive.Key)
+        {
+            if (System.Runtime.Intrinsics.X86.Avx2.IsSupported && !(System.Runtime.Intrinsics.X86.Bmi2.IsSupported && System.Runtime.Intrinsics.X86.Fma.IsSupported))
+                items.Add(new PcItem("rv-avx2", PcItem.Bad, Tr.T("Processador sem AVX2"),
+                    Tr.F("O {0} precisa de um processador com AVX2 (Intel de 4ª geração ou AMD Ryzen em diante). Neste PC ele não abre.", "ReVIve")));
+            if (RamGb() is { } rvRam)
+                items.Add(rvRam < 15
+                    ? new PcItem("rv-ram", PcItem.Bad, Tr.T("Pouca RAM para o ReVIve"), Tr.F("{0} GB de RAM: o ReVIve pede 16 GB no mínimo (32 recomendados), com a memória virtual ligada num SSD.", rvRam), FixAction.VirtualMemory, Tr.T("AJUSTAR A MEMÓRIA VIRTUAL"))
+                    : rvRam < 31
+                        ? new PcItem("rv-ram", PcItem.Warn, Tr.T("RAM abaixo do que o ReVIve recomenda"), Tr.F("{0} GB de RAM: o ReVIve recomenda 32. Deixe a memória virtual ligada num SSD e feche o que pesa antes de jogar.", rvRam), FixAction.VirtualMemory, Tr.T("AJUSTAR A MEMÓRIA VIRTUAL"))
+                        : new PcItem("rv-ram", PcItem.Ok, Tr.T("RAM para o ReVIve"), Tr.F("{0} GB de RAM (ele recomenda 32).", rvRam)));
+        }
         if (Whiplash.IsWhiplash(port)) items.AddRange(WhiplashNeeds(port, gameDir, dataDir, gpuName, amdCard, nvCard));
         if (port == SandBar.Key) items.AddRange(SandBarNeeds(gpuName, nvCard));
         if (port == MiniVi.Key) items.AddRange(MiniViNeeds());
