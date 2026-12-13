@@ -3339,14 +3339,47 @@
       </Border>
       <!-- ===================== AJUDA: o assistente de IA (MainWindow.Ia.cs). Só lê; as correções são botões ===================== -->
       <!-- SERVIDORES (MainWindow.Servers.cs): os servidores do sixm, ou o "em breve" antes do lançamento -->
-      <Border x:Name="ServersOverlay" IsVisible="False" Background="#8C07050E">
-        <DockPanel Margin="16,4,16,14">
-          <Border Background="#B80E0A14" BorderBrush="#17FFFFFF" BorderThickness="1" CornerRadius="16" ClipToBounds="True">
-            <ScrollViewer x:Name="ServersScroll" VerticalScrollBarVisibility="Auto">
-              <StackPanel x:Name="ServersPanel" Spacing="12" Margin="28,20" MaxWidth="720" HorizontalAlignment="Center"/>
-            </ScrollViewer>
+      <!-- SERVIDORES no mesmo jeito do CO-OP: a arte no fundo da janela, o título grande e a lista num cartão embaixo -->
+      <Border x:Name="ServersOverlay" IsVisible="False" Background="Transparent">
+        <Panel>
+          <Image x:Name="ServersArt" IsVisible="False" Source="/Assets/art/p13.jpg"/>
+          <Border x:Name="ServersShadeH" IsVisible="False">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Offset="0" Color="#E80B0912"/>
+                <GradientStop Offset="0.55" Color="#700B0912"/>
+                <GradientStop Offset="1" Color="#200B0912"/>
+              </LinearGradientBrush>
+            </Border.Background>
           </Border>
-        </DockPanel>
+          <Border x:Name="ServersShadeV" IsVisible="False">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0%,100%" EndPoint="0%,0%">
+                <GradientStop Offset="0" Color="#F50B0912"/>
+                <GradientStop Offset="0.55" Color="#A00B0912"/>
+                <GradientStop Offset="0.85" Color="#100B0912"/>
+              </LinearGradientBrush>
+            </Border.Background>
+          </Border>
+          <DockPanel Margin="16,4,16,14">
+            <StackPanel DockPanel.Dock="Top" MaxWidth="480" HorizontalAlignment="Left" Margin="2,10,0,10">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Border x:Name="ServersHeroSoon" IsVisible="False" Background="#26FF2A6D" BorderBrush="#73FF6A95" BorderThickness="1" CornerRadius="8" Padding="8,2" VerticalAlignment="Center">
+                  <TextBlock Text="EM BREVE" FontSize="10" FontWeight="Black" LetterSpacing="1.2" Foreground="#FF8AAE"/>
+                </Border>
+                <TextBlock Text="ESTILO RP · NOS PORTS DO LARP" FontSize="11" FontWeight="ExtraBold" LetterSpacing="1.3" Foreground="#FF6A95" VerticalAlignment="Center"/>
+              </StackPanel>
+              <TextBlock Text="SERVIDORES" FontFamily="avares://LauncherDoRafa/Assets/Fonts#Bebas Neue" FontSize="76" Foreground="White" Margin="-3,0,0,-10"/>
+              <TextBlock x:Name="ServersHeroText" FontSize="13" Foreground="#D7D0E3" TextWrapping="Wrap"
+                         Text="Entre nos servidores de outros jogadores: modo livre, história e o que cada servidor inventar. Escolha um na lista e clique ENTRAR."/>
+            </StackPanel>
+            <Border Background="#D90E0A14" BorderBrush="#17FFFFFF" BorderThickness="1" CornerRadius="16" ClipToBounds="True">
+              <ScrollViewer x:Name="ServersScroll" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="ServersPanel" Spacing="12" Margin="20,16"/>
+              </ScrollViewer>
+            </Border>
+          </DockPanel>
+        </Panel>
       </Border>
       <Border x:Name="IaOverlay" IsVisible="False" Background="#8C07050E">
         <DockPanel Margin="16,4,16,14">

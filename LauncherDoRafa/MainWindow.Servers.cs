@@ -100,24 +100,10 @@ public partial class MainWindow
         panel.Children.Clear();
         var on = ServersUnlocked;
 
-        var kicker = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
-        if (!on) kicker.Children.Add(SoonPill());
-        kicker.Children.Add(new TextBlock { Text = on ? T("MULTIPLAYER") : T("NOVO NO LAUNCHER"), FontSize = 10, FontWeight = FontWeight.ExtraBold, LetterSpacing = 1.2, Foreground = IaMuted, VerticalAlignment = VerticalAlignment.Center });
-        panel.Children.Add(kicker);
-
-        var head = new StackPanel { Spacing = 4 };
-        head.Children.Add(new TextBlock
-        {
-            Text = on ? T("Servidores") : T("Servidores — em breve"), FontFamily = new FontFamily("avares://LauncherDoRafa/Assets/Fonts#Bebas Neue"), FontSize = 44,
-            Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, -4, 0, -4),
-        });
-        head.Children.Add(new TextBlock
-        {
-            Text = on ? T("Entre nos servidores de outros jogadores, estilo RP: modo livre, história e o que cada servidor inventar. Escolha um na lista e clique ENTRAR.")
-                      : T("Os servidores de outros jogadores, estilo RP: modo livre, história e o que cada servidor inventar. A lista já está aqui para você ver quem está jogando; entrar chega junto com o assistente de IA."),
-            FontSize = 12.5, Foreground = IaText2, TextWrapping = TextWrapping.Wrap, LineHeight = 19,
-        });
-        panel.Children.Add(head);
+        // o título grande e a frase ficam em cima, sobre a arte (como no CO-OP); aqui só o que muda com o lançamento
+        ServersHeroSoon.IsVisible = !on;
+        ServersHeroText.Text = on ? T("Entre nos servidores de outros jogadores: modo livre, história e o que cada servidor inventar. Escolha um na lista e clique ENTRAR.")
+                                  : T("Os servidores de outros jogadores: modo livre, história e o que cada servidor inventar. A lista já está aqui para você ver quem está jogando; entrar chega em breve.");
 
         if (!on) panel.Children.Add(ServersTeaserFeatures());
         else panel.Children.Add(ServersStatusCard());

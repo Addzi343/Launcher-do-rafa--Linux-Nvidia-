@@ -11,6 +11,7 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 
 - Novo save pronto em SAVES > Escolher um save: o Capítulo 2 (missões 1 a 10), de Down to Earth a Afternoon Delight, com um save em cada missão.
 - A faixa da meta agora é só a meta da caixinha, para quem puder ajudar: vem algo grande na terça. O botão O QUE VEM mostra o que chega na próxima atualização.
+- MULTIPLAYER > SERVIDORES ficou no mesmo jeito do CO-OP: uma arte noturna de fundo, o título grande e a lista dos servidores num cartão embaixo.
 
 ## v4.0.8 · 13/12/2026
 
