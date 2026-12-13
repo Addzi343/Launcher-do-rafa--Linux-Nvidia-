@@ -282,7 +282,7 @@ public partial class MainWindow
             var show = q.Length == 0
                 ? tag.Split(' ').Contains(_foldersTab)
                 : Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(row).OfType<TextBlock>().Any(t => (t.Text ?? "").Contains(q, StringComparison.CurrentCultureIgnoreCase));
-            if (row == ConfigShortcutsRow) show &= Shortcuts.Supported || PreviewMode;
+            if (row == ConfigShortcutsRow || row == ConfigShortcutStartRow) show &= Shortcuts.Supported || PreviewMode;
             if (row == ConfigPresenceRow) show &= DiscordPresenceCheck.IsVisible;
             if (row == IaConfigRows) show &= FoldersTabIa.IsVisible; // o assistente ainda não lançado (IaLaunch)
             row.IsVisible = show;
@@ -384,6 +384,7 @@ public partial class MainWindow
         LibDonateGoal.Text = raised > 0 ? F("de R$ {0}", _muralGoal.ToString("N0", money)) : "";
         LibDonateBar.IsVisible = raised > 0;
         LibDonateBar.Value = Math.Clamp(raised * 100 / Math.Max(1, _muralGoal), 2, 100);
+        ShowSprintMark(LibMarkLayer, LibMarkText, raised, _muralGoal);
     }
 
     /// <summary>Uma linha de lista com a arte à esquerda (saves, mods): como os cartões da maquete.</summary>

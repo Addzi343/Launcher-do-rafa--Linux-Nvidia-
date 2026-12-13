@@ -49,6 +49,7 @@ public partial class MainWindow
                     Background = new SolidColorBrush(Color.Parse("#26FF2A6D")), CornerRadius = new CornerRadius(6), Padding = new Thickness(5, 0),
                     Child = new TextBlock { Text = T("EM BREVE"), FontSize = 8, FontWeight = FontWeight.Black, Foreground = new SolidColorBrush(Color.Parse("#FF8AAE")), VerticalAlignment = VerticalAlignment.Center },
                 });
+            if (key == "jogadores" && ShowDot(NewRankPlayers) && _rankMode != "jogadores") content.Children.Add(NewDot(true));
             var b = new Button { Classes = { "libfilter" }, Content = content, Margin = new Thickness(0, 0, 6, 0), FontSize = 11.5, Padding = new Thickness(13, 5) };
             b.Classes.Set("selected", key == _rankMode);
             b.Click += (_, _) =>
@@ -57,7 +58,7 @@ public partial class MainWindow
                 _rankMode = key;
                 BuildRankingFilters();
                 RenderRanking();
-                if (key == "jogadores") _ = LoadPlayersAsync(force: false);
+                if (key == "jogadores") { MarkSeen(NewRankPlayers); _ = LoadPlayersAsync(force: false); }
                 else _ = LoadRankingAsync(force: false);
             };
             RankingFilters.Children.Add(b);

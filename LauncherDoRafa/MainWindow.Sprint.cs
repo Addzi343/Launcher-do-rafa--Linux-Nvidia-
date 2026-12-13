@@ -156,6 +156,45 @@ public partial class MainWindow
         SprintBanner.IsVisible = true;
     }
 
+    /// <summary>
+    /// A marca da meta curta nas barras da caixinha (Mural e biblioteca), que mostram o total contra a meta grande
+    /// (R$ 5.000): um risco nos R$ 1.500 e "faltam R$ 327 para a atualização sair antes de terça". Só quando a meta curta
+    /// conta o total (o servidor soma desde o começo) e cabe dentro da grande.
+    /// </summary>
+    private void ShowSprintMark(Canvas layer, TextBlock text, double raised, int bigGoal)
+    {
+        var s = _sprint;
+        var on = s is not null && s.Visible(DateTimeOffset.Now) && bigGoal > 0 && s.Goal < bigGoal && Math.Abs(s.Raised - raised) < 1;
+        layer.IsVisible = text.IsVisible = on;
+        if (!on) return;
+        var money = Tr.Culture.Name.StartsWith("pt") ? new System.Globalization.CultureInfo("pt-BR") : Tr.Culture;
+        var goal = "R$ " + s!.Goal.ToString("N0", money);
+        text.Text = s.Reached
+            ? F("🎉 {0} batidos! A atualização sai antes de terça.", goal)
+            : F("🚀 Faltam R$ {0} para {1}: aí a atualização sai antes de terça.", Math.Ceiling(s.Goal - raised).ToString("N0", money), goal);
+        void Place()
+        {
+            layer.Children.Clear();
+            var x = Math.Round(layer.Bounds.Width * s.Goal / bigGoal);
+            if (layer.Bounds.Width <= 0) return;
+            var tick = new Border { Width = 3, Height = layer.Height + 8, CornerRadius = new CornerRadius(2), Background = s.Reached ? new SolidColorBrush(Color.Parse("#3DDC97")) : Brushes.White,
+                                    BoxShadow = BoxShadows.Parse("0 0 6 0 #CC9FE6FF") };
+            Canvas.SetLeft(tick, x - 1.5);
+            Canvas.SetTop(tick, -4);
+            layer.Children.Add(tick);
+            Avalonia.Controls.ToolTip.SetTip(layer, F("Meta para a próxima atualização: {0}", goal));
+        }
+        layer.SizeChanged -= OnMarkSize;
+        layer.SizeChanged += OnMarkSize;
+        layer.Tag = (Action)Place;
+        Place();
+    }
+
+    private static void OnMarkSize(object? sender, SizeChangedEventArgs e)
+    {
+        if (sender is Canvas { Tag: Action place }) place();
+    }
+
     /// <summary>Prévia: "metafds" (no meio da meta), "metafdsinfo" (com o O QUE VEM aberto) e "metafdsbatida".</summary>
     private void DemoSprint(string state)
     {

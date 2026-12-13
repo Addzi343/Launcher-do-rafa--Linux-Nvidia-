@@ -498,7 +498,9 @@ public partial class MainWindow
         var byPlayers = PopularPorts().Where(list.Contains).ToList();
         var byStability = list.OrderBy(p => _portHealth.TryGetValue(p, out var h) && h.Sessions >= 20 ? h.Rate : double.MaxValue)
             .ThenBy(p => byPlayers.IndexOf(p)).ToList();
-        return list.OrderBy(p => byPlayers.IndexOf(p) + byStability.IndexOf(p)).ThenBy(p => byPlayers.IndexOf(p)).ToList();
+        var ranked = list.OrderBy(p => byPlayers.IndexOf(p) + byStability.IndexOf(p)).ThenBy(p => byPlayers.IndexOf(p)).ToList();
+        // a ordem que a pessoa arrastou vale primeiro; um port instalado depois entra no fim, na ordem do ranking
+        return SidebarDrag.Apply(ranked, _settings.SidebarOrder);
     }
 
     /// <summary>

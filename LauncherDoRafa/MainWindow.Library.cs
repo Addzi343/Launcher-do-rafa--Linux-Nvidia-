@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.LogicalTree;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
@@ -106,12 +107,13 @@ public partial class MainWindow
 
     private const double SidebarWide = 196, SidebarNarrow = 58;
     /// <summary>A duração da transição da barra (a prévia deixa mais lenta para conferir os quadros do meio).</summary>
-    public static double SidebarAnimSeconds { get; set; } = 0.22;
+    public static double SidebarAnimSeconds { get; set; } = 0.3;
     private int _sidebarAnim;
 
     /// <summary>
-    /// Recolhe ou abre a barra com uma transição suave (~0,22 s, desacelerando no fim). Recolhendo, os textos somem já
-    /// no começo (não ficam espremidos); abrindo, aparecem no fim, com um fade rápido. As páginas e a grade acompanham.
+    /// Recolhe ou abre a barra com uma transição suave (~0,3 s, acelerando e desacelerando). Os textos não pulam:
+    /// recolhendo, eles somem num fade no primeiro terço e só então a barra troca para os ícones; abrindo, a barra já
+    /// troca no começo com os textos invisíveis, e eles aparecem num fade na segunda metade, com a largura quase pronta.
     /// </summary>
     private void AnimateSidebar()
     {
@@ -119,30 +121,34 @@ public partial class MainWindow
         var from = ShellGrid.ColumnDefinitions[0].Width.Value;
         var to = collapsing ? SidebarNarrow : SidebarWide;
         var run = ++_sidebarAnim;
-        if (collapsing) ApplySidebar(width: from); // ícones já no modo recolhido, a largura anima abaixo
+        var labels = Sidebar.GetLogicalDescendants().OfType<Control>().Where(c => c.Classes.Contains("navlabel")).ToList();
+        var startOpacity = labels.FirstOrDefault(c => c.IsEffectivelyVisible)?.Opacity ?? 1;
+        void Labels(double o) { foreach (var c in labels) c.Opacity = o; }
+        var switched = false;
+        if (!collapsing)
+        {
+            Labels(0);
+            ApplySidebar(width: from); // já no modo aberto, com os textos invisíveis (cortados com "..." enquanto estreita)
+            switched = true;
+        }
         var start = DateTime.Now;
-        var Duration = SidebarAnimSeconds;
+        var duration = SidebarAnimSeconds;
         void Frame(TimeSpan _)
         {
             if (run != _sidebarAnim) return; // outro clique no meio: vale o último
-            var t = Math.Clamp((DateTime.Now - start).TotalSeconds / Duration, 0, 1);
-            var k = 1 - Math.Pow(1 - t, 3); // ease out cubic
-            SetSidebarWidth(from + (to - from) * k);
-            if (t < 1) { RequestAnimationFrame(Frame); return; }
-            if (!collapsing)
+            var t = Math.Clamp((DateTime.Now - start).TotalSeconds / duration, 0, 1);
+            var k = t < 0.5 ? 4 * t * t * t : 1 - Math.Pow(-2 * t + 2, 3) / 2; // ease in-out cubic
+            var w = from + (to - from) * k;
+            if (collapsing)
             {
-                ApplySidebar(); // agora os textos voltam
-                LeftColumn.Opacity = 0;
-                var fadeStart = DateTime.Now;
-                void Fade(TimeSpan _)
-                {
-                    if (run != _sidebarAnim) { LeftColumn.Opacity = 1; return; }
-                    var f = Math.Clamp((DateTime.Now - fadeStart).TotalSeconds / 0.14, 0, 1);
-                    LeftColumn.Opacity = 0.35 + 0.65 * f;
-                    if (f < 1) RequestAnimationFrame(Fade);
-                }
-                RequestAnimationFrame(Fade);
+                Labels(startOpacity * (1 - Math.Clamp(t / 0.35, 0, 1)));
+                if (!switched && t >= 0.35) { switched = true; ApplySidebar(width: w); }
             }
+            else Labels(Math.Clamp((t - 0.45) / 0.55, 0, 1));
+            SetSidebarWidth(w);
+            if (t < 1) { RequestAnimationFrame(Frame); return; }
+            if (!switched) ApplySidebar(width: w);
+            Labels(1); // recolhida, quem esconde os textos é o estilo
         }
         RequestAnimationFrame(Frame);
     }
@@ -161,6 +167,12 @@ public partial class MainWindow
         LeftColumn.Opacity = 1;
         SetSidebarWidth(width ?? (collapsed ? SidebarNarrow : SidebarWide));
         LeftColumn.Margin = collapsed ? new Thickness(9, 12, 9, 12) : new Thickness(12, 10, 12, 10);
+        // recolhida, a coluna tem a largura da barra fina e fica à esquerda: na transição os ícones não pulam para o meio
+        // da barra ainda larga, eles deslizam junto com a borda
+        LeftColumn.Width = collapsed ? SidebarNarrow - 19 : double.NaN;
+        LeftColumn.HorizontalAlignment = collapsed ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+        // recolhida, a coluna tem 40: sem a margem da barra de rolagem, os quadrados de 40 (o "+" e os ports) cabem inteiros
+        SidebarList.Margin = collapsed ? new Thickness(0) : new Thickness(0, 0, 6, 0);
         SidebarToggleIcon.Data = Geometry.Parse(collapsed ? "M0,0 L6,5 L0,10 M6,0 L12,5 L6,10" : "M6,0 L0,5 L6,10 M12,0 L6,5 L12,10");
         ToolTip.SetTip(SidebarToggleBtn, collapsed ? T("Abrir o menu") : T("Recolher o menu"));
         foreach (var b in new[] { NavPortBtn, NavHomeBtn, NavSavesBtn, NavExtraModsBtn, NavFoldersBtn, NavRankingBtn, NavHistoryBtn, NavIaBtn, NavSettingsBtn, NavCoopBtn, NavReportsBtn, NavMuralBtn, NavServersBtn })

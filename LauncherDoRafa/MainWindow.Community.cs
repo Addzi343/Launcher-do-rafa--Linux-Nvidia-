@@ -61,7 +61,11 @@ public partial class MainWindow
         owner.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty && owner.IsVisible) mural.IsVisible = MuralAvailable; };
         var videos = Tab(T("Vídeos"), null, OpenCommunityVideos);
         ToolTip.SetTip(videos, T("Os vídeos de quem joga ficam na página de cada port: abre a galeria do port escolhido."));
-        Tab(T("Ranking"), RankingOverlay, () => OpenCommunity(RankingOverlay));
+        var rank = Tab(T("Ranking"), RankingOverlay, () => OpenCommunity(RankingOverlay));
+        // a bolinha de novidade (o ranking de jogadores, MainWindow.NewDots.cs)
+        var dot = NewDot(false);
+        _commRankDots.Add(dot);
+        rank.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { new TextBlock { Text = T("Ranking").ToUpper(Tr.Culture), VerticalAlignment = VerticalAlignment.Center }, dot } };
         Tab(T("Reports"), ReportsOverlay, () => OpenCommunity(ReportsOverlay));
 
         var title = new TextBlock

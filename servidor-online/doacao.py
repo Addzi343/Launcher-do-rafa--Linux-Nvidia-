@@ -389,10 +389,11 @@ def _totals():
     return {"arrecadado": round(float(row[0]), 2), "doacoes": int(row[1])}
 
 
-# A meta curta (do fim de semana): quanto entrou na caixinha entre SPRINT_DESDE e SPRINT_ATE, contra SPRINT_META. As
-# variáveis do servidor trocam tudo sem deploy (datas em ISO com o fuso, como 2026-12-12T00:00:00-03:00); SPRINT_META=0
-# desliga. Sem elas, vale a do fim de semana de 12 a 14/12/2026: R$ 1.500 até segunda 23:59 (Brasília).
-SPRINT_PADRAO = {"meta": 1500, "desde": "2026-12-12T00:00:00-03:00", "ate": "2026-12-14T23:59:59-03:00",
+# A meta curta: quanto entrou na caixinha entre SPRINT_DESDE e SPRINT_ATE, contra SPRINT_META. As variáveis do servidor
+# trocam tudo sem deploy (datas em ISO com o fuso, como 2026-12-12T00:00:00-03:00); SPRINT_META=0 desliga. Sem elas,
+# vale a de 14/12/2026: o TOTAL da caixinha (desde o começo, o mesmo número do launcher) chegar a R$ 1.500 até segunda
+# 23:59 (Brasília). Antes contava só o que entrou no fim de semana; o usuário pediu o total.
+SPRINT_PADRAO = {"meta": 1500, "desde": "2000-01-01T00:00:00-03:00", "ate": "2026-12-14T23:59:59-03:00",
                  "texto": "Se a caixinha bater a meta até segunda 23:59, a próxima atualização do launcher sai antes de terça."}
 
 

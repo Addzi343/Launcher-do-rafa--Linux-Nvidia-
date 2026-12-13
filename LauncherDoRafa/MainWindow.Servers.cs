@@ -59,7 +59,7 @@ public partial class MainWindow
         var on = ServersUnlocked;
         // o co-op já funciona: no menu, o "em breve" dos servidores é só um ponto rosa no ícone do Multiplayer
         ServersSoonBadge.IsVisible = false;
-        ServersSoonDot.IsVisible = !on;
+        ApplyNewDots(); // a bolinha rosa no ícone (em breve ou nova): MainWindow.NewDots.cs
         ToolTip.SetTip(NavServersBtn, on ? T("Multiplayer: co-op com os amigos e os servidores de outros jogadores")
                                          : T("Multiplayer: co-op com os amigos; os servidores chegam em breve, junto com o assistente de IA"));
         if (ServersOverlay.IsVisible) RenderServers();

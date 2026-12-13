@@ -277,6 +277,8 @@ public partial class MainWindow : Window
         InitIa();
         InitServers();
         InitMultiplayer();
+        InitSidebarDrag();
+        InitNewDots();
         InitVideos();
         // a primeira tela é a do port de sempre (pedido do Rafa no teste do redesign); sem a pasta do jogo ainda
         // (primeira vez), a biblioteca, para escolher
@@ -364,7 +366,9 @@ public partial class MainWindow : Window
         InstallBtn.Click += async (_, _) => await RunInstallAsync();
         FoldersCloseBtn.Click += (_, _) => CloseFolders();
         ConfigLangBtn.Click += (_, _) => LanguageBtn.Flyout?.ShowAt(ConfigLangBtn); // abre ali mesmo (o botão de cima pode estar escondido atrás desta tela)
-        ConfigShortcutsBtn.Click += (_, _) => OpenShortcuts(firstTime: false);
+        // o aviso das teclas só ocupa a linha dele quando tem o que dizer
+        BindingsNote.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) BindingsNote.IsVisible = !string.IsNullOrEmpty(BindingsNote.Text); };
+        InitShortcutToggles(); // Configurações > Atalhos: as chavinhas direto na aba (o aviso da primeira abertura continua)
         ConfigIntroToggle.IsCheckedChanged += (_, _) =>
         {
             if (!FoldersOverlay.IsVisible) return;
@@ -1939,6 +1943,7 @@ public partial class MainWindow : Window
         FoldersPortTitle.Text = F("PASTAS DO PORT · {0}", PortDisplayName.ToUpperInvariant());
         ConfigLangText.Text = Tr.Culture.NativeName is { Length: > 0 } lang ? char.ToUpper(lang[0], Tr.Culture) + lang[1..] : "";
         ConfigIntroToggle.IsChecked = _settings.IntroEnabled;
+        SyncShortcutToggles();
         ApplyFoldersNav();
         ConfigBaseText.Text = Settings.Dir;
         ConfigBackupsText.Text = SaveDest;
@@ -8755,6 +8760,37 @@ public partial class MainWindow : Window
         OfferPickPorts(); // o último passo da primeira abertura
     }
 
+    private bool _shortcutSync;
+
+    private void InitShortcutToggles()
+    {
+        void Hook(ToggleSwitch t, ShortcutPlace place) => t.IsCheckedChanged += (_, _) =>
+        {
+            if (_shortcutSync) return;
+            try { Shortcuts.Set(place, t.IsChecked == true); }
+            catch (Exception ex)
+            {
+                FoldersNote.Foreground = Red;
+                FoldersNote.Text = F("Não deu para criar o atalho: {0}", ex.Message);
+                SyncShortcutToggles(); // volta a chavinha para o que ficou de verdade
+            }
+        };
+        Hook(ConfigShortcutDesktopToggle, ShortcutPlace.Desktop);
+        Hook(ConfigShortcutStartToggle, ShortcutPlace.StartMenu);
+    }
+
+    /// <summary>As chavinhas dos atalhos com o que existe agora (a pessoa pode ter apagado o atalho na mão).</summary>
+    private void SyncShortcutToggles()
+    {
+        _shortcutSync = true;
+        try
+        {
+            ConfigShortcutDesktopToggle.IsChecked = Shortcuts.Supported && Shortcuts.Exists(ShortcutPlace.Desktop);
+            ConfigShortcutStartToggle.IsChecked = Shortcuts.Supported && Shortcuts.Exists(ShortcutPlace.StartMenu);
+        }
+        finally { _shortcutSync = false; }
+    }
+
     private void SaveShortcuts()
     {
         try
@@ -9384,11 +9420,12 @@ public partial class MainWindow : Window
             case "cardmenuapagar" or "recomecar" or "apagadook" or "apagadosobrou" or "portparado":
                 DemoWipe(state);
                 break;
-            case "library" or "librarymin":
+            case "library" or "librarymin" or "librarymeta":
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
                 Progress.IsVisible = false;
                 SetPrimary(T("JOGAR"), PlayIcon, null);
                 _mural = [new MuralItem { Id = 1, Nick = "Juvitando", Msg = "Bora tropa! Launcher brabo demais", Ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 300 }];
+                if (state == "librarymeta") { _sprint = new DonationSprint(1500, 1173.49, 175, DateTimeOffset.Now.AddHours(20), false); _muralRaised = 1173.49; }
                 RenderLibNow();
                 DemoLibrary(state != "librarymin"); // librarymin: a barra lateral aberta
                 break;
@@ -9423,6 +9460,12 @@ public partial class MainWindow : Window
                 Progress.IsVisible = false;
                 SetPrimary(T("JOGAR"), PlayIcon, null);
                 PortWatchNudge.IsVisible = true;
+                break;
+            case "menulongo" or "menuarrastado" or "menunovidades" or "confignovo" or "menuembreve" or "configatalhos": // a barra lateral (degradês, arrastar) e as bolinhas de novidade
+                SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
+                Progress.IsVisible = false;
+                SetPrimary(T("JOGAR"), PlayIcon, null);
+                DemoSidebarExtras(state);
                 break;
             case "metafds" or "metafdsinfo" or "metafdsbatida": // a faixa da meta curta da caixinha, em cima
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
@@ -9495,11 +9538,12 @@ public partial class MainWindow : Window
                 SetPrimary(T("JOGAR"), PlayIcon, null);
                 DemoServers(state);
                 break;
-            case "mural":
+            case "mural" or "muralmeta":
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
                 Progress.IsVisible = false;
                 SetPrimary(T("JOGAR"), PlayIcon, null);
-                DemoMural();
+                DemoMural(state == "muralmeta");
+                if (state == "muralmeta") { ShowMuralRaised(); ShowSprint(); }
                 break;
             case "stars":
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
@@ -9509,7 +9553,7 @@ public partial class MainWindow : Window
                 SetStarsAt(1.4, hover: false); // as 6 acesas
                 StarsCount.Text = "73"; StarsCount.IsVisible = true;
                 break;
-            case "truekeysbindings" or "truekeysbindingswait" or "truekeysair" or "truekeysmenu" or "truekeyscards": // a tela de teclas do truekeys (uma tecla trocada; esperando a nova; outras abas)
+            case "truekeysbindings" or "truekeysbindingslivre" or "truekeysbindingswait" or "truekeysair" or "truekeysmenu" or "truekeyscards": // a tela de teclas do truekeys (uma tecla trocada; esperando a nova; outras abas)
                 VersionInstalled.Text = _latest!.Tag;
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
                 Progress.IsVisible = false;
@@ -9519,6 +9563,7 @@ public partial class MainWindow : Window
                 _settings.TrueKeysKeys["duck"] = "C";
                 OpenBindings();
                 BindingsNote.Text = "";
+                if (state == "truekeysbindingslivre") { BindingsNote.Foreground = Yellow; BindingsNote.Text = F("{0} está livre nesta situação. Para pôr uma ação nela, clique na ação e aperte {0}.", "6"); }
                 if (state == "truekeysbindingswait") { _tkTab = "car"; StartTrueKeysCapture("handbrake"); }
                 if (state is "truekeysair" or "truekeysmenu") { _tkTab = state == "truekeysair" ? "air" : "menu"; BuildTrueKeysList(); }
                 if (state == "truekeyscards") Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (BindingsList.Parent?.Parent is ScrollViewer sv) sv.Offset = new Vector(0, 99999); }, Avalonia.Threading.DispatcherPriority.Background);

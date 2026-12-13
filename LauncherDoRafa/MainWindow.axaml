@@ -271,7 +271,7 @@
     </Style>
     <!-- a lista dos ports na barra lateral (capa pequena, nome, saúde) -->
     <Style Selector="Button.portrow">
-      <Setter Property="Height" Value="34"/>
+      <Setter Property="Height" Value="44"/>
       <Setter Property="Margin" Value="0"/>
       <Setter Property="Padding" Value="5,3,8,3"/>
       <Setter Property="Background" Value="Transparent"/>
@@ -1163,7 +1163,12 @@
               <Grid ColumnDefinitions="*,Auto">
                 <Button x:Name="NavFoldersBtn" Classes="nav" ToolTip.Tip="Opções do launcher, pastas e espaço em disco">
                   <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Panel>
                     <Path Width="14" Height="14" Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}" Data="M8,0 L9.4,0.2 L9.8,2.1 C10.4,2.3 10.9,2.6 11.4,3 L13.2,2.3 L14.2,3.3 L13.5,5.1 C13.9,5.6 14.2,6.2 14.4,6.8 L16.3,7.2 L16.3,8.8 L14.4,9.2 C14.2,9.8 13.9,10.4 13.5,10.9 L14.2,12.7 L13.2,13.7 L11.4,13 C10.9,13.4 10.4,13.7 9.8,13.9 L9.4,15.8 L7.8,15.8 L7.4,13.9 C6.8,13.7 6.2,13.4 5.7,13 L3.9,13.7 L2.9,12.7 L3.6,10.9 C3.2,10.4 2.9,9.8 2.7,9.2 L0.8,8.8 L0.8,7.2 L2.7,6.8 C2.9,6.2 3.2,5.6 3.6,5.1 L2.9,3.3 L3.9,2.3 L5.7,3 C6.2,2.6 6.8,2.3 7.4,2.1 L7.8,0.2 Z M8.6,5.2 A2.8,2.8 0 1 0 8.6,10.8 A2.8,2.8 0 1 0 8.6,5.2 Z"/>
+                      <!-- novidade nas Configurações (o DLSS mais novo): bolinha rosa (MainWindow.NewDots.cs) -->
+                      <Ellipse x:Name="FoldersNewDot" IsVisible="False" Width="8" Height="8" Fill="#FF6A95" Stroke="#0C0915" StrokeThickness="1.5"
+                               HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-4,0"/>
+                    </Panel>
                     <TextBlock Text="Configurações" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Classes="navlabel"/>
                   </StackPanel>
                 </Button>
@@ -1249,9 +1254,9 @@
                 <StackPanel Orientation="Horizontal" Spacing="10">
                   <Panel>
                     <Path Width="14" Height="14" Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Data="M2,1 L14,1 C15.1,1 16,1.9 16,3 L16,10 C16,11.1 15.1,12 14,12 L7,12 L3,15.5 L3,12 L2,12 C0.9,12 0,11.1 0,10 L0,3 C0,1.9 0.9,1 2,1 Z M8,3.5 L8.9,5.6 L11,6.5 L8.9,7.4 L8,9.5 L7.1,7.4 L5,6.5 L7.1,5.6 Z"/>
-                    <!-- com a barra recolhida, o "em breve" vira um ponto rosa no ícone -->
+                    <!-- em breve ou nova: um ponto rosa no ícone, nos dois modos (MainWindow.NewDots.cs) -->
                     <Panel x:Name="IaSoonDot" IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-4,0">
-                      <Ellipse Classes="onlycollapsed" Width="8" Height="8" Fill="#FF6A95" Stroke="#0C0915" StrokeThickness="1.5"/>
+                      <Ellipse Width="8" Height="8" Fill="#FF6A95" Stroke="#0C0915" StrokeThickness="1.5"/>
                     </Panel>
                   </Panel>
                   <TextBlock Text="Ajuda" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Classes="navlabel"/>
@@ -1279,6 +1284,9 @@
                 <StackPanel Orientation="Horizontal" Spacing="10">
                   <Panel>
                     <Path Width="14" Height="14" Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}" Data="M2,0 L14,0 C15.1,0 16,0.9 16,2 L16,10 C16,11.1 15.1,12 14,12 L6,12 L2,15.5 L2,12 C0.9,12 0,11.1 0,10 L0,2 C0,0.9 0.9,0 2,0 Z"/>
+                    <!-- novidade lá dentro (o ranking de jogadores): bolinha rosa nos dois modos (MainWindow.NewDots.cs) -->
+                    <Ellipse x:Name="CommNewDot" IsVisible="False" Width="8" Height="8" Fill="#FF6A95" Stroke="#0C0915" StrokeThickness="1.5"
+                             HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-4,0"/>
                     <!-- menu recolhido: só a bolinha no ícone -->
                     <Panel x:Name="MuralDotHost" IsVisible="False">
                       <Ellipse Classes="onlycollapsed" Width="8" Height="8" Fill="#FF2A6D" Stroke="#0C0915" StrokeThickness="1.5"
@@ -1323,8 +1331,10 @@
               </Grid>
               </Border>
             </StackPanel>
+            <!-- os ports rolam; o degradê em cima e embaixo mostra que tem mais (MainWindow.SidebarDrag.cs) -->
+            <Panel>
             <ScrollViewer x:Name="SidebarScroll" Classes="slim" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-              <StackPanel Spacing="2" Margin="0,0,6,0">
+              <StackPanel x:Name="SidebarList" Spacing="3" Margin="0,0,6,0">
                 <Button x:Name="VendorDonnieBtn" Classes="vendor portrow" Content="DONNIE BETA"/>
                 <Button x:Name="VendorAlphaBtn" Classes="vendor portrow" Content="DONNIE ALPHA"/>
                 <Button x:Name="VendorNvidiaBtn" Classes="vendor portrow" Content="NVIDIA"/>
@@ -1361,6 +1371,23 @@
                 <Button x:Name="VendorLarpXmemBtn" Classes="vendor portrow" Content="LARP-XMEM"/>
               </StackPanel>
             </ScrollViewer>
+            <Border x:Name="SidebarFadeTop" Height="34" VerticalAlignment="Top" IsHitTestVisible="False" Opacity="0">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                  <GradientStop Offset="0" Color="#F208060C"/>
+                  <GradientStop Offset="1" Color="#0008060C"/>
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+            <Border x:Name="SidebarFadeBottom" Height="40" VerticalAlignment="Bottom" IsHitTestVisible="False" Opacity="0">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                  <GradientStop Offset="0" Color="#0008060C"/>
+                  <GradientStop Offset="1" Color="#F208060C"/>
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+            </Panel>
           </DockPanel>
         </Border>
 
@@ -1642,7 +1669,11 @@
                       <TextBlock x:Name="LibDonateRaised" FontFamily="avares://LauncherDoRafa/Assets/Fonts#Bebas Neue" FontSize="26" Foreground="White" VerticalAlignment="Bottom"/>
                       <TextBlock x:Name="LibDonateGoal" FontSize="10" Foreground="#A79FB7" VerticalAlignment="Bottom" Margin="0,0,0,5"/>
                     </StackPanel>
-                    <ProgressBar x:Name="LibDonateBar" Height="4" MinHeight="4" MinWidth="0" CornerRadius="9" Minimum="0" Maximum="100" Background="#26FFFFFF" Foreground="{StaticResource PlayGradient}"/>
+                    <Panel>
+                      <ProgressBar x:Name="LibDonateBar" Height="4" MinHeight="4" MinWidth="0" CornerRadius="9" Minimum="0" Maximum="100" Background="#26FFFFFF" Foreground="{StaticResource PlayGradient}"/>
+                      <Canvas x:Name="LibMarkLayer" IsVisible="False" Height="4" ClipToBounds="False"/>
+                    </Panel>
+                    <TextBlock x:Name="LibMarkText" IsVisible="False" FontSize="10" FontWeight="SemiBold" Foreground="#9FE6FF" TextWrapping="Wrap" Margin="0,3,0,0"/>
                     <TextBlock Text="Ajuda a manter o launcher e os testes dos ports. Seu recado aparece no mural." FontSize="10" Foreground="#C9C1D6" TextWrapping="Wrap" Margin="0,5,0,6"/>
                     <Button x:Name="LibDonateBtn" Classes="mk1" Content="Doar agora" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
                   </StackPanel>
@@ -2321,18 +2352,19 @@
               </Border>
             </StackPanel>
             <!-- maquete: a sensibilidade à esquerda; à direita o padrão (link), o arquivo completo e o Pronto -->
-            <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" Margin="0,12,0,0">
-              <StackPanel x:Name="BindingsFootSens" VerticalAlignment="Center"/>
-              <TextBlock Grid.Column="1" x:Name="BindingsNote" FontSize="11" Foreground="#3DDC97" VerticalAlignment="Center"
-                         Margin="12,0" TextTrimming="CharacterEllipsis"/>
-              <Button Grid.Column="2" x:Name="BindingsLdrBtn" Classes="mk2" IsVisible="False" Margin="0,0,8,0" Content="Teclas do mod menu"
+            <!-- o aviso (tecla livre, salvo, erro) numa linha só dele, inteiro: entre a sensibilidade e os botões ele era cortado -->
+            <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto" Margin="0,12,0,0">
+              <TextBlock Grid.ColumnSpan="7" x:Name="BindingsNote" FontSize="11.5" Foreground="#3DDC97" IsVisible="False"
+                         Margin="2,0,2,10" TextWrapping="Wrap"/>
+              <StackPanel Grid.Row="1" x:Name="BindingsFootSens" VerticalAlignment="Center"/>
+              <Button Grid.Row="1" Grid.Column="2" x:Name="BindingsLdrBtn" Classes="mk2" IsVisible="False" Margin="0,0,8,0" Content="Teclas do mod menu"
                       ToolTip.Tip="Escolher as teclas do LDR Menu (o mod menu) e ver as teclas fixas do port"/>
-              <Button Grid.Column="3" x:Name="BindingsPortBtn" Classes="mk2" IsVisible="False" Margin="0,0,8,0" Content="Trocar na janela do foxhound"/>
-              <Button Grid.Column="4" x:Name="BindingsResetBtn" Classes="mklk" Content="Padrão do Victory" Margin="0,0,14,0" VerticalAlignment="Center"
+              <Button Grid.Row="1" Grid.Column="3" x:Name="BindingsPortBtn" Classes="mk2" IsVisible="False" Margin="0,0,8,0" Content="Trocar na janela do foxhound"/>
+              <Button Grid.Row="1" Grid.Column="4" x:Name="BindingsResetBtn" Classes="mklk" Content="Padrão do Victory" Margin="0,0,14,0" VerticalAlignment="Center"
                       ToolTip.Tip="Volta as teclas e a sensibilidade para as que vêm com o Victory"/>
-              <Button Grid.Column="5" x:Name="BindingsFileBtn" Classes="mk2" IsVisible="False" Margin="0,0,8,0" Content="Arquivo completo"
+              <Button Grid.Row="1" Grid.Column="5" x:Name="BindingsFileBtn" Classes="mk2" IsVisible="False" Margin="0,0,8,0" Content="Arquivo completo"
                       ToolTip.Tip="Abre o truekeys.ini inteiro no Bloco de Notas, para mexer em tudo"/>
-              <Button Grid.Column="6" x:Name="BindingsDoneBtn" Classes="mk1" Content="Pronto"/>
+              <Button Grid.Row="1" Grid.Column="6" x:Name="BindingsDoneBtn" Classes="mk1" Content="Pronto"/>
             </Grid>
             <ScrollViewer VerticalScrollBarVisibility="Auto">
               <StackPanel Spacing="6" Margin="0,0,12,0">
@@ -2851,14 +2883,19 @@
                     <StackPanel x:Name="MuralRaisedBox" IsVisible="False" Spacing="6">
                       <TextBlock x:Name="MuralRaisedText" FontFamily="avares://LauncherDoRafa/Assets/Fonts#Bebas Neue" FontSize="44" Foreground="White" Margin="0,-4,0,-8"/>
                       <TextBlock x:Name="MuralRaisedGoal" FontSize="10.5" Foreground="#A79FB7" TextWrapping="Wrap"/>
-                      <ProgressBar x:Name="MuralRaisedBar" Height="5" MinHeight="5" MinWidth="0" CornerRadius="9" Minimum="0" Maximum="100" Background="#26FFFFFF">
-                        <ProgressBar.Foreground>
-                          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
-                            <GradientStop Offset="0" Color="#FF2A6D"/>
-                            <GradientStop Offset="1" Color="#FF7A45"/>
-                          </LinearGradientBrush>
-                        </ProgressBar.Foreground>
-                      </ProgressBar>
+                      <!-- a barra e, por cima, a marca da meta curta (R$ 1.500: a atualização sai antes; MainWindow.Sprint.cs) -->
+                      <Panel>
+                        <ProgressBar x:Name="MuralRaisedBar" Height="5" MinHeight="5" MinWidth="0" CornerRadius="9" Minimum="0" Maximum="100" Background="#26FFFFFF">
+                          <ProgressBar.Foreground>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                              <GradientStop Offset="0" Color="#FF2A6D"/>
+                              <GradientStop Offset="1" Color="#FF7A45"/>
+                            </LinearGradientBrush>
+                          </ProgressBar.Foreground>
+                        </ProgressBar>
+                        <Canvas x:Name="MuralMarkLayer" IsVisible="False" Height="5" ClipToBounds="False"/>
+                      </Panel>
+                      <TextBlock x:Name="MuralMarkText" IsVisible="False" FontSize="10.5" FontWeight="SemiBold" Foreground="#9FE6FF" TextWrapping="Wrap" Margin="0,2,0,0"/>
                     </StackPanel>
                     <TextBlock FontSize="10.5" Foreground="#A79FB7" TextWrapping="Wrap" LineHeight="15">
                       <Run x:Name="MuralRaisedCount"/><Run Text="Ninguém é obrigado: ajuda a montar um PC para testar os ports de perto."/>
@@ -3070,6 +3107,7 @@
                   <StackPanel Orientation="Horizontal" Spacing="8">
                     <Path Width="13" Height="13" Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" Data="M2,4 L14,4 M2,12 L14,12 M5,2 L5,6 M11,10 L11,14"/>
                     <TextBlock Text="Geral" VerticalAlignment="Center"/>
+                    <Ellipse x:Name="FoldersGeralNewDot" IsVisible="False" Width="7" Height="7" Fill="#FF6A95" VerticalAlignment="Center"/>
                   </StackPanel>
                 </Button>
                 <Button x:Name="FoldersTabLook" Classes="settab" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
@@ -3144,6 +3182,9 @@
                           <Border x:Name="DlssSoonBadge" Background="#26FF2A6D" BorderBrush="#73FF6A95" BorderThickness="1" CornerRadius="6" Padding="5,1,5,1" VerticalAlignment="Center">
                             <TextBlock Text="EM BREVE" FontSize="8.5" FontWeight="Black" LetterSpacing="0.6" Foreground="#FF8AAE"/>
                           </Border>
+                          <Border x:Name="DlssNewBadge" IsVisible="False" Background="#FF2A6D" CornerRadius="6" Padding="5,1,5,1" VerticalAlignment="Center">
+                            <TextBlock Text="NOVO" FontSize="8.5" FontWeight="Black" LetterSpacing="0.6" Foreground="White"/>
+                          </Border>
                         </StackPanel>
                         <TextBlock Text="Em todos os ports NVIDIA: imagem melhor do DLSS 4.5 (RTX)" FontSize="10.5" Foreground="#A79FB7" TextWrapping="Wrap"/>
                       </StackPanel>
@@ -3165,10 +3206,17 @@
                     </Grid>
                     <Grid Classes="cfgrow" Tag="short" ColumnDefinitions="*,Auto" x:Name="ConfigShortcutsRow">
                       <StackPanel Spacing="1" VerticalAlignment="Center" Margin="0,0,12,0">
-                        <TextBlock Text="Atalhos" FontSize="12" FontWeight="Bold" Foreground="White" TextWrapping="Wrap"/>
-                        <TextBlock Text="Área de trabalho e Menu Iniciar" FontSize="10.5" Foreground="#A79FB7" TextWrapping="Wrap"/>
+                        <TextBlock Text="Atalho na área de trabalho" FontSize="12" FontWeight="Bold" Foreground="White" TextWrapping="Wrap"/>
+                        <TextBlock Text="O ícone do launcher na tela inicial do Windows" FontSize="10.5" Foreground="#A79FB7" TextWrapping="Wrap"/>
                       </StackPanel>
-                      <Button Grid.Column="1" x:Name="ConfigShortcutsBtn" Classes="mk2 sm" Content="Ajustar" VerticalAlignment="Center"/>
+                      <ToggleSwitch Grid.Column="1" x:Name="ConfigShortcutDesktopToggle" Classes="modtoggle" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid Classes="cfgrow" Tag="short" ColumnDefinitions="*,Auto" x:Name="ConfigShortcutStartRow">
+                      <StackPanel Spacing="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="Atalho no Menu Iniciar" FontSize="12" FontWeight="Bold" Foreground="White" TextWrapping="Wrap"/>
+                        <TextBlock Text="Para achar o launcher pesquisando no Windows" FontSize="10.5" Foreground="#A79FB7" TextWrapping="Wrap"/>
+                      </StackPanel>
+                      <ToggleSwitch Grid.Column="1" x:Name="ConfigShortcutStartToggle" Classes="modtoggle" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center"/>
                     </Grid>
                     <Grid Classes="cfgrow" Tag="about" ColumnDefinitions="*,Auto">
                       <StackPanel Spacing="1" VerticalAlignment="Center" Margin="0,0,12,0">
