@@ -18,10 +18,11 @@ Só a biblioteca padrão do Python 3 (nenhum pip install). Tudo fica na memória
 volta sozinha (os launchers reconectam). Nenhum IP é guardado em disco (só na memória, para limitar quantos
 códigos cada IP pode mandar).
 
-    POST /ping    {"id": "<32 hex>", "port": "nvidia|amd|sixmoon|donnie|donnieamd|darner|coolfox|foxhound|vamd|mandy|jaxenv|scarlett|revictory|oldwolf|belobug|larp|larpamd|larpice|larpdilih|vodka|clancy|gellhorn|sherex|coop4|donniealpha|donniealphaamd|bogdy|sandbar|minivi|turing|leila|whipamd|whipnv|xmem|larpxmem", "playing": true|false}
+    POST /ping    {"id": "<32 hex>", "port": "nvidia|amd|sixmoon|donnie|donnieamd|darner|coolfox|foxhound|vamd|mandy|jaxenv|scarlett|revictory|oldwolf|belobug|larp|larpamd|larpice|larpdilih|vodka|clancy|gellhorn|sherex|coop4|donniealpha|donniealphaamd|bogdy|sandbar|minivi|turing|leila|whipamd|whipnv|xmem|larpxmem", "playing": true|false,
+                   "server": "<64 hex: o certificado do servidor do sixm em que entrou pelo launcher, só com o jogo aberto>"}
     POST /bye     {"id": "<32 hex>"}
     GET  /online  → {"online": 248, "playing": 97, "ports": {"nvidia": {"online": 120, "playing": 50}, ...}, "peak": 310,
-                     "stars": 163}
+                     "stars": 163, "servers": {"<certificado>": 3, ...}}
     GET  /stream?id=<32 hex>  → text/event-stream: "data: <o mesmo JSON do /online>" a cada mudança
 
 Relatórios (relatorios.py): os erros agrupados e as partidas (funcionou ou não, com FPS), num SQLite.
@@ -108,6 +109,7 @@ lock = threading.Lock()
 seen = {}               # id -> (quando, port, jogando, ip)
 streams = {}            # id -> quantas conexões /stream abertas com esse código
 open_streams = [0]
+SIXM_FP = re.compile(r"[0-9a-f]{64}")
 peak = {"online": 0, "playing": 0}
 version = [0]           # sobe a cada mudança na conta
 _stream_snapshot = None  # (versão, estrelas, JSON): a mesma resposta para todos os ouvintes
@@ -158,16 +160,22 @@ def prune(now):
 def counts():
     ports = {p: {"online": 0, "playing": 0} for p in sorted(PORTS)}
     online = playing = 0
-    for _, port, is_playing, _ in seen.values():
+    servers = {}
+    for v in seen.values():
+        port, is_playing = v[1], v[2]
         online += 1
         ports[port]["online"] += 1
         if is_playing:
             playing += 1
             ports[port]["playing"] += 1
+            if len(v) > 4 and v[4]:
+                servers[v[4]] = servers.get(v[4], 0) + 1
     peak["online"] = max(peak["online"], online)
     peak["playing"] = max(peak["playing"], playing)
     boletim.note_counts(online, playing)
     out = {"online": online, "playing": playing, "ports": ports, "peak": peak["online"]}
+    # quantos do launcher estão em cada servidor do sixm (pelo certificado dele, o mesmo da lista pública): só a conta
+    out["servers"] = servers
     if stars[0] is not None:
         out["stars"] = stars[0]
     return out
@@ -1049,12 +1057,14 @@ class Handler(BaseHTTPRequestHandler):
         """O "estou aqui" de um launcher. Devolve o código HTTP. Chamar com o lock na mão."""
         port = data.get("port") if data.get("port") in PORTS else "nvidia"
         playing = data.get("playing") is True
+        # o servidor do sixm em que entrou pelo launcher (o certificado, 64 hex), só com o jogo aberto
+        server = data.get("server") if playing and isinstance(data.get("server"), str) and SIXM_FP.fullmatch(data.get("server")) else None
         old = seen.get(uid)
         if old is None:
             if len(seen) >= MAX_IDS or sum(1 for v in seen.values() if v[3] == ip) >= MAX_IDS_PER_IP:
                 return 429
-        seen[uid] = (time.time(), port, playing, ip)
-        if old is None or old[1] != port or old[2] != playing:
+        seen[uid] = (time.time(), port, playing, ip, server)
+        if old is None or old[1] != port or old[2] != playing or (old[4] if len(old) > 4 else None) != server:
             bump()  # entrou, trocou de port ou abriu/fechou o jogo: os /stream mandam a conta nova
         return 200
 

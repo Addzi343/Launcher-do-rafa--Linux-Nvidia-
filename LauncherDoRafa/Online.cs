@@ -5,7 +5,9 @@ namespace LauncherDoRafa;
 
 /// <summary>Quantos estão com o launcher aberto e quantos estão jogando (no total e em cada port).</summary>
 /// <param name="Stars">Estrelas do repositório no GitHub (o servidor pergunta a cada 2 min). null = o servidor não mandou.</param>
-public sealed record OnlineCounts(int Online, int Playing, Dictionary<string, (int Online, int Playing)> Ports, int? Stars = null);
+/// <param name="Servers">quantos do launcher estão em cada servidor do sixm, pelo certificado (64 hex)</param>
+public sealed record OnlineCounts(int Online, int Playing, Dictionary<string, (int Online, int Playing)> Ports, int? Stars = null,
+                                  Dictionary<string, int>? Servers = null);
 
 /// <summary>
 /// O contador de online (servidor-online/online.py, na VPS), em tempo real:
@@ -38,12 +40,13 @@ public static class Online
         cfg.OnlineUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || cfg.OnlineUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>"Estou aqui". Devolve as contas, ou null se o servidor não respondeu (sem internet, fora do ar).</summary>
-    public static async Task<OnlineCounts?> PingAsync(Config cfg, string id, string port, bool playing, CancellationToken ct)
+    /// <param name="server">o servidor do sixm em que entrou pelo launcher (o certificado), só com o jogo aberto</param>
+    public static async Task<OnlineCounts?> PingAsync(Config cfg, string id, string port, bool playing, CancellationToken ct, string? server = null)
     {
         if (!Enabled(cfg)) return null;
         try
         {
-            using var resp = await Http.PostAsync(Url(cfg, "/ping"), Json(new { id, port, playing }), ct);
+            using var resp = await Http.PostAsync(Url(cfg, "/ping"), Json(new { id, port, playing, server = playing ? server : null }), ct);
             if (!resp.IsSuccessStatusCode && (int)resp.StatusCode != 429) return null; // 429: não contou este, mas as contas vêm
             return Parse(await resp.Content.ReadAsStringAsync(ct));
         }
@@ -111,8 +114,12 @@ public static class Online
                 foreach (var e in p.EnumerateObject())
                     ports[e.Name] = (e.Value.TryGetProperty("online", out var o) ? o.GetInt32() : 0,
                                      e.Value.TryGetProperty("playing", out var g) ? g.GetInt32() : 0);
+            var servers = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            if (r.TryGetProperty("servers", out var sv) && sv.ValueKind == JsonValueKind.Object)
+                foreach (var e in sv.EnumerateObject())
+                    if (e.Value.ValueKind == JsonValueKind.Number && e.Value.TryGetInt32(out var n) && n > 0) servers[e.Name] = n;
             return new OnlineCounts(r.GetProperty("online").GetInt32(), r.TryGetProperty("playing", out var pl) ? pl.GetInt32() : 0, ports,
-                                    r.TryGetProperty("stars", out var st) && st.ValueKind == JsonValueKind.Number ? st.GetInt32() : null);
+                                    r.TryGetProperty("stars", out var st) && st.ValueKind == JsonValueKind.Number ? st.GetInt32() : null, servers);
         }
         catch { return null; }
     }

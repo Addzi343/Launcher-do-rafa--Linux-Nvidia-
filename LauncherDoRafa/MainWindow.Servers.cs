@@ -48,7 +48,7 @@ public partial class MainWindow
         {
             if (e.Property != IsVisibleProperty) return;
             if (ServersOverlay.IsVisible) _serversTimer.Start();
-            else { _serversTimer.Stop(); ServersPanel.Children.Clear(); _serverRows = null; _serversSearchBox = null; } // RAM: a lista sai ao fechar
+            else { _serversTimer.Stop(); ServersPanel.Children.Clear(); _serverRows = null; _serversSearchBox = null; _sixmIntroThisVisit = false; } // RAM: a lista sai ao fechar
         };
         ApplyServersGate();
     }
@@ -106,7 +106,18 @@ public partial class MainWindow
                                   : T("Os servidores de outros jogadores: modo livre, história e o que cada servidor inventar. A lista já está aqui para você ver quem está jogando; entrar chega em breve.");
 
         if (!on) panel.Children.Add(ServersTeaserFeatures());
-        else panel.Children.Add(ServersStatusCard());
+        else if (SixmState(PortKey) != SixmReady.Ready || !_settings.SixmIntroSeen || _sixmIntroThisVisit)
+        {
+            // pronto, o cartão (a versão e o aviso do autor) aparece só na primeira vez (pedido do usuário, 13/12); com algo
+            // a fazer (instalar, ligar, trocar de port), sempre. Na visita em que apareceu, fica até fechar a página.
+            panel.Children.Add(ServersStatusCard());
+            if (SixmState(PortKey) == SixmReady.Ready && !_settings.SixmIntroSeen && !PreviewMode)
+            {
+                _settings.SixmIntroSeen = true;
+                _settings.Save();
+                _sixmIntroThisVisit = true;
+            }
+        }
 
         panel.Children.Add(ServersToolbar(on));
         panel.Children.Add(_serverRows = new StackPanel { Spacing = 8 });
@@ -260,9 +271,11 @@ public partial class MainWindow
             return;
         }
         var total = _sixmServers.Sum(s => s.Players.Length);
+        var fromLauncher = _sixmServers.Sum(LauncherIn);
         rows.Children.Add(new TextBlock
         {
-            Text = F("{0} servidores abertos agora · {1} jogando", _sixmServers.Count, total), FontSize = 11, FontWeight = FontWeight.Bold, Foreground = IaMuted, Margin = new Thickness(2, 0, 0, 0),
+            Text = F("{0} servidores abertos agora · {1} jogando", _sixmServers.Count, total)
+                   + (fromLauncher > 0 ? " · " + (fromLauncher == 1 ? T("1 do launcher") : F("{0} do launcher", fromLauncher)) : ""), FontSize = 11, FontWeight = FontWeight.Bold, Foreground = IaMuted, Margin = new Thickness(2, 0, 0, 0),
         });
         var list = Sixm.Filter(_sixmServers, _serversFilter, _serversSearch).ToList();
         if (list.Count == 0)
@@ -309,6 +322,18 @@ public partial class MainWindow
         });
         count.Children.Add(new TextBlock { Text = s.Full ? T("cheio") : T("jogando"), FontSize = 10, Foreground = IaMuted, HorizontalAlignment = HorizontalAlignment.Right });
         if (s.Players.Length > 0) ToolTip.SetTip(count, string.Join(", ", s.Players.Take(40)) + (s.Players.Length > 40 ? "..." : ""));
+        // quantos entraram pelo launcher (o /ping de quem clicou ENTRAR aqui, com o jogo aberto)
+        if (LauncherIn(s) is > 0 and var mine)
+        {
+            var chip = new Border
+            {
+                Background = new SolidColorBrush(Color.Parse("#26FF2A6D")), BorderBrush = new SolidColorBrush(Color.Parse("#66FF6A95")), BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(6), Padding = new Thickness(6, 1), Margin = new Thickness(0, 4, 0, 0), HorizontalAlignment = HorizontalAlignment.Right,
+                Child = new TextBlock { Text = mine == 1 ? T("1 do launcher") : F("{0} do launcher", mine), FontSize = 9.5, FontWeight = FontWeight.Bold, Foreground = new SolidColorBrush(Color.Parse("#FF8AAE")) },
+            };
+            ToolTip.SetTip(chip, T("Quantos entraram neste servidor pelo botão ENTRAR do launcher e estão com o jogo aberto agora."));
+            count.Children.Add(chip);
+        }
         Grid.SetColumn(count, 1);
         grid.Children.Add(count);
 
@@ -470,6 +495,8 @@ public partial class MainWindow
             try
             {
                 Sixm.RequestJoin(server);
+                _sixmJoined = server.Fingerprint.ToLowerInvariant(); // conta como "do launcher" nesse servidor enquanto o jogo estiver aberto
+                _ = PingOnlineAsync();
                 ServersSay(F("Pedido enviado: o jogo vai entrar no \"{0}\". Se nada acontecer em alguns segundos, aperte F8 no jogo e escolha o servidor por lá (o jogo precisa ter sido aberto pelo launcher com o sixm ligado).", server.Name), Green);
             }
             catch (Exception ex) { ServersSay(F("Não deu certo: {0}", ex.Message), Red); }
@@ -486,12 +513,28 @@ public partial class MainWindow
         await LaunchAsync();
     }
 
+    /// <summary>O servidor do sixm em que a pessoa pediu para entrar pelo ENTRAR (o certificado), enquanto o jogo está aberto.</summary>
+    private string? _sixmJoined;
+
+    /// <summary>Quantos do launcher estão nesse servidor agora (a conta do servidor do launcher).</summary>
+    private int LauncherIn(SixmServer s) =>
+        (_lastOnline?.Servers is { Count: > 0 } live ? live : _demoLauncherServers) is { } map && map.TryGetValue(s.Fingerprint, out var n) ? n : 0;
+
+    private Dictionary<string, int>? _demoLauncherServers;
+
+    /// <summary>O cartão do sixm apareceu pela primeira vez nesta visita: fica até fechar a página.</summary>
+    private bool _sixmIntroThisVisit;
+
+    private static bool SameServers(Dictionary<string, int>? a, Dictionary<string, int>? b) =>
+        (a?.Count ?? 0) == (b?.Count ?? 0) && (a is null || b is null || a.All(kv => b.TryGetValue(kv.Key, out var v) && v == kv.Value));
+
     // ------------------------------------------------------------------ prévia
 
     /// <summary>"servidores" (o em breve) e "servidoreslista" (liberado, com o sixm instalado no Donnie Alpha).</summary>
     private void DemoServers(string state)
     {
-        var list = state == "servidoreslista";
+        var list = state is "servidoreslista" or "servidoresdireto";
+        _settings.SixmIntroSeen = state == "servidoresdireto"; // "servidoresdireto": depois da primeira vez, sem o cartão do sixm
         if (list) _iaLaunch.Set(new IaProxyStatus(true, [], 20, 60, Lancado: true), DateTime.UtcNow);
         _demoSixmInstalled = list;
         ApplyIaGate();
@@ -505,6 +548,11 @@ public partial class MainWindow
             ]}
             """);
         _sixmAt = DateTime.UtcNow;
+        // quantos do launcher: 3 no primeiro servidor e 1 no segundo
+        var demo = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        if (_sixmServers.Count > 0) demo[_sixmServers[0].Fingerprint] = 3;
+        if (_sixmServers.Count > 1) demo[_sixmServers[1].Fingerprint] = 1;
+        _demoLauncherServers = demo; // a prévia troca as contas do online depois; esta fica
         DemoLibrary(collapsed: false); // o menu aberto, para aparecer o item com o selo
         OpenPage(ServersOverlay, OpenServers);
     }

@@ -2914,7 +2914,9 @@ public partial class MainWindow : Window
         _onlinePinging = true;
         try
         {
-            var counts = await Online.PingAsync(_cfg, _settings.InstallId, PortKey, _gameWatch is not null ? _gameSeen : GameRunningCheap(), _cts.Token);
+            var playing = _gameWatch is not null ? _gameSeen : GameRunningCheap();
+            if (!playing) _sixmJoined = null; // o jogo fechou: saiu do servidor do sixm
+            var counts = await Online.PingAsync(_cfg, _settings.InstallId, PortKey, playing, _cts.Token, _sixmJoined);
             ShowOnline(counts);
         }
         finally { _onlinePinging = false; }
@@ -2925,7 +2927,9 @@ public partial class MainWindow : Window
         if (c is null) { if (!_onlineStreamAlive) OnlineBox.IsVisible = false; return; } // servidor fora: some, sem aviso
         _onlineStreamAlive = true;
         _nagOnline = c.Online;
+        var serversChanged = !SameServers(_lastOnline?.Servers, c.Servers);
         _lastOnline = c;
+        if (serversChanged && ServersOverlay.IsVisible && _serverRows is not null) RenderServerRows(); // quantos do launcher em cada um
         RenderLibNow();
         if (c.Stars is { } stars) // as estrelas que o servidor acompanha: iguais para todo mundo e sempre em dia
         {
@@ -9532,7 +9536,7 @@ public partial class MainWindow : Window
                 SetPrimary(T("JOGAR"), PlayIcon, null);
                 DemoIa(state);
                 break;
-            case "servidores" or "servidoreslista": // SERVIDORES (o sixm), com o Donnie Alpha escolhido
+            case "servidores" or "servidoreslista" or "servidoresdireto": // SERVIDORES (o sixm), com o Donnie Alpha escolhido
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
                 Progress.IsVisible = false;
                 SetPrimary(T("JOGAR"), PlayIcon, null);
