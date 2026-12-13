@@ -127,8 +127,8 @@ public partial class MainWindow
             SprintComingList.Children.Add(row);
         }
         SprintComingNote.Text = _sprint is { Reached: true }
-            ? T("A meta bateu: tudo isso sai antes de terça. Obrigado! 💜")
-            : T("Se a meta bater, tudo isso sai antes de terça. A lista cresce a cada novidade pronta.");
+            ? T("Obrigado por ajudar! 💜 A lista cresce a cada novidade pronta.")
+            : T("Chega na próxima atualização. A lista cresce a cada novidade pronta.");
     }
 
     private void ShowSprint() => ShowSprint(DateTimeOffset.Now);
@@ -138,10 +138,11 @@ public partial class MainWindow
         if (_sprint is not { } s || _sprintClosed || !s.Visible(now)) { SprintBanner.IsVisible = false; return; }
         var money = Tr.Culture.Name.StartsWith("pt") ? new System.Globalization.CultureInfo("pt-BR") : Tr.Culture;
         var ended = now > s.Until;
-        SprintTitle.Text = s.Reached ? T("🎉 Meta batida!") : T("🚀 Meta para a próxima atualização");
+        // 13/12: a grande atualização já saiu; a meta fica para quem puder ajudar, com o aviso de terça (pedido do usuário)
+        SprintTitle.Text = s.Reached ? T("🎉 Meta batida!") : T("💜 Meta da caixinha");
         SprintText.Text = s.Reached
-            ? T("Obrigado! A atualização sai antes de terça. 💜")
-            : F("Se bater até {0}, a atualização sai antes de terça.", s.Until.ToLocalTime().ToString("ddd HH:mm", Tr.Culture));
+            ? T("Obrigado a cada um! Na terça tem novidade grande. 💜")
+            : T("Vem algo grande na terça! Quem puder ajudar, cada real conta.");
         SprintRaised.Text = "R$ " + s.Raised.ToString(s.Raised >= 100 ? "N0" : "N2", money);
         SprintGoal.Text = F("de R$ {0}", s.Goal.ToString("N0", money)) + "  ·  " + s.Percent.ToString("0", Tr.Culture) + "%"
                           + (s.Donations > 0 ? "  ·  " + (s.Donations == 1 ? T("1 doação") : F("{0} doações", s.Donations.ToString("N0", Tr.Culture))) : "");
@@ -170,8 +171,8 @@ public partial class MainWindow
         var money = Tr.Culture.Name.StartsWith("pt") ? new System.Globalization.CultureInfo("pt-BR") : Tr.Culture;
         var goal = "R$ " + s!.Goal.ToString("N0", money);
         text.Text = s.Reached
-            ? F("🎉 {0} batidos! A atualização sai antes de terça.", goal)
-            : F("🚀 Faltam R$ {0} para {1}: aí a atualização sai antes de terça.", Math.Ceiling(s.Goal - raised).ToString("N0", money), goal);
+            ? F("🎉 {0} batidos! Obrigado 💜", goal)
+            : F("🚀 Faltam R$ {0} para {1}. Vem algo grande na terça!", Math.Ceiling(s.Goal - raised).ToString("N0", money), goal);
         void Place()
         {
             layer.Children.Clear();

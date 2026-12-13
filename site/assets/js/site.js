@@ -159,10 +159,9 @@
     if (!show) return;
     const pct = Math.max(2, Math.min(100, (s.arrecadado / s.meta) * 100));
     const leftTxt = s.batida ? "meta batida!" : s.encerrada ? "encerrada" : left(end - now);
-    const endTxt = new Date(end).toLocaleString("pt-BR", { weekday: "long", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
     const text = s.batida
-      ? `Meta batida! Obrigado a cada um: a grande atualização do launcher sai antes de terça.`
-      : `Faltam ${brl(Math.max(0, s.meta - s.arrecadado))}: chegando a ${brl(s.meta)} até ${endTxt}, a grande atualização sai antes de terça.`;
+      ? `Meta batida! Obrigado a cada um. Na terça tem novidade grande.`
+      : `Vem algo grande na terça! Faltam ${brl(Math.max(0, s.meta - s.arrecadado))} para ${brl(s.meta)}: quem puder ajudar, cada real conta.`;
     bar.classList.toggle("sprint--done", s.batida);
     card.classList.toggle("goal--done", s.batida);
     $("[data-sprint-text]").textContent = text;
@@ -638,10 +637,10 @@
       const next = md.split(/^## /m).slice(1).find((p) => /^Próxima versão/.test(p));
       const nextItems = next ? next.split("\n").filter((l) => /^- /.test(l)).map((l) => l.slice(2).trim()) : [];
       const soon = nextItems.length ? `<article class="release release--soon">
-          <div class="release__head"><span class="release__v">Grande atualização<span class="release__tag release__tag--soon">EM BREVE</span></span><span class="release__date">sai antes de terça com a meta</span></div>
+          <div class="release__head"><span class="release__v">Próxima versão<span class="release__tag release__tag--soon">EM BREVE</span></span><span class="release__date">chega na próxima atualização</span></div>
           <ul>${nextItems.slice(0, 5).map((t) => `<li><span class="em" aria-hidden="true">•</span><span>${inline(t)}</span></li>`).join("")}</ul>
           ${nextItems.length > 5 ? `<p class="more">+ ${nextItems.length - 5} mudanças nela</p>` : ""}
-          <a class="btn btn--primary btn--sm" href="#apoiar">Ajudar a chegar na meta</a>
+          <a class="btn btn--primary btn--sm" href="#apoiar">Ajudar a caixinha</a>
         </article>` : "";
       box.innerHTML = soon + html;
       const v = parts[0].split("\n")[0].split("·")[0].trim();

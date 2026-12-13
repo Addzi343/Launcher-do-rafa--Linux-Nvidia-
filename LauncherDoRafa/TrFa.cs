@@ -3550,6 +3550,13 @@ public static partial class Tr
         ["O assistente de IA olha os logs e o seu PC e pode achar a causa na hora"] = "دستیار هوش مصنوعی لاگ‌ها و کامپیوتر شما را نگاه می‌کند و شاید همان لحظه علت را پیدا کند",
         // o assistente de IA ainda não lançado (o "em breve" da AJUDA)
         ["EM BREVE"] = "به‌زودی",
+        ["Obrigado por ajudar! 💜 A lista cresce a cada novidade pronta."] = "ممنون که کمک کردید! 💜 این فهرست با هر قابلیت آماده بزرگ‌تر می‌شود.",
+        ["Chega na próxima atualização. A lista cresce a cada novidade pronta."] = "در به‌روزرسانی بعدی می‌آید. این فهرست با هر قابلیت آماده بزرگ‌تر می‌شود.",
+        ["💜 Meta da caixinha"] = "💜 هدف صندوق کمک",
+        ["Obrigado a cada um! Na terça tem novidade grande. 💜"] = "از همه ممنونیم! سه‌شنبه یک خبر بزرگ داریم. 💜",
+        ["Vem algo grande na terça! Quem puder ajudar, cada real conta."] = "سه‌شنبه یک خبر بزرگ داریم! اگر می‌توانید کمک کنید، هر مبلغی ارزشمند است.",
+        ["🎉 {0} batidos! Obrigado 💜"] = "🎉 {0} رسیدیم! ممنون 💜",
+        ["🚀 Faltam R$ {0} para {1}. Vem algo grande na terça!"] = "🚀 R$ {0} مانده تا {1}. سه‌شنبه یک خبر بزرگ داریم!",
         ["Capítulo 2: missões 1 a 10"] = "فصل ۲: مأموریت‌های ۱ تا ۱۰",
         ["Um save em cada missão do capítulo 2, de Down to Earth a Afternoon Delight (39%). No jogo, escolha a missão em Carregar."] = "یک سیو برای هر مأموریت فصل ۲، از Down to Earth تا Afternoon Delight (۳۹٪). در بازی، مأموریت را در Load انتخاب کنید.",
         ["Atalho na área de trabalho"] = "میان‌بر روی دسکتاپ",

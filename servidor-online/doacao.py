@@ -393,8 +393,10 @@ def _totals():
 # trocam tudo sem deploy (datas em ISO com o fuso, como 2026-12-12T00:00:00-03:00); SPRINT_META=0 desliga. Sem elas,
 # vale a de 14/12/2026: o TOTAL da caixinha (desde o começo, o mesmo número do launcher) chegar a R$ 1.500 até segunda
 # 23:59 (Brasília). Antes contava só o que entrou no fim de semana; o usuário pediu o total.
+# 13/12: a grande atualização já saiu (v4.0.8); a meta fica para quem puder ajudar, até segunda 23:59, com o aviso de que vem
+# algo grande na terça (pedido do usuário).
 SPRINT_PADRAO = {"meta": 1500, "desde": "2000-01-01T00:00:00-03:00", "ate": "2026-12-14T23:59:59-03:00",
-                 "texto": "Se a caixinha bater a meta até segunda 23:59, a próxima atualização do launcher sai antes de terça."}
+                 "texto": "Vem algo grande na terça! Quem puder ajudar a caixinha a chegar em R$ 1.500, cada real conta."}
 
 
 def _when(text):
