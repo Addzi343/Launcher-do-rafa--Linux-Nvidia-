@@ -9,6 +9,8 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 
 ## Próxima versão
 
+## v4.0.6 · 13/12/2026
+
 - Nova página SERVIDORES (na barra lateral): o multiplayer chega em breve, junto com o assistente de IA. Vai dar para ver os servidores abertos, estilo RP, e entrar com um clique nos ports do larp. É o sixm, de traidy2222; o launcher só baixa o mod dele e mostra a lista de servidores.
 
 ## v4.0.5 · 12/12/2026
