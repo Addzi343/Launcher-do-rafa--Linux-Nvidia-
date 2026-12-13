@@ -40,7 +40,7 @@ public partial class MainWindow
 
     private void InitServers()
     {
-        NavServersBtn.Click += (_, _) => OpenPage(ServersOverlay, OpenServers);
+        // o clique do menu é do Multiplayer (MainWindow.Multiplayer.cs): CO-OP e SERVIDORES em abas
         // a lista muda o tempo todo (o site deles relê a cada 15 s): com a página aberta, a cada 30 s
         _serversTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
         _serversTimer.Tick += (_, _) => { if (ServersOverlay.IsVisible) _ = LoadServersAsync(force: true); };
@@ -57,9 +57,11 @@ public partial class MainWindow
     private void ApplyServersGate()
     {
         var on = ServersUnlocked;
-        ServersSoonBadge.IsVisible = ServersSoonDot.IsVisible = !on;
-        ToolTip.SetTip(NavServersBtn, on ? T("Servidores: entre nos servidores de outros jogadores pelo sixm")
-                                         : T("Servidores: o multiplayer chega em breve, junto com o assistente de IA"));
+        // o co-op já funciona: no menu, o "em breve" dos servidores é só um ponto rosa no ícone do Multiplayer
+        ServersSoonBadge.IsVisible = false;
+        ServersSoonDot.IsVisible = !on;
+        ToolTip.SetTip(NavServersBtn, on ? T("Multiplayer: co-op com os amigos e os servidores de outros jogadores")
+                                         : T("Multiplayer: co-op com os amigos; os servidores chegam em breve, junto com o assistente de IA"));
         if (ServersOverlay.IsVisible) RenderServers();
     }
 

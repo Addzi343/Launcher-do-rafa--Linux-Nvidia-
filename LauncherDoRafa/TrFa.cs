@@ -3550,6 +3550,10 @@ public static partial class Tr
         ["O assistente de IA olha os logs e o seu PC e pode achar a causa na hora"] = "دستیار هوش مصنوعی لاگ‌ها و کامپیوتر شما را نگاه می‌کند و شاید همان لحظه علت را پیدا کند",
         // o assistente de IA ainda não lançado (o "em breve" da AJUDA)
         ["EM BREVE"] = "به‌زودی",
+        ["Multiplayer"] = "چندنفره",
+        ["Servidores abertos, estilo RP: qualquer um entra. Nos ports do larp."] = "سرورهای باز به سبک RP: هر کسی می‌تواند وارد شود. روی پورت‌های larp.",
+        ["Multiplayer: co-op com os amigos e os servidores de outros jogadores"] = "چندنفره: همکاری با دوستان و سرورهای بازیکنان دیگر",
+        ["Multiplayer: co-op com os amigos; os servidores chegam em breve, junto com o assistente de IA"] = "چندنفره: همکاری با دوستان؛ سرورها به‌زودی همراه با دستیار هوش مصنوعی می‌آیند",
         ["Todo o tempo"] = "همه زمان‌ها",
         ["Ports"] = "پورت‌ها",
         ["Jogadores"] = "بازیکنان",
@@ -3605,6 +3609,7 @@ public static partial class Tr
         ["Servidores"] = "سرورها",
         ["Servidores: entre nos servidores de outros jogadores pelo sixm"] = "سرورها: با sixm وارد سرورهای بازیکنان دیگر شوید",
         ["Servidores: o multiplayer chega em breve, junto com o assistente de IA"] = "سرورها: چندنفره به‌زودی همراه با دستیار هوش مصنوعی می‌آید",
+        ["Sala privada: só entra quem você chamar pelo link."] = "اتاق خصوصی: فقط کسانی که با لینک دعوت کنید وارد می‌شوند.",
         ["MULTIPLAYER"] = "چندنفره",
         ["NOVO NO LAUNCHER"] = "تازه در لانچر",
         ["Servidores — em breve"] = "سرورها — به‌زودی",

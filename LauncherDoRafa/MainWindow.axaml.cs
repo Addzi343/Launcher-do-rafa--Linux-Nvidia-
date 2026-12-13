@@ -275,6 +275,7 @@ public partial class MainWindow : Window
         InitCoop();
         InitIa();
         InitServers();
+        InitMultiplayer();
         InitVideos();
         // a primeira tela é a do port de sempre (pedido do Rafa no teste do redesign); sem a pasta do jogo ainda
         // (primeira vez), a biblioteca, para escolher
