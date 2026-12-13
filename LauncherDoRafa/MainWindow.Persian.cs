@@ -39,6 +39,8 @@ public partial class MainWindow
             if (overlay is not null) host.Children.Remove(overlay);
             _settings.PersianWelcomeSeen = true;
             _settings.Save();
+            _persianWelcomeOpen = false;
+            ResumeWaitingOffers();
         };
         var card = new Border
         {
@@ -75,6 +77,7 @@ public partial class MainWindow
         };
         overlay = new Border { Background = new SolidColorBrush(Color.Parse("#D905010C")), Child = card };
         host.Children.Add(overlay);
+        _persianWelcomeOpen = true;
     }
 
     /// <summary>Só para a prévia: mostra as boas-vindas em persa (fora da prévia elas valem uma vez).</summary>

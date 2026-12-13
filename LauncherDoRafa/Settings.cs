@@ -218,6 +218,8 @@ public sealed class Settings
     public bool ShortcutsAsked { get; set; }
     /// <summary>A escolha "quais ports você quer testar?" da primeira abertura já foi feita (ou pulada).</summary>
     public bool PortsPicked { get; set; }
+    /// <summary>O port do momento (o mais jogado agora para a placa da pessoa), para a abertura de quem ainda não instalou nada.</summary>
+    public string MomentPort { get; set; } = "";
     /// <summary>Os ports marcados nessa escolha: ficam no menu lateral mesmo sem instalar.</summary>
     public List<string> WantedPorts { get; set; } = new();
     /// <summary>VIctory AMD: a v3.1.10/v3.1.11 já pôs uma vez Qualidade e detalhe Alto (a "imagem de antes", desfeita).</summary>

@@ -13,6 +13,12 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 - MOD MENU: Teleporte > Interiores leva para dentro de 1.322 lugares com nome (lojas, boates, casas, o aeroporto). No mundo, abrir portas trancadas perto de você e abrir os lugares que a história ainda deixa fechados (menos a prisão e os esconderijos).
 - MOD MENU: no jogador, armas em qualquer lugar, trocar para o parceiro (Jason ou Lucia), virar a pessoa mais perto e mudar a fome e o cansaço.
 - MOD MENU: o teleporte a pé para o waypoint espera o chão de lá carregar, em vez de deixar o personagem cair pelo mapa, e uma guarda evita uma queda do jogo com NPCs sendo apagados.
+- BIBLIOTECA: o Sherex AMD, port brasileiro que está indo muito bem no launcher, ganhou destaque: o selo DESTAQUE BR com a bandeira, a borda verde e amarela e, para quem tem placa AMD, o lugar logo depois do port aberto.
+- TECLAS: o Sherex AMD, o Port Gellhorn e o Clancy agora trocam as teclas pelo launcher, com o truekeys (antes a tela TECLAS deles abria vazia). A tela mostra as teclas mesmo com o truekeys desligado, e trocar uma liga ele de novo.
+- VODKA e Sherex com o truekeys: mirar e atirar voltam a funcionar. O teclado e mouse próprio do VODKA ficava ligado junto e brigava com o truekeys; agora ele desliga sozinho quando o truekeys está ativo.
+- MODS: sem a pasta do jogo (ou sem port com carregador de mods instalado), a página mostra todos os mods do mesmo jeito, com o botão para escolher a pasta ou instalar o port.
+- PRIMEIRA ABERTURA: uma tela de cada vez. O aviso, onde instalar, os atalhos e a escolha dos ports vêm em fila, depois da introdução, e nada abre por cima (antes o aviso abria em cima do Presente de Natal). Na primeira abertura o presente fica só no botão dele.
+- Sem nenhum port instalado, o launcher abre na Biblioteca e a introdução mostra o port do momento, o mais jogado agora para a sua placa.
 
 ## v4.5.2 · 13/12/2026
 

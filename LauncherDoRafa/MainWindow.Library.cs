@@ -276,9 +276,51 @@ public partial class MainWindow
     private IEnumerable<string> LibraryOrder()
     {
         var ranked = RankedPorts();
-        return ranked
+        var order = ranked
             .Select((p, i) => (p, i, used: p == PortKey ? DateTime.MaxValue : _settings.PortUsedAt.TryGetValue(p, out var t) ? t : DateTime.MinValue))
-            .OrderByDescending(x => x.used).ThenBy(x => x.i).Select(x => x.p);
+            .OrderByDescending(x => x.used).ThenBy(x => x.i).Select(x => x.p).ToList();
+        // o port em destaque logo depois do port aberto agora (para quem tem placa que roda ele)
+        if (FeaturedUp && order.Remove(FeaturedPort)) order.Insert(Math.Min(1, order.Count), FeaturedPort);
+        return order;
+    }
+
+    // ------------------------------------------------------------------ port em destaque
+
+    /// <summary>
+    /// O port em destaque na Biblioteca (pedido do Rafa, 13/12): o Sherex AMD, port brasileiro que está indo muito bem
+    /// no launcher. Borda verde e amarela, o selo DESTAQUE BR e, para quem tem placa AMD (ou não sabemos a placa),
+    /// sobe para logo depois do port aberto agora. Para trocar o destaque, é só trocar a chave aqui.
+    /// </summary>
+    private const string FeaturedPort = Larp.SherexKey;
+
+    /// <summary>O destaque sobe na grade: só para quem tem placa que roda ele (num PC NVIDIA ele fica no lugar de sempre, com o selo).</summary>
+    private bool FeaturedUp => AllPorts.Contains(FeaturedPort) && _libFilter is "all" or "amd"
+        && (SuggestedGpu() is not { } mine || VendorOf(FeaturedPort) == mine || VendorOf(FeaturedPort) == "both");
+
+    /// <summary>O selo do canto: a bandeirinha do Brasil desenhada (a do emoji não aparece no Windows) e DESTAQUE BR.</summary>
+    private static Border FeaturedPill()
+    {
+        var flag = new Grid { Width = 15, Height = 10.5, VerticalAlignment = VerticalAlignment.Center };
+        flag.Children.Add(new Border { Background = new SolidColorBrush(Color.Parse("#009C3B")), CornerRadius = new CornerRadius(2) });
+        flag.Children.Add(new Avalonia.Controls.Shapes.Path
+        {
+            Data = Geometry.Parse("M7.5,1.2 L13.6,5.25 L7.5,9.3 L1.4,5.25 Z"), Fill = new SolidColorBrush(Color.Parse("#FFDF00")),
+        });
+        flag.Children.Add(new Avalonia.Controls.Shapes.Ellipse
+        {
+            Width = 4.6, Height = 4.6, Fill = new SolidColorBrush(Color.Parse("#002776")),
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+        });
+        return new Border
+        {
+            Background = new SolidColorBrush(Color.Parse("#E60B0912")), CornerRadius = new CornerRadius(999), Padding = new Thickness(6, 2, 8, 2),
+            BorderBrush = new SolidColorBrush(Color.Parse("#99FFDF00")), BorderThickness = new Thickness(1), VerticalAlignment = VerticalAlignment.Center,
+            Child = new StackPanel
+            {
+                Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 5,
+                Children = { flag, new TextBlock { Text = T("DESTAQUE BR"), FontSize = 9, FontWeight = FontWeight.ExtraBold, LetterSpacing = 0.6, Foreground = new SolidColorBrush(Color.Parse("#FFDF00")), VerticalAlignment = VerticalAlignment.Center } },
+            },
+        };
     }
 
     private void BuildLibrary()
@@ -428,6 +470,9 @@ public partial class MainWindow
         more.Background = new SolidColorBrush(Color.Parse("#990B0912"));
         more.VerticalAlignment = VerticalAlignment.Center;
         var corner = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 5, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 7, 7, 0) };
+        var featured = port == FeaturedPort;
+        if (featured)
+            layers.Children.Add(new Border { Child = FeaturedPill(), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(7, 7, 0, 0) });
         if (installed)
             corner.Children.Add(new Border
             {
@@ -443,10 +488,12 @@ public partial class MainWindow
         // botão direito (ou a tecla de menu do teclado) no card: o mesmo menu do "⋯"
         card.ContextRequested += (_, e) => { e.Handled = true; OpenCardMenu(more, port, PlacementMode.BottomEdgeAlignedRight); };
         card.Classes.Set("selected", port == PortKey);
+        card.Classes.Set("featured", featured);
         card.Content = cover;
         var extra = backup ? T("SÓ BACKUP") : newName is not null ? F("AGORA: {0}", newName.ToUpperInvariant()) : testing ? T("EM TESTE") : null;
         var health = known ? HealthLook(h.Rate, h.Sessions).Label : T("Poucos dados ainda");
-        var tipHead = info.Name + (extra is null ? "" : "  ·  " + extra) + "\n" + health + "\n\n";
+        var tipHead = info.Name + (extra is null ? "" : "  ·  " + extra) + "\n" + health + "\n\n"
+            + (featured ? T("Destaque do launcher: port brasileiro, feito pela comunidade daqui. Apoie o projeto!") + "\n\n" : "");
         ToolTip.SetTip(card, tipHead + (backup ? info.About + "\n\n" + OnlyBackupTip(port) : info.About));
         card.Click += async (_, e) =>
         {

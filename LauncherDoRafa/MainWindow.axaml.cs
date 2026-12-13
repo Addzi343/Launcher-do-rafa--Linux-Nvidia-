@@ -283,9 +283,10 @@ public partial class MainWindow : Window
         InitSidebarDrag();
         InitNewDots();
         InitVideos();
-        // a primeira tela é a do port de sempre (pedido do Rafa no teste do redesign); sem a pasta do jogo ainda
-        // (primeira vez), a biblioteca, para escolher
-        if (HasFolder) { BuildLibrary(); ShowPortView(); RefreshNav(); }
+        InitOnboarding();
+        // a primeira tela é a do port de sempre (pedido do Rafa no teste do redesign); sem nenhum port instalado ainda
+        // (primeira vez, ou achou a pasta do jogo mas não tem port), a biblioteca, para escolher
+        if (AnyPortInstalled) { BuildLibrary(); ShowPortView(); RefreshNav(); }
         else ShowLibrary();
         ReportsCloseBtn.Click += (_, _) => ReportsOverlay.IsVisible = false;
         ReportsDoneBtn.Click += (_, _) => ReportsOverlay.IsVisible = false;
@@ -636,12 +637,10 @@ public partial class MainWindow : Window
         if (await TrySelfUpdateAsync()) return;
 
         Shortcuts.Refresh();
-        if (!_settings.NoticeSeen) ShowNotice();
-        else if (!_settings.InstallAsked && Installer.Drives().Count > 0) OpenInstall(firstTime: true); // uma vez, também para quem já usava
-        else if (!_settings.ShortcutsAsked && Shortcuts.Supported) OpenShortcuts(firstTime: true);
-        else OfferPickPorts();
-        ShowWhatsNewIfUpdated(); // por cima das outras: quem atualizou vê o que mudou primeiro
-        ShowPersianWelcomeOnce(); // em persa: as boas-vindas, uma vez, por cima de tudo
+        // a primeira abertura, um passo por vez (MainWindow.Onboarding.cs), depois da intro, não por baixo dela
+        AfterIntro(NextOnboardingStep);
+        AfterIntro(ShowWhatsNewIfUpdated); // por cima das outras: quem atualizou vê o que mudou primeiro
+        AfterIntro(ShowPersianWelcomeOnce); // em persa: as boas-vindas, uma vez, por cima de tudo
 
         // sixmoon com a pasta mudada antes desta versão: os saves tinham ido para a pasta padrão; traz para a escolhida
         if (!SaveBackups.GameRunning() && await Task.Run(() => PortData.FixSixmoonStrays(_settings)) is > 0 and var brought)
@@ -2086,8 +2085,7 @@ public partial class MainWindow : Window
         if (!_installFirstTime) return;
         _settings.InstallAsked = true; // depois dá pelo PASTAS
         _settings.Save();
-        if (!_settings.ShortcutsAsked && Shortcuts.Supported) OpenShortcuts(firstTime: true);
-        else OfferPickPorts();
+        NextOnboardingStep();
     }
 
     private async Task RunInstallAsync()
@@ -2950,6 +2948,7 @@ public partial class MainWindow : Window
         _nagOnline = c.Online;
         var serversChanged = !SameServers(_lastOnline?.Servers, c.Servers);
         _lastOnline = c;
+        RememberMomentPort(c); // para a abertura de quem ainda não instalou nada
         if (serversChanged && ServersOverlay.IsVisible && _serverRows is not null) RenderServerRows(); // quantos do launcher em cada um
         RenderLibNow();
         if (c.Stars is { } stars) // as estrelas que o servidor acompanha: iguais para todo mundo e sempre em dia
@@ -4277,7 +4276,9 @@ public partial class MainWindow : Window
     {
         if (ModsRunning || ModsOverlay.IsVisible) return;
         if (!TorrentDownloads.Pending(_settings).Any(p => !_settings.TorrentsDismissed.Contains(p.Key))) return;
-        if (ShortcutsOverlay.IsVisible || SettingsOverlay.IsVisible) { _modsOfferWaiting = true; return; }
+        // primeira abertura de todas: o presente fica no botão dele (com a bolinha), sem abrir por cima da apresentação
+        if (_firstRunSession) return;
+        if (BusyOverlayOpen) { _modsOfferWaiting = true; return; } // abre quando a tela da frente fechar
         OpenMods();
     }
 
@@ -5789,9 +5790,7 @@ public partial class MainWindow : Window
         NoticeOverlay.IsVisible = false;
         _settings.NoticeSeen = true;
         _settings.Save();
-        if (!_settings.InstallAsked && Installer.Drives().Count > 0) OpenInstall(firstTime: true);
-        else if (!_settings.ShortcutsAsked && Shortcuts.Supported) OpenShortcuts(firstTime: true);
-        else OfferPickPorts();
+        NextOnboardingStep();
     }
 
     /// <summary>
@@ -7641,6 +7640,7 @@ public partial class MainWindow : Window
     {
         if (_eggBitmap is null || _eggTimer is not null) return;
         // não atrapalha: nem com uma tela aberta por cima, nem durante a introdução
+        if (BusyOverlayOpen || ReportsOverlay.IsVisible || CoopOverlay.IsVisible) return;
         if (IntroOverlay.IsVisible || SettingsOverlay.IsVisible || ModsOverlay.IsVisible || ExtraModsOverlay.IsVisible || SavesOverlay.IsVisible || FoldersOverlay.IsVisible || ReportsOverlay.IsVisible || CoopOverlay.IsVisible || DonateOverlay.IsVisible
             || InstallOverlay.IsVisible || NoticeOverlay.IsVisible || WhatsNewOverlay.IsVisible || PreloadOverlay.IsVisible || VersionsOverlay.IsVisible || PcCheckOverlay.IsVisible) return;
         EasterEggBox.IsVisible = true;
@@ -8198,10 +8198,14 @@ public partial class MainWindow : Window
     /// <summary>A abertura da maquete: a arte, o nome curto do port em Bebas e "nome completo · versão".</summary>
     private void FillIntro()
     {
-        IntroArt.Source = PortArtFor(PortKey) ?? Cover();
-        var name = PortDisplayName;
+        // sem nenhum port instalado: o port do momento (ou o Donnie), não o port padrão que a pessoa nem escolheu
+        var port = IntroPort();
+        IntroArt.Source = (port == Donnie.Key ? DonnieCover() : null) ?? PortArtFor(port) ?? Cover();
+        var name = port == PortKey ? PortDisplayName : InfoOf(port).Name;
         IntroPortName.Text = (name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? name).ToUpper(Tr.Culture);
-        IntroPortLine.Text = VersionInstalled.Text is { Length: > 1 } v ? name + " · " + v : name;
+        IntroPortLine.Text = port != PortKey || !AnyPortInstalled
+            ? name + " · " + (port == _settings.MomentPort ? T("o port do momento") : T("o port do launcher"))
+            : VersionInstalled.Text is { Length: > 1 } v ? name + " · " + v : name;
     }
 
     private void SetIntroAt(double t)
@@ -8482,8 +8486,9 @@ public partial class MainWindow : Window
     {
         // a mesma janela mostra as teclas do mod menu (TECLAS DO MOD MENU): volta para as do port
         LeaveLdrKeys();
-        // com o truekeys ligado neste port, as teclas que valem são as dele
-        if (TrueKeysKeysHere) { OpenTrueKeysBindings(); return; }
+        // nos ports do truekeys as teclas são as dele, ligado ou não (13/12: antes, desligado, a tela abria vazia; agora
+        // mostra as teclas, e trocar uma liga ele de novo: SaveTrueKeys)
+        if (TrueKeysHere) { OpenTrueKeysBindings(); return; }
         LeaveTrueKeysMode();
         var amd = IsAmd;
         // XEN, cool_fox, VIctory AMD, mandy, foxhound e sixmoon: as teclas deles, só para ver (o Victory troca aqui)
@@ -8829,12 +8834,11 @@ public partial class MainWindow : Window
     /// <summary>Fechar sem salvar também conta como respondido: não pergunta de novo.</summary>
     private void CloseShortcuts()
     {
-        ShortcutsOverlay.IsVisible = false;
-        if (_modsOfferWaiting) { _modsOfferWaiting = false; OfferModsIfNew(); }
+        ShortcutsOverlay.IsVisible = false; // o presente que esperava volta sozinho (InitOnboarding)
         if (_settings.ShortcutsAsked) return;
         _settings.ShortcutsAsked = true;
         _settings.Save();
-        OfferPickPorts(); // o último passo da primeira abertura
+        NextOnboardingStep(); // falta só a escolha dos ports
     }
 
     private bool _shortcutSync;
@@ -9461,7 +9465,8 @@ public partial class MainWindow : Window
                             m.Open(more);
                     }, Avalonia.Threading.DispatcherPriority.Background);
                 break;
-            case "extramods":
+            case "extramods" or "modssempasta": // modssempasta: a página MODS sem port com carregador instalado (o catálogo)
+                _demoModsNoFolder = state == "modssempasta";
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
                 Progress.IsVisible = false;
                 SetPrimary(T("JOGAR"), PlayIcon, null);

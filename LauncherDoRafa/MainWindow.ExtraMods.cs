@@ -33,12 +33,16 @@ public partial class MainWindow
     }
 
     private ExtraMods.Folders? ExtraModsFolders(string port) =>
-        PreviewMode ? new ExtraMods.Folders("", "", "") : HasFolder ? ExtraMods.FoldersOf(port, _settings.GamePath) : null;
+        PreviewMode ? (_demoModsNoFolder ? null : new ExtraMods.Folders("", "", "")) : HasFolder ? ExtraMods.FoldersOf(port, _settings.GamePath) : null;
 
     /// <summary>O mod aparece na página MODS deste port? O sixm só depois do lançamento dos SERVIDORES (chega com a IA).</summary>
     private bool ExtraModShown(ExtraMods.Mod mod, string port) => mod.On(port) && (mod.Id != Sixm.ModId || ServersUnlocked);
 
     private bool _extraModsFilling;
+    /// <summary>Prévia: a página MODS sem nenhum port com carregador de mods instalado.</summary>
+    private bool _demoModsNoFolder;
+    /// <summary>O aviso com o botão do catálogo (sem pasta), em cima da grade: sai a cada RefreshExtraMods.</summary>
+    private Control? _modsCatalogBar;
     private bool _trueKeysPortsOpen;
 
     private void OpenExtraMods()
@@ -72,6 +76,9 @@ public partial class MainWindow
 
     private void RefreshExtraMods()
     {
+        if (_modsCatalogBar is { Parent: Panel old }) old.Children.Remove(_modsCatalogBar);
+        _modsCatalogBar = null;
+        ExtraModsPortBox.IsVisible = true;
         _extraModsFilling = true;
         ExtraModsPortBox.Items.Clear();
         _extraModsFilling = false;
@@ -89,12 +96,7 @@ public partial class MainWindow
                 PortName(PortKey), PortName(ExtraMods.Suggest(ports, PortVendor == "amd")));
         if (_extraModsPort is not { } port || ExtraModsFolders(port) is not { } folders)
         {
-            ExtraModsList.Children.Add(new TextBlock
-            {
-                Text = F("Os outros mods funcionam nos ports com carregador de mods: {0}. Instale um deles na Biblioteca e volte aqui.",
-                         string.Join(", ", ExtraMods.Ports.Select(PortName).Distinct())),
-                FontSize = 11.5, Foreground = Yellow, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0),
-            });
+            ShowModsCatalog(ports);
             return;
         }
         // o seletor de port (eram dez botões em duas linhas)
@@ -120,6 +122,47 @@ public partial class MainWindow
         var imported = PreviewMode ? new() { ["import:meu-mod"] = new() { Version = "v1.0", Name = "Meu-Mod" } }
             : have.Where(h => ExtraMods.IsImported(h.Key)).ToDictionary();
         foreach (var (id, record) in imported) ExtraModsGrid.Children.Add(ImportedTile(id, record, port));
+    }
+
+    /// <summary>
+    /// Sem a pasta do jogo (ou sem nenhum port com carregador de mods instalado): os mods aparecem do mesmo jeito, para
+    /// conhecer, com um aviso e o botão do que falta (pedido do Rafa, 13/12: "os mods não aparecem sem selecionar a pasta
+    /// do jogo"). Antes a página mostrava só uma frase. Ligar um cartão aqui diz o que falta, sem instalar nada.
+    /// </summary>
+    private void ShowModsCatalog(List<string> withFolder)
+    {
+        // o port aberto, se ele carrega mods; senão um que carregue, da marca da placa
+        var port = ExtraMods.Supported(PortKey) ? PortKey : ExtraMods.Suggest(withFolder, PortVendor == "amd");
+        var name = PortName(port);
+        var need = !HasFolder
+            ? T("Escolha a pasta do jogo para instalar os mods. Dá para conhecer todos aqui antes.")
+            : F("Instale o {0} para instalar os mods dele. Dá para conhecer todos aqui antes.", name);
+        var go = new Button { Content = !HasFolder ? T("ESCOLHER A PASTA") : F("INSTALAR O {0}", name.ToUpper(Tr.Culture)), VerticalAlignment = VerticalAlignment.Center };
+        go.Classes.Add("mk1");
+        go.Click += async (_, _) =>
+        {
+            if (!HasFolder) { await PickFolderAsync(); if (ExtraModsOverlay.IsVisible) OpenExtraMods(); return; }
+            ExtraModsOverlay.IsVisible = false;
+            ShowPortView();
+            await SwitchVendorAsync(port);
+        };
+        var bar = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 4, 0, 0) };
+        bar.Children.Add(new TextBlock { Text = need, FontSize = 11.5, Foreground = Yellow, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) });
+        Grid.SetColumn(go, 1);
+        bar.Children.Add(go);
+        // em cima da grade, no lugar do seletor de port (que fica vazio sem port com carregador)
+        if (ExtraModsGrid.Parent is Panel host) { host.Children.Insert(host.Children.IndexOf(ExtraModsGrid), bar); _modsCatalogBar = bar; }
+        else ExtraModsList.Children.Add(bar);
+        bar.Margin = new Thickness(2, 0, 10, 12);
+        ExtraModsPortBox.IsVisible = false;
+        foreach (var mod in ExtraMods.All.Where(m => ExtraModShown(m, port)))
+        {
+            var latest = _extraModsLatest.GetValueOrDefault(mod.Id + "|" + port);
+            ExtraModsGrid.Children.Add(ModTile(mod.Name, FirstClause(T(mod.Summary)), mod.Author + (latest is { Length: > 0 } ? " · " + latest : ""),
+                T("não instalado"), "n", false,
+                _ => { ExtraModsNote.Foreground = Yellow; ExtraModsNote.Text = F("Para ligar o {0}: {1}", mod.Name, need); RefreshExtraMods(); },
+                null, PortArtCount + 8 + ExtraModsGrid.Children.Count * 3));
+        }
     }
 
     // ------------------------------------------------------------------ os cartões da grade (maquete)

@@ -3808,5 +3808,15 @@ public static partial class Tr
         ["{0} não é uma junção."] = "{0} یک جانکشن نیست.",
         ["✓ O cache voltou para o {0}."] = "✓ کش به {0} برگشت.",
         ["✓ Pronto. O cache do Windows e da placa de vídeo agora fica em {0}."] = "✓ انجام شد. کش ویندوز و کارت گرافیک اکنون در {0} است.",
+        ["INSTALAR O {0}"] = "نصب {0}",
+        ["Para ligar o {0}: {1}"] = "برای روشن کردن {0}: {1}",
+        ["Escolha a pasta do jogo para instalar os mods. Dá para conhecer todos aqui antes."] = "برای نصب مودها پوشه‌ی بازی را انتخاب کنید. می‌توانید اول همه را همین‌جا ببینید.",
+        ["Instale o {0} para instalar os mods dele. Dá para conhecer todos aqui antes."] = "برای نصب مودهای {0} اول آن را نصب کنید. می‌توانید اول همه را همین‌جا ببینید.",
+        ["não instalado"] = "نصب نشده",
+        ["✓ Salvo, e o truekeys foi ligado de novo. Vale no próximo JOGAR."] = "✓ ذخیره شد و truekeys دوباره روشن شد. از اجرای بعدی اعمال می‌شود.",
+        ["DESTAQUE BR"] = "منتخب برزیل",
+        ["Destaque do launcher: port brasileiro, feito pela comunidade daqui. Apoie o projeto!"] = "منتخب لانچر: پورتی برزیلی، ساخته‌ی جامعه‌ی همین‌جا. از این پروژه حمایت کنید!",
+        ["o port do momento"] = "پورت این روزها",
+        ["o port do launcher"] = "پورت خودِ لانچر",
     };
 }

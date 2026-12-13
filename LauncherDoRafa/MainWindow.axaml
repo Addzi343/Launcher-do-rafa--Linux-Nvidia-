@@ -308,6 +308,15 @@
         <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="CubicEaseOut"/></Transitions>
       </Setter>
     </Style>
+    <!-- o port em destaque (Sherex AMD, 13/12): borda verde e amarela; o hover e o escolhido continuam por cima -->
+    <Style Selector="Button.libcard.featured Border.libcover">
+      <Setter Property="BorderBrush">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Offset="0" Color="#FFDF00"/>
+          <GradientStop Offset="1" Color="#009C3B"/>
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
     <Style Selector="Button.libcard:pointerover Border.libcover"><Setter Property="RenderTransform" Value="translateY(-4px)"/></Style>
     <Style Selector="Button.libcard:pointerover Border.libcover"><Setter Property="BorderBrush" Value="#99FFFFFF"/></Style>
     <Style Selector="Button.libcard:focus-visible Border.libcover"><Setter Property="BorderBrush" Value="#FFD166"/></Style>

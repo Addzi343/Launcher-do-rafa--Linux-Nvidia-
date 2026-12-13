@@ -89,8 +89,18 @@ static class TrueKeysTests
               && !TrueKeys.Supported("amd", false) && !TrueKeys.Supported(Donnie.AmdKey, false), "Only the ports that load the game folder's DLL");
         check(TrueKeys.Env(Larp.Key).Contains(("LARP_CONTROLS", "mnk")) && TrueKeys.Env("nvidia").Contains(("VICTORY_MNK", "1")), "The port delivers the mouse");
         check(new[] { Larp.VodkaKey, "vamd", JaxeNvidia.Key, SandBar.Key, OldWolf.Key, "xmem", "foxhound", "revictory" }.All(p => TrueKeys.Supported(p, false) && TrueKeys.Env(p).Length > 0)
-              && TrueKeys.Env(Larp.VodkaKey).Contains(("LARP_MNK", "1")) && TrueKeys.Env("vamd").Contains(("JAXE_CONTROLS", "mnk")), "VODKA, jaxe and the VIctory ports get truekeys too");
+              && TrueKeys.Env(Larp.VodkaKey).Contains(("LARP_MNK", "0")) && !TrueKeys.Env(Larp.VodkaKey).Contains(("LARP_MNK", "1")) && TrueKeys.Env("vamd").Contains(("JAXE_CONTROLS", "mnk")), "VODKA, jaxe and the VIctory ports get truekeys too; VODKA's own keyboard mode is off with it (the two fight)");
         check(TrueKeys.Env(Larp.VodkaKey).Contains(("LARP_MOUSE_RAW_THREAD", "0")), "VODKA's own raw-input thread is off with truekeys, so the game window keeps the mouse WM_INPUT");
+        check(new[] { Larp.SherexKey, Larp.GellhornKey, Larp.ClancyKey }.All(p => TrueKeys.Supported(p, false))
+              && TrueKeys.Env(Larp.SherexKey).Contains(("LARP_MNK", "0")) && TrueKeys.Env(Larp.SherexKey).Contains(("LARP_MOUSE_RAW_THREAD", "0"))
+              && TrueKeys.Env(Larp.GellhornKey).Contains(("LARP_CONTROLS", "mnk")) && TrueKeys.Env(Larp.ClancyKey).Contains(("LARP_CONTROLS", "mnk"))
+              && !TrueKeys.Supported(Larp.Coop4Key, false), "Sherex (VODKA engine), Gellhorn and Clancy get truekeys; the co-op (one controller per player) does not");
+        // o modo de teclado do VODKA briga com o truekeys: em todo port do motor dele ele fica desligado, e em nenhum port o
+        // launcher força um modo de teclado com LARP_MNK=1 junto do truekeys (Discord, 13/12: mirar e atirar não iam)
+        check(TrueKeys.Ports.Where(TrueKeys.UsesVodkaEngine).OrderBy(p => p).SequenceEqual(new[] { Larp.SherexKey, Larp.VodkaKey }.OrderBy(p => p))
+              && TrueKeys.Ports.Where(TrueKeys.UsesVodkaEngine).All(p => TrueKeys.Env(p).Contains(("LARP_MNK", "0")) && TrueKeys.Env(p).Contains(("LARP_MOUSE_RAW_THREAD", "0")))
+              && TrueKeys.Ports.All(p => !TrueKeys.Env(p).Contains(("LARP_MNK", "1")) && (TrueKeys.Env(p).Length > 0 || Whiplash.IsWhiplash(p) || p == Revive.Key)),
+              "Every VODKA-engine port runs with VODKA's own keyboard mode off under truekeys, and no port forces LARP_MNK=1 with it");
         var novo = new Settings();
         var first = novo.ApplyTrueKeysDefault();
         novo.TrueKeys = "";
