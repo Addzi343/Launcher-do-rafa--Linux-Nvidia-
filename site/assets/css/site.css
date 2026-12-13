@@ -302,6 +302,14 @@ textarea { resize: vertical; min-height: 64px; }
 .sprint__bar { flex: 1; height: 8px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
 .sprint__bar span { display: block; height: 100%; width: 2%; border-radius: inherit; background: var(--grad); transition: width 1.2s cubic-bezier(.2,.7,.2,1); }
 .sprint--done .sprint__bar span { background: linear-gradient(90deg, #3DDC97, #7CF0C0); }
+.soon { display: flex; flex-wrap: wrap; gap: 6px; }
+.soon span { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(255,42,109,.16); border: 1px solid rgba(255,122,162,.4); color: #FFD9E4; }
+.goal__soontitle { margin: 14px 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #FF8AAE; }
+.goal__soon { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; color: rgba(255,255,255,.82); }
+.goal__soon strong { color: #fff; }
+.release.release--soon { grid-column: 1 / -1; border-color: rgba(255,122,162,.45); background: linear-gradient(135deg, rgba(255,42,109,.14), rgba(255,179,107,.06)); }
+.release.release--soon .btn { margin-top: 14px; display: inline-flex; width: auto; align-self: flex-start; }
+.release__tag--soon { background: rgba(255,42,109,.25); border: 1px solid rgba(255,122,162,.5); color: #FFD9E4; }
 .sprint__nums { font-size: 13px; font-weight: 700; white-space: nowrap; color: #FFD9E4; }
 .pay { margin-top: 18px; padding: 24px; border-radius: var(--r-lg); background: var(--card); border: 1px solid var(--line); }
 .pay__tabs { display: inline-flex; padding: 4px; border-radius: 12px; background: rgba(0,0,0,.35); margin-bottom: 18px; gap: 4px; flex-wrap: wrap; }
@@ -554,3 +562,10 @@ textarea { resize: vertical; min-height: 64px; }
   .section--hot { padding-top: clamp(44px, 7vh, 76px); }
   .mural { max-height: calc(100vh - var(--nav-h) - 32px); }
 }
+
+/* ordenar os ports (jogando agora / mais jogados) */
+.sortby { display: flex; align-items: center; gap: 10px; justify-content: flex-end; margin: -6px 0 16px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.7); }
+.sortby[hidden] { display: none; }
+.sortby select { font: inherit; color: #fff; background: var(--card, #15121d); border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 10px; padding: 7px 10px; cursor: pointer; }
+.port__played { margin: 0 0 10px; font-size: 13px; color: rgba(255,255,255,.7); }
+.port__played strong { color: #fff; }

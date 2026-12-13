@@ -772,6 +772,24 @@ def _compat(key, days):
     return out
 
 
+def played(days=7):
+    """Público (o site ordena os ports por "mais jogados"): por port, quantos PCs jogaram 3 minutos ou mais e as horas
+    jogadas nos últimos dias. Só os totais de cada port, nada de cada pessoa. Cada partida conta no máximo 12 h."""
+    days = 30 if days == 30 else 7
+    return {"dias": days, "ports": _cache.get(("jogados", days), 600, 3600, lambda: _played(days))}
+
+
+def _played(days):
+    since = time.time() - days * 86400
+    with reading() as c:
+        rows = c.execute("""
+            SELECT port,
+                   COUNT(DISTINCT CASE WHEN minutes >= 3 THEN pc END) AS pcs,
+                   SUM(MIN(minutes, 720)) AS minutes
+            FROM sessions WHERE ts>=? AND result IN ('ok','caiu') AND minutes > 0 GROUP BY port""", (since,)).fetchall()
+    return {r["port"]: {"pcs": r["pcs"], "horas": round((r["minutes"] or 0) / 60, 1)} for r in rows if r["pcs"]}
+
+
 def requirements(port, days=30):
     port = port_of(port)
     return _cache.get(("requisitos", port, days), 600, 3600, lambda: _requirements(port, days))

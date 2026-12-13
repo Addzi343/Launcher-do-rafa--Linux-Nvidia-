@@ -431,6 +431,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("X-Espelho", "1")  # o launcher só acredita num 404 que tenha isso (não um servidor antigo)
             self.end_headers()
             self.wfile.write(data)
+        elif url.path == "/ports/jogados":
+            dias = parse_qs(url.query).get("dias", ["7"])[0]
+            self.reply(200, relatorios.played(30 if dias == "30" else 7))
         elif url.path == "/compat":
             self.reply(200, relatorios.compat(parse_qs(url.query).get("gpu", [""])[0][:200]))
         elif url.path == "/problemas":
