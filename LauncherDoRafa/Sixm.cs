@@ -1,0 +1,165 @@
+using System.Text;
+using System.Text.Json;
+
+namespace LauncherDoRafa;
+
+/// <summary>Um servidor da lista pública do sixm (o GET /api/servers deles).</summary>
+/// <param name="Join">O endereço para entrar (host:porta), já como a lista entrega.</param>
+/// <param name="Fingerprint">O certificado do servidor (64 hex): o jogo confere a cada conexão.</param>
+public sealed record SixmServer(string Name, string Description, string[] Tags, string[] Players, int MaxPlayers, string Join,
+                                string Fingerprint, int Version)
+{
+    public bool Official => Tags.Any(t => t.Equals("official", StringComparison.OrdinalIgnoreCase));
+    public bool Story => Tags.Any(t => t.Equals("story", StringComparison.OrdinalIgnoreCase));
+    public bool Rp => Tags.Any(t => t.ToLowerInvariant() is "rp" or "roleplay" or "role-play" or "role_play");
+    public bool Full => MaxPlayers > 0 && Players.Length >= MaxPlayers;
+}
+
+/// <summary>
+/// SERVIDORES (a página do launcher): o multiplayer do sixm, de traidy2222 (https://github.com/traidy2222/sixm,
+/// GPL-3.0-or-later). O mod é dele, do jeito que ele publica: o launcher só baixa a release dele pela página MODS
+/// (ExtraMods, id "sixm", só nos ports do larp), mostra a lista pública de servidores dele e pede ao jogo aberto para
+/// entrar num servidor. Nada do sixm vai para as releases deste repositório.
+///
+/// Como o "entrar" chega ao jogo (o mesmo jeito do botão Join do site deles, apps/sixm-server/src/links.rs): uma linha
+/// "&lt;id&gt; mod sixm join &lt;host:porta&gt; &lt;fingerprint&gt;" no fim do arquivo de controle (LARP_CONTROL). O sixm_host.dll
+/// (crates/solo-hle control::follow) lê as linhas que chegam depois que o jogo abriu; o launcher passa LARP_CONTROL no
+/// JOGAR de um port com o sixm ligado (LarpPort.PlayInfo). O jogo precisa estar aberto, no modo livre.
+///
+/// Chega junto com o assistente de IA (IaLaunch): até lá, a página é o "em breve".
+/// </summary>
+public static class Sixm
+{
+    public const string ModId = "sixm";
+    public const string Owner = "traidy2222", Repo = "sixm", Author = "traidy2222";
+    public const string Page = "https://github.com/traidy2222/sixm";
+    public const string License = "GPL-3.0-or-later";
+    /// <summary>A lista pública (Vercel do autor). A mesma que o jogo usa por padrão (apps/sixm-list).</summary>
+    public const string ListUrl = "https://sixm-servers.vercel.app/api/servers";
+    /// <summary>O protocolo do mod que o launcher instala: o jogo e o servidor precisam do mesmo (o "p11" das releases).</summary>
+    public const int Protocol = 11;
+
+    /// <summary>
+    /// O sixm roda neste port? Os da página MODS com a receita do larp (os do VIctory, o Donnie e o sixmoon ficam de fora: a
+    /// ponte acha o jogo do jeito do larp, e ninguém conferiu neles).
+    /// </summary>
+    public static bool Runs(string port) => ExtraMods.Supported(port) && ExtraMods.All.Any(m => m.Id == ModId && m.On(port));
+
+    /// <summary>O arquivo de controle que o launcher passa como LARP_CONTROL (um para todos os ports).</summary>
+    public static string ControlFile => Path.Combine(Settings.Dir, "sixm-control.txt");
+
+    private static readonly HttpClient Http = CreateClient();
+
+    private static HttpClient CreateClient()
+    {
+        var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd($"LauncherDoRafa/{AppInfo.Version.ToString(3)}");
+        return http;
+    }
+
+    /// <summary>A lista agora. null = sem internet ou a lista fora do ar.</summary>
+    public static async Task<List<SixmServer>?> ListAsync(CancellationToken ct)
+    {
+        try
+        {
+            var json = await Http.GetStringAsync(ListUrl, ct);
+            return Parse(json);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch { return null; }
+    }
+
+    /// <summary>
+    /// Lê a resposta da lista. Tudo que um servidor manda é só texto (nome, descrição, tags, jogadores): sem marcação. Fica
+    /// de fora quem não tem endereço ou certificado válidos (não tem como entrar). Mais jogadores primeiro, como no site.
+    /// </summary>
+    public static List<SixmServer> Parse(string json)
+    {
+        var list = new List<SixmServer>();
+        using var doc = JsonDocument.Parse(json);
+        if (!doc.RootElement.TryGetProperty("servers", out var servers) || servers.ValueKind != JsonValueKind.Array) return list;
+        foreach (var s in servers.EnumerateArray())
+        {
+            if (s.ValueKind != JsonValueKind.Object) continue;
+            string Str(string k, int max) => s.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? Clean(v.GetString()!, max) : "";
+            int Int(string k) => s.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var i) ? i : 0;
+            string[] Strs(string k, int count, int max) => s.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Array
+                ? v.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => Clean(x.GetString()!, max)).Where(x => x.Length > 0).Take(count).ToArray()
+                : [];
+            var join = Str("join", 300);
+            if (join.Length == 0 && Str("address", 260) is { Length: > 0 } host && Int("port") is > 0 and < 65536 and var port) join = $"{host}:{port}";
+            var fp = Str("fingerprint", 64).ToLowerInvariant();
+            if (!ValidAddress(join) || !ValidFingerprint(fp)) continue;
+            var name = Str("name", 48);
+            list.Add(new SixmServer(name.Length > 0 ? name : join, Str("description", 300), Strs("tags", 8, 24), Strs("players", 256, 48),
+                                    Int("max_players"), join, fp, Int("version")));
+        }
+        return list.OrderByDescending(s => s.Players.Length).ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>Uma linha só, sem caracteres de controle, e no máximo max letras.</summary>
+    private static string Clean(string text, int max)
+    {
+        var sb = new StringBuilder(Math.Min(text.Length, max));
+        foreach (var c in text)
+        {
+            if (sb.Length >= max) break;
+            sb.Append(char.IsControl(c) ? ' ' : c);
+        }
+        return sb.ToString().Trim();
+    }
+
+    /// <summary>host:porta como o sixm aceita (links.rs parse): letras, números, ".-:[]" e uma porta de 1 a 65535.</summary>
+    public static bool ValidAddress(string addr) =>
+        addr.Length is > 0 and <= 260 && addr.All(c => char.IsAsciiLetterOrDigit(c) || ".-:[]".Contains(c))
+        && addr.LastIndexOf(':') is > 0 and var i && ushort.TryParse(addr[(i + 1)..], out var port) && port > 0;
+
+    public static bool ValidFingerprint(string fp) => fp.Length == 64 && fp.All(char.IsAsciiHexDigit);
+
+    /// <summary>A linha que pede ao jogo para entrar (o mesmo formato do links.rs deles).</summary>
+    public static string JoinLine(SixmServer server, long id) =>
+        !ValidAddress(server.Join) || !ValidFingerprint(server.Fingerprint)
+            ? throw new ArgumentException("servidor sem endereço ou certificado válidos")
+            : $"ldr{id} mod sixm join {server.Join} {server.Fingerprint.ToLowerInvariant()}";
+
+    /// <summary>Pede ao jogo aberto (com o sixm) para entrar no servidor.</summary>
+    public static void RequestJoin(SixmServer server, string? controlFile = null)
+    {
+        var path = controlFile ?? ControlFile;
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.AppendAllText(path, JoinLine(server, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) + "\n");
+    }
+
+    /// <summary>
+    /// Ao abrir o jogo: o arquivo recomeça vazio, para não crescer para sempre (o sixm só lê o que chega depois de abrir,
+    /// então nada de antes entraria de qualquer jeito).
+    /// </summary>
+    public static void ResetControl(string? controlFile = null)
+    {
+        var path = controlFile ?? ControlFile;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, "");
+        }
+        catch { /* sem o arquivo, o "entrar" do launcher não chega; o F8 do jogo continua */ }
+    }
+
+    /// <summary>Os filtros da página: todos, os de RP, os do modo livre e os da história.</summary>
+    public static IEnumerable<SixmServer> Filter(IEnumerable<SixmServer> all, string filter, string search)
+    {
+        var q = search.Trim();
+        return all.Where(s => filter switch
+            {
+                "rp" => s.Rp,
+                "livre" => !s.Story,
+                "historia" => s.Story,
+                _ => true,
+            })
+            .Where(s => q.Length == 0 || s.Name.Contains(q, StringComparison.OrdinalIgnoreCase) || s.Description.Contains(q, StringComparison.OrdinalIgnoreCase)
+                        || s.Tags.Any(t => t.Contains(q, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    /// <summary>Servidores que falam outro protocolo não aceitam o nosso mod (o jogo recusa): ficam marcados.</summary>
+    public static bool SameProtocol(SixmServer s) => s.Version == 0 || s.Version == Protocol;
+}

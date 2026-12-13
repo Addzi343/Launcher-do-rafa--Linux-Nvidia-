@@ -69,6 +69,7 @@ jobs:
           - { port: sandbar, url: 'https://github.com/SandBar-developer/VIctory-SandBar' }
           - { port: turing, url: 'https://github.com/AirKyzzZ/VIctory-Turing' }
           - { port: donnie, url: 'https://github.com/RParagon/Donnie' } # o nosso port
+          - { port: sixm, url: 'https://github.com/traidy2222/sixm' } # o multiplayer da página SERVIDORES (o mod é do autor; o launcher baixa a release dele)
     steps:
       - name: Copiar o repositório inteiro
         if: ${{ !inputs.port || inputs.port == matrix.port }}

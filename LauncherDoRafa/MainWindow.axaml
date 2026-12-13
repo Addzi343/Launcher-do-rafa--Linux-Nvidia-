@@ -1226,6 +1226,24 @@
                   <TextBlock Text="Histórico" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Classes="navlabel"/>
                 </StackPanel>
               </Button>
+              <Button x:Name="NavServersBtn" Classes="nav" ToolTip.Tip="Servidores: entre nos servidores de outros jogadores pelo sixm">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Panel>
+                    <Path Width="14" Height="14" Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}" Data="M1,0 L15,0 C15.6,0 16,0.4 16,1 L16,6 C16,6.6 15.6,7 15,7 L1,7 C0.4,7 0,6.6 0,6 L0,1 C0,0.4 0.4,0 1,0 Z M12,2.5 A1,1 0 1 0 12,4.5 A1,1 0 1 0 12,2.5 Z M1,9 L15,9 C15.6,9 16,9.4 16,10 L16,15 C16,15.6 15.6,16 15,16 L1,16 C0.4,16 0,15.6 0,15 L0,10 C0,9.4 0.4,9 1,9 Z M12,11.5 A1,1 0 1 0 12,13.5 A1,1 0 1 0 12,11.5 Z"/>
+                    <!-- com a barra recolhida, o "em breve" vira um ponto rosa no ícone (como na Ajuda) -->
+                    <Panel x:Name="ServersSoonDot" IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-4,0">
+                      <Ellipse Classes="onlycollapsed" Width="8" Height="8" Fill="#FF6A95" Stroke="#0C0915" StrokeThickness="1.5"/>
+                    </Panel>
+                  </Panel>
+                  <TextBlock Text="Servidores" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Classes="navlabel"/>
+                  <!-- chega junto com o assistente de IA (IaLaunch) -->
+                  <Border Classes="navlabel" VerticalAlignment="Center" Margin="-3,0,0,0">
+                    <Border x:Name="ServersSoonBadge" IsVisible="False" Background="#26FF2A6D" BorderBrush="#73FF6A95" BorderThickness="1" CornerRadius="6" Padding="5,1,5,1">
+                      <TextBlock Text="EM BREVE" FontSize="8.5" FontWeight="Black" LetterSpacing="0.6" Foreground="#FF8AAE"/>
+                    </Border>
+                  </Border>
+                </StackPanel>
+              </Button>
               <Button x:Name="NavIaBtn" Classes="nav" ToolTip.Tip="Ajuda: o assistente de IA olha a pasta do jogo, os logs e o seu PC e sugere o que fazer">
                 <StackPanel Orientation="Horizontal" Spacing="10">
                   <Panel>
@@ -3212,6 +3230,16 @@
         </DockPanel>
       </Border>
       <!-- ===================== AJUDA: o assistente de IA (MainWindow.Ia.cs). Só lê; as correções são botões ===================== -->
+      <!-- SERVIDORES (MainWindow.Servers.cs): os servidores do sixm, ou o "em breve" antes do lançamento -->
+      <Border x:Name="ServersOverlay" IsVisible="False" Background="#8C07050E">
+        <DockPanel Margin="16,4,16,14">
+          <Border Background="#B80E0A14" BorderBrush="#17FFFFFF" BorderThickness="1" CornerRadius="16" ClipToBounds="True">
+            <ScrollViewer x:Name="ServersScroll" VerticalScrollBarVisibility="Auto">
+              <StackPanel x:Name="ServersPanel" Spacing="12" Margin="28,20" MaxWidth="720" HorizontalAlignment="Center"/>
+            </ScrollViewer>
+          </Border>
+        </DockPanel>
+      </Border>
       <Border x:Name="IaOverlay" IsVisible="False" Background="#8C07050E">
         <DockPanel Margin="16,4,16,14">
           <Panel>

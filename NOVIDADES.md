@@ -13,6 +13,8 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 - Arquivo do jogo vazio ou estragado (como o XboxBvhBuilder.dll cortado no download): o launcher avisa antes do JOGAR, com o nome do arquivo, em vez de o jogo fechar ao abrir.
 - Quando o jogo fecha por um arquivo do jogo estragado, o aviso diz qual é e tem o botão CONFERIR OS ARQUIVOS DO JOGO; o SEU PC ESTÁ PRONTO? passa a mostrar DLL do jogo estragada em vermelho, antes do JOGAR.
 
+- Nova página SERVIDORES (na barra lateral): o multiplayer chega em breve, junto com o assistente de IA. Vai dar para ver os servidores abertos, estilo RP, e entrar com um clique nos ports do larp. É o sixm, de traidy2222; o launcher só baixa o mod dele e mostra a lista de servidores.
+
 ## v4.0.4 · 12/12/2026
 
 - Nova página AJUDA (na barra lateral): o assistente de IA para suporte chega em breve, e já dá para ver o que ele vai fazer.
