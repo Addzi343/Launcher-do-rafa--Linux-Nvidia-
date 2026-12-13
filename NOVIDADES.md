@@ -9,6 +9,8 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 
 ## Próxima versão
 
+## v4.0.7 · 13/12/2026
+
 - Novo ranking de jogadores em COMUNIDADE > RANKING > JOGADORES: quem mais joga, em horas (7 dias, 30 dias e todo o tempo). Chega em breve, junto com o assistente de IA, mas já dá para escolher o seu apelido: só aparece quem marcar "Aparecer no ranking".
 - Co-op e Servidores agora ficam juntos em MULTIPLAYER, na barra lateral, com uma aba para cada: Co-op é a sala com os amigos pelo link, Servidores são os abertos a todos.
 - VÍDEOS na página do port: agora dá para ver todos. Ao lado do destaque cabem quantos a tela deixar, e o resto aparece numa grade embaixo, com o botão "Mais N vídeos ↓" (antes, só um aparecia e o resto ficava escondido numa rolagem).
