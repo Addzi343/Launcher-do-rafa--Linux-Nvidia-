@@ -167,6 +167,17 @@ public static class ExtraMods
             "Use um save separado: ele muda o que a história permite.", OpenInteriors, OpenInteriors, [], ["vise"]),
         new("lightbar", "Lightbar", "keiranross", "keiranross", "lightbar", "v",
             "Luzes e sirene de emergência em etapas, no botão da sirene do próprio jogo.", "", Lightbar, Lightbar, [], ["vise"]),
+        // o multiplayer do sixm (a página SERVIDORES, Sixm.cs): as duas DLLs do zip dele, soltas na "mods". O sixm_host.dll faz o
+        // papel da API de mods que o larp comum não tem; só nos ports do larp (a ponte acha o jogo do jeito do larp: os do VIctory
+        // e o Donnie ficam de fora até alguém conferir). Ele mesmo se atualiza pelas releases assinadas do autor (docs/UPDATES.md
+        // deles): assim fica no mesmo protocolo dos servidores.
+        new(Sixm.ModId, "sixm", Sixm.Author, Sixm.Owner, Sixm.Repo, "p",
+            "Multiplayer com servidores: entre nos servidores da página SERVIDORES e jogue com outras pessoas, de carro, a pé e no tiro.",
+            "Do autor, ainda em testes: pode fechar o jogo em lugar cheio. Ele se atualiza sozinho pelo GitHub do autor e, depois de uma queda, conta ao próximo servidor onde no código foi (sem nome nem arquivos; \"mod sixm reports off\" no console F9 desliga).",
+            new(@"^sixm-mod-p\d+\.zip$", [new("sixm.dll", Place.Mods), new("sixm_host.dll", Place.Mods)],
+                [(Place.Mods, "sixm.dll"), (Place.Mods, "sixm_host.dll")],
+                "No jogo: F8 abre os servidores e F9 o console. Ou entre pela página SERVIDORES do launcher, com o jogo aberto."),
+            null, []),
     ];
 
     public static readonly string[] Ports =
@@ -195,6 +206,13 @@ public static class ExtraMods
     /// </summary>
     public static string Suggest(IEnumerable<string> installed, bool amd) =>
         installed.FirstOrDefault(Supported) ?? (amd ? Larp.AlphaAmdKey : Larp.AlphaKey);
+
+    /// <summary>Este mod está instalado e ligado neste port?</summary>
+    public static bool IsOn(string port, string game, string id)
+    {
+        try { return FoldersOf(port, game) is { } f && EnabledIds(f).Contains(id); }
+        catch { return false; }
+    }
 
     /// <summary>Tem um mod da página ligado neste port? (para os que abrem sem mods: aí a pasta mods volta a valer)</summary>
     public static bool AnyOn(string port, string game)

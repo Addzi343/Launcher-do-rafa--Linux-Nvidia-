@@ -135,6 +135,7 @@ public partial class MainWindow
                                     : T("Ajuda: o assistente de IA chega em breve"));
         CrashAskIaBtn.IsVisible = ReportsAskIaBtn.IsVisible = on;
         ApplyDlssNovoGate(); // o DLSS mais novo chega no mesmo lançamento
+        ApplyServersGate(); // e os SERVIDORES (o sixm) também
         var tab = IaLaunch.ConfigTabVisible(_iaLaunch.Launched, IaOverrideOn);
         if (FoldersTabIa.IsVisible != tab)
         {

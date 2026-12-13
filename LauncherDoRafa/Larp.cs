@@ -307,6 +307,13 @@ public sealed class LarpPort
         // larp continua no .exe: com um mod da página MODS ligado neles, a pasta mods volta a valer (como o VICTORY_MODS=1
         // que o ReVIctory recebe). Sem mod, fica como eles abrem.
         if ((Sherex || Gellhorn || Coop4) && ExtraMods.AnyOn(Key, game)) psi.Environment.Remove("LARP_NO_MODS");
+        // o sixm (página SERVIDORES): o "entrar" do launcher chega ao jogo por este arquivo (Sixm.cs). Depois do RenameLarpVars:
+        // quem lê é o sixm_host.dll, que procura LARP_CONTROL com esse nome em qualquer port. Começa vazio a cada partida.
+        if (ExtraMods.IsOn(Key, game, Sixm.ModId))
+        {
+            Sixm.ResetControl();
+            psi.Environment["LARP_CONTROL"] = Sixm.ControlFile;
+        }
         // o log vai para a saída do processo: o launcher guarda em jogo-larp.log
         return psi;
     }
