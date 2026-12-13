@@ -13,6 +13,13 @@ public static class IaLaunch
     public const string EnvVar = "LAUNCHERDORAFA_IA";
 
     /// <summary>
+    /// Lançado de vez (v4.5.0, 13/12/2026): o assistente, o DLSS mais novo, o ranking de jogadores e os SERVIDORES ficam
+    /// ligados para todo mundo, sem perguntar ao servidor e sem "em breve" (nem sem internet). false volta ao portão do
+    /// servidor (IA_LANCADO), para o próximo lançamento grande.
+    /// </summary>
+    public const bool Released = true;
+
+    /// <summary>
     /// A chave própria (OpenRouter, Groq, Gemini) e a IA no PC (Ollama, LM Studio, personalizado) também esperam o
     /// lançamento: tudo chega junto. false = quem escolher um provedor próprio usa o assistente antes do lançamento
     /// (a aba do assistente nas Configurações fica sempre visível para isso).

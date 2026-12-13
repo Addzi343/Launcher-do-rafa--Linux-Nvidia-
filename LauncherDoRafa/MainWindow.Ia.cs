@@ -42,7 +42,7 @@ public partial class MainWindow
     private Task? _iaLaunchCheck;
 
     /// <summary>A liberação local para testar antes do lançamento (settings.json, launcher.json ou LAUNCHERDORAFA_IA=1).</summary>
-    private bool IaOverrideOn => IaLaunch.Override(_settings.IaPreviewUnlocked, _cfg.IaPreviewUnlocked, Environment.GetEnvironmentVariable(IaLaunch.EnvVar));
+    private bool IaOverrideOn => IaLaunch.Released || IaLaunch.Override(_settings.IaPreviewUnlocked, _cfg.IaPreviewUnlocked, Environment.GetEnvironmentVariable(IaLaunch.EnvVar));
 
     /// <summary>A AJUDA mostra o assistente (lançado no servidor ou liberado aqui); senão, o "em breve".</summary>
     private bool IaUnlocked => IaLaunch.Unlocked(_iaLaunch.Launched, IaOverrideOn, !IaProviderNow.Proxy);
