@@ -3550,6 +3550,8 @@ public static partial class Tr
         ["O assistente de IA olha os logs e o seu PC e pode achar a causa na hora"] = "دستیار هوش مصنوعی لاگ‌ها و کامپیوتر شما را نگاه می‌کند و شاید همان لحظه علت را پیدا کند",
         // o assistente de IA ainda não lançado (o "em breve" da AJUDA)
         ["EM BREVE"] = "به‌زودی",
+        ["Capítulo 2: missões 1 a 10"] = "فصل ۲: مأموریت‌های ۱ تا ۱۰",
+        ["Um save em cada missão do capítulo 2, de Down to Earth a Afternoon Delight (39%). No jogo, escolha a missão em Carregar."] = "یک سیو برای هر مأموریت فصل ۲، از Down to Earth تا Afternoon Delight (۳۹٪). در بازی، مأموریت را در Load انتخاب کنید.",
         ["Atalho na área de trabalho"] = "میان‌بر روی دسکتاپ",
         ["O ícone do launcher na tela inicial do Windows"] = "آیکون لانچر روی دسکتاپ ویندوز",
         ["Atalho no Menu Iniciar"] = "میان‌بر در منوی شروع",

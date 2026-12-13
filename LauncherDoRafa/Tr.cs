@@ -4117,6 +4117,8 @@ public static partial class Tr
         ["O assistente de IA olha os logs e o seu PC e pode achar a causa na hora"] = ("The AI assistant looks at the logs and your PC and may find the cause right away", "El asistente de IA mira los logs y tu PC y puede encontrar la causa al momento", "ИИ-помощник посмотрит логи и ваш ПК и может сразу найти причину"),
         // o assistente de IA ainda não lançado (o "em breve" da AJUDA)
         ["EM BREVE"] = ("SOON", "PRONTO", "СКОРО"),
+        ["Capítulo 2: missões 1 a 10"] = ("Chapter 2: missions 1 to 10", "Capítulo 2: misiones 1 a 10", "Глава 2: миссии 1–10"),
+        ["Um save em cada missão do capítulo 2, de Down to Earth a Afternoon Delight (39%). No jogo, escolha a missão em Carregar."] = ("One save for each mission of chapter 2, from Down to Earth to Afternoon Delight (39%). In the game, pick the mission in Load.", "Una partida guardada por cada misión del capítulo 2, de Down to Earth a Afternoon Delight (39%). En el juego, elige la misión en Cargar.", "По сохранению на каждую миссию главы 2, от Down to Earth до Afternoon Delight (39%). В игре выберите миссию в «Загрузить»."),
         ["Atalho na área de trabalho"] = ("Desktop shortcut", "Acceso directo en el escritorio", "Ярлык на рабочем столе"),
         ["O ícone do launcher na tela inicial do Windows"] = ("The launcher icon on your Windows desktop", "El icono del launcher en el escritorio de Windows", "Значок лаунчера на рабочем столе Windows"),
         ["Atalho no Menu Iniciar"] = ("Start menu shortcut", "Acceso directo en el menú Inicio", "Ярлык в меню «Пуск»"),
