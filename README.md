@@ -1,191 +1,191 @@
 <p align="center"><img src="docs/logo-horizontal.png" alt="Launcher do Rafa" width="600"></p>
 
-# Launcher do Rafa · NVIDIA e AMD
+# Launcher do Rafa · NVIDIA and AMD
 
-Launcher open-source que deixa a sua versão do port sempre atualizada, para placa **NVIDIA** ou **AMD**:
+An open-source launcher that keeps your version of the port up to date, for **NVIDIA** or **AMD** graphics cards:
 
-| Placa | Port | De onde vem |
+| Graphics card | Port | Source |
 |---|---|---|
-| **NVIDIA** | [Victory NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) | releases do repositório oficial |
-| **AMD** | [RAZDA4A XEN](https://github.com/crossducking/RAZDA4A-XEN) | branch `main` do repositório oficial (o XEN não tem releases) |
-| **NVIDIA** | [sixmoon](https://github.com/srmooon/sixmoon) | releases do repositório oficial |
-| **NVIDIA com 10 GB ou mais** (em teste) | [sixmoon 3](https://git.sixmoon.org/SrMoon/sixmoon) (vitrine em [srmooon/sixmoon3](https://github.com/srmooon/sixmoon3)) | backups das releases oficiais do git.sixmoon.org (`backup-sixmoon3.yml`: o pacote, o código-fonte e o repositório inteiro); o DLSS e o D3D12 o próprio sixmoon baixa da NVIDIA e do nuget.org |
-| **NVIDIA e AMD** | [cool_fox](https://github.com/DoubleGhosty/cool_fox) | releases do repositório oficial |
-| **NVIDIA** (em teste) | [foxhound](https://github.com/readmet3xt-lab/foxhound) | releases do repositório oficial |
-| **AMD** | [VIctory AMD, hoje jaxe](https://github.com/eikkapine/jaxe) | releases do repositório oficial |
-| **NVIDIA e AMD** (em teste) | [mandy (Leonida Continued)](https://github.com/ProjectLeonida/mandy) | compilado pelo launcher (o mandy não publica o programa pronto) |
-| **NVIDIA e AMD** (em teste) | [ScarlettPort](https://github.com/ZigZagBoi1/ScarlettPort) | releases do repositório oficial |
-| **AMD RX 9000** (em teste) | [ReVIctory](https://github.com/ReTerryDavis/ReVIctory) | compilado pelo launcher (o ReVIctory não publica o programa pronto) |
-| **AMD RDNA 3+** (em teste) | Whiplash AMD (time Whiplash, GPL-3.0) | Whiplash v2.0, compilado pelo launcher a partir dos fontes do pacote v2 (`build-whiplash-v2.yml`); a geração anterior continua em VERSÕES (veja `ports/whiplash`) |
-| **NVIDIA RTX** (em teste) | Whiplash NVIDIA (time Whiplash, GPL-3.0) | Whiplash v2.0 NVIDIA best, compilado pelo launcher a partir dos fontes do pacote v2; a geração anterior continua em VERSÕES |
-| **Placas sem mesh shaders: RX 580, GTX 10** (em teste) | [Old Wolf](https://github.com/bymsec/victory-rx580) | compilado pelo launcher: só o `victory.exe`, do código deles (`build-oldwolf.yml`), sem o launcher, o mod menu e o ScriptHook do zip deles |
-| **NVIDIA** (em teste) | [larp](https://git.larpcity.xyz/larpcity/larp) (Community Enhanced Fork do larp da CNF) | backups das releases oficiais (`backup-larp.yml`: o pacote completo, o código-fonte e o repositório inteiro; se o GitHub deles cair, pelo espelho no Codeberg) |
-| **AMD** (em teste) | [larp AMD](https://git.larpcity.xyz/larpcity/larp) | o pacote de AMD das mesmas releases, guardado do mesmo jeito |
-| **AMD RX 6000, 7000 e 9000** (em teste) | [larp iceboerg](https://github.com/iceboerg00/larp-amd) | backups das releases oficiais (`backup-larp-ice.yml`) |
-| **AMD RX 6000 ou mais nova** (em teste) | [VIctory Bogdy](https://github.com/ByBogdy/victory-bogdy) | backups das releases oficiais, da V1 em diante (`backup-bogdy.yml`) |
-| **Placas de 8 a 16 GB, NVIDIA e AMD** (em teste) | [MiniXS](https://github.com/Androtim/MiniXS) (o antigo MiniVI, refeito sobre o larp) | compilado pelo launcher: só o `MiniXS.exe`, do código deles (`build-minivi.yml`, a tag mais nova a cada 6 horas), com o D3D12 Agility SDK e o FSR 3 da AMD |
-| **NVIDIA RTX 20 com 6 GB e 16 GB de RAM** (em teste) | [VIctory-Turing](https://github.com/AirKyzzZ/VIctory-Turing) | compilado pelo launcher: só o `victory.exe`, do commit mais novo deles (`build-turing.yml`, a cada 12 horas: eles não têm releases), com o D3D12 Agility SDK e o FSR 3 da AMD |
-| **Linux, AMD** (em teste) | [VIctory xmem](https://github.com/lobomfz/VIctory-xmem) | branch `main`, preparado no seu PC pelo `setup.sh` dele |
-| **Linux, AMD** (em teste) | [larp-xmem](https://git.gtahub.st/github/DekompileDisDih--larp-xmem) | versão 1.6.1, compilada pelo launcher a partir da cópia do código |
+| **NVIDIA** | [Victory NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) | releases from the official repository |
+| **AMD** | [RAZDA4A XEN](https://github.com/crossducking/RAZDA4A-XEN) | `main` branch of the official repository (XEN has no releases) |
+| **NVIDIA** | [sixmoon](https://github.com/srmooon/sixmoon) | releases from the official repository |
+| **NVIDIA with 10 GB or more** (in testing) | [sixmoon 3](https://git.sixmoon.org/SrMoon/sixmoon) (showcase at [srmooon/sixmoon3](https://github.com/srmooon/sixmoon3)) | backups of official releases from git.sixmoon.org (`backup-sixmoon3.yml`: the package, source code and entire repository); sixmoon itself downloads DLSS and D3D12 from NVIDIA and nuget.org |
+| **NVIDIA and AMD** | [cool_fox](https://github.com/DoubleGhosty/cool_fox) | releases from the official repository |
+| **NVIDIA** (in testing) | [foxhound](https://github.com/readmet3xt-lab/foxhound) | releases from the official repository |
+| **AMD** | [VIctory AMD, now jaxe](https://github.com/eikkapine/jaxe) | releases from the official repository |
+| **NVIDIA and AMD** (in testing) | [mandy (Leonida Continued)](https://github.com/ProjectLeonida/mandy) | compiled by the launcher (mandy does not publish prebuilt binaries) |
+| **NVIDIA and AMD** (in testing) | [ScarlettPort](https://github.com/ZigZagBoi1/ScarlettPort) | releases from the official repository |
+| **AMD RX 9000** (in testing) | [ReVIctory](https://github.com/ReTerryDavis/ReVIctory) | compiled by the launcher (ReVIctory does not publish prebuilt binaries) |
+| **AMD RDNA 3+** (in testing) | Whiplash AMD (Whiplash team, GPL-3.0) | Whiplash v2.0, compiled by the launcher from the v2 package's source code (`build-whiplash-v2.yml`); the previous generation remains available under VERSIONS (see `ports/whiplash`) |
+| **NVIDIA RTX** (in testing) | Whiplash NVIDIA (Whiplash team, GPL-3.0) | Whiplash v2.0 NVIDIA best, compiled by the launcher from the v2 package's source code; the previous generation remains available under VERSIONS |
+| **Graphics cards without mesh shaders: RX 580, GTX 10** (in testing) | [Old Wolf](https://github.com/bymsec/victory-rx580) | compiled by the launcher: only `victory.exe`, from their source code (`build-oldwolf.yml`), without the launcher, mod menu or ScriptHook from their ZIP |
+| **NVIDIA** (in testing) | [larp](https://git.larpcity.xyz/larpcity/larp) (Community Enhanced Fork of CNF's larp) | backups of official releases (`backup-larp.yml`: the complete package, source code and entire repository; if their GitHub goes down, via the Codeberg mirror) |
+| **AMD** (in testing) | [larp AMD](https://git.larpcity.xyz/larpcity/larp) | the AMD package from the same releases, backed up in the same way |
+| **AMD RX 6000, 7000 and 9000** (in testing) | [larp iceboerg](https://github.com/iceboerg00/larp-amd) | backups of official releases (`backup-larp-ice.yml`) |
+| **AMD RX 6000 or newer** (in testing) | [VIctory Bogdy](https://github.com/ByBogdy/victory-bogdy) | backups of official releases, from V1 onwards (`backup-bogdy.yml`) |
+| **Graphics cards with 8 to 16 GB, NVIDIA and AMD** (in testing) | [MiniXS](https://github.com/Androtim/MiniXS) (formerly MiniVI, rebuilt on larp) | compiled by the launcher: only `MiniXS.exe`, from their source code (`build-minivi.yml`, the latest tag every 6 hours), with the D3D12 Agility SDK and AMD FSR 3 |
+| **NVIDIA RTX 20 with 6 GB and 16 GB of RAM** (in testing) | [VIctory-Turing](https://github.com/AirKyzzZ/VIctory-Turing) | compiled by the launcher: only `victory.exe`, from their latest commit (`build-turing.yml`, every 12 hours: they have no releases), with the D3D12 Agility SDK and AMD FSR 3 |
+| **Linux, AMD** (in testing) | [VIctory xmem](https://github.com/lobomfz/VIctory-xmem) | `main` branch, set up on your PC by its `setup.sh` |
+| **Linux, AMD** (in testing) | [larp-xmem](https://git.gtahub.st/github/DekompileDisDih--larp-xmem) | version 1.6.1, compiled by the launcher from the source code copy |
 
-Você abre, ele confere o GitHub, baixa a versão nova se tiver e é só clicar em **JOGAR**.
+Open it, and it checks GitHub, downloads the new version if one is available, and all you need to do is click **PLAY**.
 
-> **Ports sem repositório oficial:** em 01/12/2026 os repositórios do Victory NVIDIA e do ScarlettPort foram bloqueados no GitHub, e o do RAZDA4A XEN saiu do ar. O launcher percebe isso sozinho, marca o port com **SÓ BACKUP** e instala pelas versões guardadas aqui (os backups abaixo).
+> **Ports without an official repository:** on 01/12/2026, the Victory NVIDIA and ScarlettPort repositories were blocked on GitHub, and the RAZDA4A XEN repository went offline. The launcher detects this automatically, marks the port as **BACKUP ONLY** and installs from the versions stored here (the backups below).
 
 <p align="center">
-  <a href="https://github.com/RParagon/Launcher-do-rafa/releases/latest/download/LauncherDoRafa.exe"><img src="https://img.shields.io/badge/Baixar-Windows-FF2A6D?style=for-the-badge&logo=windows&logoColor=white" alt="Baixar o LauncherDoRafa.exe para Windows" height="40"></a>
-  <a href="https://github.com/RParagon/Launcher-do-rafa/releases/latest/download/LauncherDoRafa-linux-x64"><img src="https://img.shields.io/badge/Baixar-Linux%20(AMD)-24D6C5?style=for-the-badge&logo=linux&logoColor=white" alt="Baixar o LauncherDoRafa-linux-x64 para Linux" height="40"></a>
+  <a href="https://github.com/RParagon/Launcher-do-rafa/releases/latest/download/LauncherDoRafa.exe"><img src="https://img.shields.io/badge/Download-Windows-FF2A6D?style=for-the-badge&logo=windows&logoColor=white" alt="Download LauncherDoRafa.exe for Windows" height="40"></a>
+  <a href="https://github.com/RParagon/Launcher-do-rafa/releases/latest/download/LauncherDoRafa-linux-x64"><img src="https://img.shields.io/badge/Download-Linux%20(AMD)-24D6C5?style=for-the-badge&logo=linux&logoColor=white" alt="Download LauncherDoRafa-linux-x64 for Linux" height="40"></a>
   <a href="#macos-experimental"><img src="https://img.shields.io/badge/macOS-experimental-FFA45C?style=for-the-badge&logo=apple&logoColor=white" alt="macOS: experimental" height="40"></a>
   <br>
-  <sub>Windows 10/11 · Linux com placa AMD (<a href="#linux-placa-amd">como usar</a>) · macOS só por um port em teste, fora do launcher (<a href="#macos-experimental">detalhes</a>) · baixa sempre a versão mais nova · <a href="https://github.com/RParagon/Launcher-do-rafa/releases">todas as versões</a></sub>
+  <sub>Windows 10/11 · Linux with an AMD graphics card (<a href="#linux-amd-graphics-card">how to use</a>) · macOS only through an experimental port, outside the launcher (<a href="#macos-experimental">details</a>) · always downloads the latest version · <a href="https://github.com/RParagon/Launcher-do-rafa/releases">all versions</a></sub>
 </p>
 
-<p align="center"><img src="docs/telas/principal.png" alt="A Biblioteca do Launcher do Rafa" width="820"><br><sub>A Biblioteca: continuar jogando e todos os ports, do mais estável para o menos</sub></p>
+<p align="center"><img src="docs/telas/principal.png" alt="The Launcher do Rafa Library" width="820"><br><sub>The Library: continue playing and view all ports, from most stable to least stable</sub></p>
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/telas/port.png" alt="A tela do port" width="400"><br><sub>A tela de cada port: JOGAR, mod menu, configurar e a saúde dele</sub></td>
-    <td align="center"><img src="docs/telas/configuracoes.png" alt="Configurações com preset rápido" width="400"><br><sub>As opções do port no launcher, com preset rápido</sub></td>
+    <td align="center"><img src="docs/telas/port.png" alt="The port screen" width="400"><br><sub>Each port's screen: PLAY, mod menu, configuration and health status</sub></td>
+    <td align="center"><img src="docs/telas/configuracoes.png" alt="Settings with a quick preset" width="400"><br><sub>The port's settings in the launcher, with a quick preset</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/telas/saves.png" alt="Backup dos saves" width="400"><br><sub>Backup dos saves e os saves dos outros ports</sub></td>
-    <td align="center"><img src="docs/telas/presente.png" alt="Download do presente por torrent" width="400"><br><sub>O presente pelo launcher ou pelo seu uTorrent</sub></td>
+    <td align="center"><img src="docs/telas/saves.png" alt="Save backups" width="400"><br><sub>Save backups and saves from other ports</sub></td>
+    <td align="center"><img src="docs/telas/presente.png" alt="Downloading the gift via torrent" width="400"><br><sub>The gift through the launcher or your own uTorrent client</sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><img src="docs/telas/procurado.png" alt="Alerta de procurado" width="400"><br><sub>O alerta de procurado: ajude o projeto com uma estrela no GitHub</sub></td>
+    <td align="center" colspan="2"><img src="docs/telas/procurado.png" alt="Wanted alert" width="400"><br><sub>The wanted alert: support the project with a star on GitHub</sub></td>
   </tr>
 </table>
 
-> **Este repositório não tem nenhum arquivo do jogo.** Os ports rodam o **seu próprio dump** do build de Xbox Series (v1.0.2.1).
-> O `game_scarlett_master.exe` e o resto da pasta do jogo são seus, e o launcher não baixa nem distribui esses arquivos.
+> **This repository does not contain any game files.** The ports run **your own dump** of the Xbox Series build (v1.0.2.1).
+> The `game_scarlett_master.exe` and the rest of the game folder are yours, and the launcher neither downloads nor distributes these files.
 
-## Como usar
+## How to use
 
-1. Clique em **Baixar** lá em cima (ou pegue o `LauncherDoRafa.exe` na [última release](https://github.com/RParagon/Launcher-do-rafa/releases/latest)).
-2. Abra. O Windows pode avisar que o editor é desconhecido: clique em "Mais informações" e depois em "Executar assim mesmo".
-3. Escolha **NVIDIA** ou **AMD** na tela principal (ou **SIXMOON**, outro port para placas NVIDIA RTX). O launcher já sugere pela placa do seu PC e avisa se a escolha não bater com ela.
-4. Em **PASTA DO JOGO**, escolha a pasta do seu build, a que tem o `game_scarlett_master.exe`.
-   Se você escolher a pasta de cima (ex.: `F:\`), o launcher procura o build até dois níveis abaixo.
-5. Ele instala o port nessa pasta e é só clicar em **JOGAR**:
-   - **NVIDIA:** o `victory.exe` fica ao lado do `game_scarlett_master.exe` (a versão anterior fica como `victory.exe.bak`).
-   - **AMD:** o XEN fica em `<pasta do jogo>\RAZDA4A-XEN`, sem mexer no cache, nas escolhas e na configuração dele.
-   - **COOL FOX:** fica em `<pasta do jogo>\cool_fox` (o `victory.exe` dele não encosta no do Victory NVIDIA). O launcher abre o script do perfil da sua placa (`Play-VIctory*.cmd`) e guarda saves e cache em `%LOCALAPPDATA%\cool_fox`, separados do Victory NVIDIA. No CONFIGURAR: perfil, limite de FPS, resolução e escala.
-   - **SIXMOON:** o `sixmoon.exe` fica em `<pasta do jogo>\sixmoon`. As principais opções do F1 dele dão para mudar no CONFIGURAR do launcher (gravadas no mesmo `sixmoon-settings.txt`) e a linha **SHADERS** pré-traduz os shaders como o F1 faz; as teclas mudam no F1, em CONTROLES. Saves, logs e cache ficam em `%LOCALAPPDATA%\sixmoon`.
-   - **FOXHOUND (em teste):** fica em `<pasta do jogo>\foxhound`. O launcher abre o `Foxhound.exe` dele, e CONFIGURAR e PRÉ-COMPILAR abrem a janela de opções dele.
-   - **VICTORY AMD (hoje jaxe):** fica em `<pasta do jogo>\victory-amd`. O launcher abre o `jaxe.ps1` dele (com `-NoGui` para jogar e `-Warm` para pré-compilar); saves, cache, logs e o `jaxe.ini` ficam nessa pasta. As versões de antes do nome novo (`VIctory.ps1`, `victory.ini`) continuam abrindo pela tela VERSÕES. CONFIGURAR abre a janela de opções dele.
-   - **MANDY (em teste):** fica em `<pasta do jogo>\mandy`, com a estrutura do repositório dele e o `leonida.exe` compilado pelo workflow `build-mandy.yml` (sem o DLSS de imagem, que liga uma biblioteca da NVIDIA que não pode ser repassada; o Frame Generation funciona com o Streamline que o launcher baixa). O launcher abre o `scripts\play-d3d12.ps1` dele com as opções do CONFIGURAR; ele prepara os shaders que faltam antes de abrir. Saves e cache em `%LOCALAPPDATA%\Leonida\d3d12`, logs em `%LOCALAPPDATA%\Leonida\logs`. No Windows 10, baixa antes o Direct3D 12 novo da Microsoft (o `get-d3d12.ps1` dele).
-   - **REVICTORY (em teste):** fica em `<pasta do jogo>\revictory`, com o `victory.exe` compilado pelo workflow `build-revictory.yml` e a pasta `fidelityfx` (as DLLs do FSR da AMD) ao lado. O launcher abre o `victory.exe run` direto com as mesmas variáveis que o launcher dele monta para cada escolha do CONFIGURAR (FSR 4 ou 3.1, geração de quadros, limite de FPS, Series S/X, mouse e teclado, ray tracing, modo seguro) e pré-compila com `shaders` e `warm --used`. Saves, cache e logs em `%LOCALAPPDATA%\revictory`, os mesmos do launcher dele. Feito para a RX 9070 XT, pede 32 GB de RAM ou mais.
-   - **SCARLETTPORT:** fica em `<pasta do jogo>\scarlettport` (o `ScarlettPort.exe` e a pasta `runtime` com a engine). O launcher abre a engine direto (`ScarlettPort-Runtime.exe play ...`) com as opções do CONFIGURAR (perfil Series S/X, resolução, DLSS, geração de quadros, FPS, mouse e teclado) e pré-compila com o comando `preload` dela (nas versões antes da 0.6.0, `shaders` e `warm`). Tem mod menu, como os outros. Saves, cache, logs e as teclas (`bindings.ini`, o mesmo formato do Victory, editado em TECLAS) ficam em `%LOCALAPPDATA%\scarlett`. O Streamline da NVIDIA vai para `runtime\nvidia-sdk`, onde a engine procura.
+1. Click **Download** above (or get `LauncherDoRafa.exe` from the [latest release](https://github.com/RParagon/Launcher-do-rafa/releases/latest)).
+2. Open it. Windows may warn that the publisher is unknown: click "More info" and then "Run anyway".
+3. Choose **NVIDIA** or **AMD** on the main screen (or **SIXMOON**, another port for NVIDIA RTX graphics cards). The launcher recommends a choice based on your PC's graphics card and warns you if your selection does not match it.
+4. Under **GAME FOLDER**, select your build's folder, the one containing `game_scarlett_master.exe`.
+   If you select the parent folder (e.g. `F:\`), the launcher searches for the build up to two levels down.
+5. It installs the port in that folder, and all you need to do is click **PLAY**:
+   - **NVIDIA:** `victory.exe` is placed alongside `game_scarlett_master.exe` (the previous version is kept as `victory.exe.bak`).
+   - **AMD:** XEN is placed in `<game folder>\RAZDA4A-XEN`, without changing its cache, selections or configuration.
+   - **COOL FOX:** is placed in `<game folder>\cool_fox` (its `victory.exe` does not interfere with Victory NVIDIA's). The launcher opens the profile script for your graphics card (`Play-VIctory*.cmd`) and stores saves and cache in `%LOCALAPPDATA%\cool_fox`, separately from Victory NVIDIA. Under CONFIGURE: profile, FPS limit, resolution and scaling.
+   - **SIXMOON:** `sixmoon.exe` is placed in `<game folder>\sixmoon`. Its main F1 menu options can be changed under CONFIGURE in the launcher (saved to the same `sixmoon-settings.txt`), and the **SHADERS** row pre-translates shaders just like the F1 menu; key bindings are changed in the F1 menu under CONTROLS. Saves, logs and cache are stored in `%LOCALAPPDATA%\sixmoon`.
+   - **FOXHOUND (in testing):** is placed in `<game folder>\foxhound`. The launcher opens its `Foxhound.exe`, and CONFIGURE and PRECOMPILE open its options window.
+   - **VICTORY AMD (now jaxe):** is placed in `<game folder>\victory-amd`. The launcher opens its `jaxe.ps1` (with `-NoGui` to play and `-Warm` to precompile); saves, cache, logs and `jaxe.ini` are stored in that folder. Versions from before the rename (`VIctory.ps1`, `victory.ini`) can still be launched from the VERSIONS screen. CONFIGURE opens its options window.
+   - **MANDY (in testing):** is placed in `<game folder>\mandy`, with its repository structure and `leonida.exe` compiled by the `build-mandy.yml` workflow (without DLSS image upscaling, which links to an NVIDIA library that cannot be redistributed; Frame Generation works with Streamline, which the launcher downloads). The launcher opens its `scripts\play-d3d12.ps1` with the CONFIGURE options; it prepares missing shaders before launching. Saves and cache are in `%LOCALAPPDATA%\Leonida\d3d12`, and logs are in `%LOCALAPPDATA%\Leonida\logs`. On Windows 10, it first downloads the newer Direct3D 12 from Microsoft (using its `get-d3d12.ps1`).
+   - **REVICTORY (in testing):** is placed in `<game folder>\revictory`, with `victory.exe` compiled by the `build-revictory.yml` workflow and the `fidelityfx` folder (AMD FSR DLLs) alongside it. The launcher runs `victory.exe run` directly with the same variables that its own launcher sets for each CONFIGURE choice (FSR 4 or 3.1, frame generation, FPS limit, Series S/X, mouse and keyboard, ray tracing, safe mode), and precompiles with `shaders` and `warm --used`. Saves, cache and logs are in `%LOCALAPPDATA%\revictory`, the same location as its own launcher. Designed for the RX 9070 XT, it requires 32 GB of RAM or more.
+   - **SCARLETTPORT:** is placed in `<game folder>\scarlettport` (`ScarlettPort.exe` and the `runtime` folder containing the engine). The launcher opens the engine directly (`ScarlettPort-Runtime.exe play ...`) with the CONFIGURE options (Series S/X profile, resolution, DLSS, frame generation, FPS, mouse and keyboard) and precompiles using its `preload` command (in versions before 0.6.0, `shaders` and `warm`). It has a mod menu, like the others. Saves, cache, logs and key bindings (`bindings.ini`, in the same format as Victory, edited under KEYS) are stored in `%LOCALAPPDATA%\scarlett`. NVIDIA Streamline goes into `runtime\nvidia-sdk`, where the engine looks for it.
 
-Se a pasta não tiver o `game_scarlett_master.exe`, o launcher instala o port mesmo assim, mas avisa e não deixa jogar até você apontar a pasta certa.
+If the folder does not contain `game_scarlett_master.exe`, the launcher still installs the port, but warns you and prevents you from playing until you select the correct folder.
 
-## Linux (placa AMD)
+## Linux (AMD graphics card)
 
-No Linux o launcher mostra os dois ports que rodam nele, **VIctory xmem** e **larp-xmem** (os outros são programas de Windows).
+On Linux, the launcher shows the two ports that run on it, **VIctory xmem** and **larp-xmem** (the others are Windows programs).
 
 ### VIctory xmem
 
-Ele usa um driver Mesa modificado que põe a memória do jogo direto na placa AMD, e roda o jogo pelo Wine ou pelo Proton.
+It uses a modified Mesa driver that places the game's memory directly on the AMD graphics card, and runs the game through Wine or Proton.
 
-1. Baixe o `LauncherDoRafa-linux-x64` na [última release](https://github.com/RParagon/Launcher-do-rafa/releases/latest), rode `chmod +x LauncherDoRafa-linux-x64` e abra.
-2. Em **PASTA DO JOGO**, escolha a pasta do seu dump.
-3. O launcher baixa o xmem (pelo `git`) em `~/.local/share/LauncherDoRafa/xmem` e roda o `setup.sh` dele, que compila o Mesa, o vkd3d-proton, um wineserver e o VIctory. **Na primeira vez demora bastante.** Se faltar alguma ferramenta no sistema (clang, mingw, wine...), o launcher mostra quais instalar.
-4. **JOGAR** roda o `run.sh play`; **PRÉ-COMPILAR**, o `run.sh shaders` e o `warm`; **CONFIGURAR** tem as opções do README dele (console, resolução de saída, FSR 4, geração de quadros, ray tracing, pular os vídeos, preparar os pipelines antes, RAM livre, sem som). Saves, cache e logs ficam na pasta `local` dele.
+1. Download `LauncherDoRafa-linux-x64` from the [latest release](https://github.com/RParagon/Launcher-do-rafa/releases/latest), run `chmod +x LauncherDoRafa-linux-x64` and open it.
+2. Under **GAME FOLDER**, select your dump's folder.
+3. The launcher downloads xmem (via `git`) to `~/.local/share/LauncherDoRafa/xmem` and runs its `setup.sh`, which compiles Mesa, vkd3d-proton, a wineserver and VIctory. **The first time takes quite a while.** If any tools are missing from your system (clang, mingw, wine...), the launcher shows you which ones to install.
+4. **PLAY** runs `run.sh play`; **PRECOMPILE** runs `run.sh shaders` and `warm`; **CONFIGURE** has the options from its README (console, output resolution, FSR 4, frame generation, ray tracing, skip videos, prepare pipelines in advance, free RAM, no sound). Saves, cache and logs are stored in its `local` folder.
 
 ### larp-xmem
 
-O [larp-xmem](https://git.gtahub.st/github/DekompileDisDih--larp-xmem) é o larp para Linux com placa AMD (RX 6000 ou mais nova), no driver (RADV) e no Proton comuns, sem nada modificado. O projeto saiu do GitHub em 09/12/2026 e parou na versão 1.6.1, sem pacote pronto: o launcher compila essa versão a partir da cópia do código (workflow `build-larpxmem.yml`) e guarda o repositório inteiro no backup.
+[larp-xmem](https://git.gtahub.st/github/DekompileDisDih--larp-xmem) is larp for Linux with an AMD graphics card (RX 6000 or newer), running on the standard driver (RADV) and Proton, without any modifications. The project left GitHub on 09/12/2026 and stopped at version 1.6.1, without a prebuilt package: the launcher compiles that version from the source code copy (`build-larpxmem.yml` workflow) and keeps the entire repository in the backup.
 
-1. Instale no sistema o **umu-launcher** (`umu-run`), o **cabextract** e o **curl**, e tenha um **Proton** (o Proton Experimental do Steam serve; um GE-Proton novo também).
-2. No launcher, escolha **LARP-XMEM** na lista de ports e, em **PASTA DO JOGO**, a pasta do seu dump.
-3. O launcher baixa o pacote em `~/.local/share/LauncherDoRafa/larp-xmem` e roda o `linux/setup.sh` dele, que prepara o prefixo do Proton e baixa o `d3dcompiler_47.dll` e as DLLs do FSR. Leva alguns minutos na primeira vez. Se faltar alguma ferramenta ou o Proton, o launcher diz o que instalar.
-4. **JOGAR** roda o `linux/run.sh`; **CONFIGURAR** tem as opções do launcher dele (console, FSR, geração de quadros, HDR, limite de fps, memória para texturas, GameMode, MangoHud, gamescope). No jogo, **F10** abre as configurações e **F9** o painel de desempenho. Prefixo, saves, cache e o `play.log` ficam em `~/.local/share/LauncherDoRafa/larp-xmem-dados`.
+1. Install **umu-launcher** (`umu-run`), **cabextract** and **curl** on your system, and have a version of **Proton** installed (Steam's Proton Experimental works; a recent GE-Proton does too).
+2. In the launcher, choose **LARP-XMEM** from the list of ports and select your dump's folder under **GAME FOLDER**.
+3. The launcher downloads the package to `~/.local/share/LauncherDoRafa/larp-xmem` and runs its `linux/setup.sh`, which prepares the Proton prefix and downloads `d3dcompiler_47.dll` and the FSR DLLs. It takes a few minutes the first time. If any tools or Proton are missing, the launcher tells you what to install.
+4. **PLAY** runs `linux/run.sh`; **CONFIGURE** has the options from its launcher (console, FSR, frame generation, HDR, FPS limit, texture memory, GameMode, MangoHud, gamescope). In-game, **F10** opens settings and **F9** opens the performance panel. The prefix, saves, cache and `play.log` are stored in `~/.local/share/LauncherDoRafa/larp-xmem-dados`.
 
-Em teste: foi compilado e os scripts foram conferidos com o pacote, mas ainda não foi jogado por nós num PC com Linux.
+In testing: it has been compiled and the scripts have been checked against the package, but we have not yet played it on a Linux PC.
 
-A auto-atualização do launcher ainda é só no Windows: no Linux, baixe a versão nova na página de releases.
+Launcher auto-updates are still Windows-only: on Linux, download the new version from the releases page.
 
 ## macOS (experimental)
 
-O launcher ainda não tem versão para Mac. Para quem quiser testar, existe um port nativo para Mac com Apple silicon: o
-**[VIa (Mandy-MacOS)](https://github.com/ProjectLeonida/Mandy-MacOS)**, do ProjectLeonida, o mesmo time do mandy. Ele
-roda o `.exe` do jogo pelo Rosetta 2 e desenha pelo Metal, sem Wine nem máquina virtual.
+The launcher does not yet have a Mac version. For anyone who wants to test it, there is a native port for Macs with Apple silicon:
+**[VIa (Mandy-MacOS)](https://github.com/ProjectLeonida/Mandy-MacOS)**, by ProjectLeonida, the same team behind mandy. It
+runs the game's `.exe` through Rosetta 2 and renders using Metal, without Wine or a virtual machine.
 
-**Ainda não dá para jogar**, pelo próprio README dele (04/12/2026):
+**It is not playable yet**, according to its own README (04/12/2026):
 
-- chega ao mundo aberto, mas a uns **2 FPS**, e a partida para de 1 a 3 minutos depois;
-- só foi testado num MacBook Pro M4 Pro com 24 GB;
-- pede Mac com Apple silicon e **24 GB de memória ou mais**, Rosetta 2, Xcode, Homebrew e Rust;
-- não tem programa pronto: você compila, e a preparação dos shaders leva **umas 16 horas** e uns 40 GB de disco.
+- it reaches the open world, but at around **2 FPS**, and the session stops after 1 to 3 minutes;
+- it has only been tested on a MacBook Pro M4 Pro with 24 GB;
+- it requires a Mac with Apple silicon and **24 GB of memory or more**, Rosetta 2, Xcode, Homebrew and Rust;
+- there is no prebuilt program: you compile it yourself, and shader preparation takes **around 16 hours** and approximately 40 GB of disk space.
 
-Por isso ele ainda não entra no launcher. Quando ficar jogável, a ideia é o launcher para Mac preparar e abrir o VIa
-sozinho, como faz com o VIctory xmem no Linux.
+That is why it is not included in the launcher yet. Once it becomes playable, the idea is for the Mac launcher to prepare and launch VIa
+by itself, just as it does with VIctory xmem on Linux.
 
-## O que ele faz
+## What it does
 
 | | |
 |---|---|
-| **Port sempre atualizado** | A cada abertura confere a versão mais nova (NVIDIA: release do Victory; AMD: commit do `main` do XEN) e instala. |
-| **Confere o download** | NVIDIA: tamanho e SHA-256, quando o GitHub informa. AMD: pelo `SHA256SUMS.txt` do XEN. |
-| **Backup** | GitHub Actions guardam aqui uma cópia de cada versão (`victory-<versão>` e `xen-<commit>`). Se o GitHub oficial falhar, o launcher baixa desse backup. |
-| **Atualiza a si mesmo** | Quando sai uma release `launcher-vX.Y.Z` aqui, o launcher se troca sozinho na próxima abertura. |
-| **Aviso de versão nova** | Com o launcher aberto, ele confere de novo a cada 15 minutos (e quando a janela volta ao foco) e mostra um aviso no alto quando sai launcher ou port novo, com **ATUALIZAR** e **×** (depois). Não fecha nem troca nada sozinho no meio do uso. |
-| **Segundo plano** | Fechar o launcher no meio do download do port ou da pré-compilação não para nada: ele fica perto do relógio do Windows (ícone LR) terminando, e sai sozinho quando acaba. Abrir o launcher de novo (ou clicar no ícone) traz a mesma janela de volta, no mesmo ponto. Um download do port parado no meio continua de onde parou na próxima vez. |
-| **Atalhos** | Na primeira abertura pergunta se quer atalho na área de trabalho e no Menu Iniciar (só do seu usuário, sem administrador). Dá para mudar depois no botão ↗ lá em cima. Se você mudar o `.exe` de pasta, os atalhos são corrigidos na próxima abertura. |
-| **Configurações (CONFIGURAR, na tela do port)** | **NVIDIA:** as principais opções do menu F1 do Victory (DLSS, geração de quadros, limite de FPS, perfil Series X/S, resolução, tamanho da janela, tela cheia...), gravadas no mesmo `victory-settings.txt` que o F1 usa, em `%LOCALAPPDATA%\victory` (ou `%VICTORY_HOME%`); grava só o que você mudou, então as opções avançadas do F1 são mantidas. **sixmoon:** as principais opções do F1 dele (DLSS e modelo, geração de quadros, limite de FPS, Series X/S, economizar memória, mouse na câmera, tela cheia...), no mesmo `sixmoon-settings.txt` que o F1 usa, em `%LOCALAPPDATA%\sixmoon`. **AMD:** perfil, geração de quadros, pular a abertura e as opções do Customizer do XEN, no mesmo formato do `launcher_prefs.bat` dele. Nos dois, cada mudança já fica salva e vale ao clicar em JOGAR. |
-| **Teclas e mouse** | **NVIDIA:** no botão **TECLAS** (linha CONTROLE da tela do port), clique numa tecla e aperte a nova (ou clique com o mouse), adicione mais de uma por botão e ajuste a sensibilidade. Grava o `bindings.ini` do Victory só com teclas que ele aceita, porque uma linha inválida desliga o mouse e teclado inteiro. **AMD:** o XEN tem teclas fixas (sem arquivo de teclas); a tela mostra quais são, e a sensibilidade do mouse e o eixo Y ficam no CONFIGURAR. O controle funciona junto com o teclado. |
-| **Pré-compilar shaders** | Na linha **SHADERS**: a mesma pré-compilação do port (NVIDIA: o "PRELOAD SHADERS" do F1; sixmoon: o "PRÉ-TRADUZIR" do F1 dele; AMD: o `warm_shaders.bat` do XEN), mostrando cada etapa com contagem, barra e tempo. Dá para esconder ou parar (o que foi feito fica guardado). Quando o port, a placa ou o driver de vídeo mudam, avisa para refazer, e o refazer só faz o que mudou. |
-| **Controle** | Mostra o controle conectado e avisa quando é um que o port não lê, com a dica do Steam Input/DS4Windows. NVIDIA: lê Xbox (XInput), DualShock 4 e DualSense; com o **Mouse e teclado** ligado o Victory ignora o controle de Xbox, então ao clicar em JOGAR com um conectado o launcher desliga o mouse e teclado e liga de novo quando o controle não estiver. AMD: lê Xbox direto; PlayStation pelo Steam Input/DS4Windows. |
-| **Backup dos saves** | **Saves**, no menu da esquerda: faz backup do seu progresso em zip (o launcher acha a pasta dos saves sozinho, NVIDIA ou AMD, e dá para escolher outra), escolhe onde guardar, faz backup automático ao clicar em JOGAR (guarda os 10 últimos) e restaura com o jogo fechado, guardando antes o save atual. O zip do NVIDIA tem o mesmo formato do EXPORT SAVE do F1. Em **SAVES PRONTOS** tem um save com **70% da história** para quem quer testar sem jogar desde o começo: **USAR ESTE SAVE** guarda o seu antes (aparece em BACKUPS) e troca só os saves, sem mexer nas configurações do jogo. |
-| **Instalar onde quiser** | Na primeira abertura, uma tela mostra os discos do PC com o espaço livre de cada um: clique no disco (ou em OUTRA PASTA) e em **INSTALAR AQUI**. Tudo fica junto em `<disco>\Launcher do Rafa`: o próprio launcher (os atalhos passam a abrir de lá e o .exe baixado é apagado), os dados do Victory e do sixmoon (saves, configurações e o cache de shaders) e os backups dos saves. O XEN continua na pasta do jogo. Dá para mudar depois em PASTAS. |
-| **Pastas** | **Pastas**, no menu da esquerda: **quanto espaço cada um ocupa** (Victory, sixmoon, XEN, backups e o launcher, com o total em GB e uma barra) e **LIMPAR CACHE** de qualquer port, mesmo o que você não usa mais; e embaixo, tudo do port escolhido num lugar só (saves, configurações, teclas, logs, cache de shaders, o port instalado, a pasta do jogo, os backups e as preferências do launcher), com o caminho, o tamanho e **ABRIR**. O launcher não move nada sozinho: são as pastas que o próprio port usa. Para pedir ajuda com um erro, é só abrir a de logs. **Espaço:** o cache de shaders do Victory e do sixmoon passa de 10 GB no disco do Windows. Em **DADOS DO PORT → MUDAR** dá para levar tudo para outro disco (o launcher move os arquivos e grava a variável `VICTORY_HOME` / `SIXMOON_HOME` que o próprio port lê, então vale até abrindo o port sem o launcher), e **LIMPAR** apaga o cache na hora (o jogo monta de novo; pré-compilar resolve). |
-| **Idiomas** | Português (Brasil), English, Español e Русский. Abre no idioma do Windows (se não for um desses, em português) e dá para trocar no globo 🌐 lá em cima. |
-| **"LRafa" ao abrir o jogo** | Quando a janela do jogo aparece, mostra "LRafa", o port e a versão por alguns segundos no canto de cima, com qualquer port. É uma janelinha à parte (não mexe no port, não pega o foco e o clique passa por ela). Aparece com o jogo em janela ou em tela cheia sem borda; em tela cheia exclusiva o Windows pode não mostrar. |
-| **Volta quando o jogo fecha** | Depois do JOGAR o launcher não fecha: fica perto do relógio enquanto você joga (o ícone diz "jogo aberto") e a janela volta sozinha quando o jogo fecha, pronta para jogar de novo. Clique no ícone para abrir antes. No menu do ícone, **Voltar ao launcher quando o jogo fechar** desliga isso (aí ele fecha ao abrir o jogo, como antes). |
-| **Torrent do presente mais rápido** | Porta fixa (47321) para receber conexões, retomar sem conferir tudo de novo e upload que se ajusta sozinho (~20% do download, entre 64 KB/s e 2 MB/s), para não lotar a internet e derrubar o download. Quem preferir o **uTorrent ou o qBittorrent**: **ABRIR NO MEU APP** abre o torrent no programa do PC (e copia a pasta), e **JÁ BAIXEI** confere pedaço por pedaço o que foi baixado; se o programa salvou numa pasta com o nome do torrent, o launcher põe os arquivos no lugar certo. |
-| **Download em segundo plano** | Fechar o launcher com o Presente de Natal baixando não para o download: ele fica na bandeja do Windows, perto do relógio. Clique no ícone para ver; terminou, o launcher fecha sozinho. |
-| **Não mexe no seu PC** | Não instala nem altera driver, e não grava no registro do Windows (a única exceção é a variável `VICTORY_HOME` / `SIXMOON_HOME`, só se você mudar a pasta de dados do port em PASTAS). Só grava o port na pasta do jogo, as configurações dele, as preferências do launcher em `%APPDATA%\LauncherDoRafa` e os atalhos, se você quiser. |
+| **Always up-to-date ports** | Every time it opens, it checks for the latest version (NVIDIA: Victory release; AMD: commit on XEN's `main` branch) and installs it. |
+| **Download verification** | NVIDIA: file size and SHA-256, when provided by GitHub. AMD: using XEN's `SHA256SUMS.txt`. |
+| **Backup** | GitHub Actions keep a copy of each version here (`victory-<versão>` and `xen-<commit>`). If the official GitHub repository fails, the launcher downloads from this backup. |
+| **Self-updating** | When a `launcher-vX.Y.Z` release is published here, the launcher automatically replaces itself the next time it opens. |
+| **New version notification** | While the launcher is open, it checks again every 15 minutes (and when the window regains focus) and displays a notification at the top when a new launcher or port version is released, with **UPDATE** and **×** (later). It does not automatically close or replace anything while you are using it. |
+| **Background operation** | Closing the launcher in the middle of a port download or precompilation does not stop anything: it stays near the Windows clock (LR icon) while it finishes, and exits automatically when done. Opening the launcher again (or clicking the icon) brings back the same window, exactly where you left off. An interrupted port download resumes from where it stopped the next time. |
+| **Shortcuts** | On the first launch, it asks whether you want desktop and Start menu shortcuts (for your user only, without administrator rights). You can change this later using the ↗ button at the top. If you move the `.exe` to another folder, the shortcuts are corrected the next time it opens. |
+| **Settings (CONFIGURE, on the port screen)** | **NVIDIA:** the main options from Victory's F1 menu (DLSS, frame generation, FPS limit, Series X/S profile, resolution, window size, fullscreen...), saved in the same `victory-settings.txt` used by F1, in `%LOCALAPPDATA%\victory` (or `%VICTORY_HOME%`); only the settings you changed are saved, so advanced F1 options are preserved. **sixmoon:** the main options from its F1 menu (DLSS and model, frame generation, FPS limit, Series X/S, memory saving, mouse camera control, fullscreen...), in the same `sixmoon-settings.txt` used by F1, in `%LOCALAPPDATA%\sixmoon`. **AMD:** profile, frame generation, skip intro and XEN Customizer options, in the same format as its `launcher_prefs.bat`. In both cases, every change is saved immediately and takes effect when you click PLAY. |
+| **Keyboard and mouse** | **NVIDIA:** using the **KEYS** button (CONTROLLER row on the port screen), click a key and press its replacement (or click with the mouse), add more than one binding per button and adjust sensitivity. It writes only keys that Victory accepts to `bindings.ini`, because an invalid line disables keyboard and mouse input entirely. **AMD:** XEN has fixed key bindings (no key binding file); the screen shows what they are, and mouse sensitivity and the Y axis can be adjusted under CONFIGURE. The controller works alongside the keyboard. |
+| **Precompile shaders** | In the **SHADERS** row: the same precompilation as the port itself (NVIDIA: "PRELOAD SHADERS" in F1; sixmoon: "PRE-TRANSLATE" in its F1 menu; AMD: XEN's `warm_shaders.bat`), showing each stage with a count, progress bar and time. You can hide or stop it (completed work is preserved). When the port, graphics card or graphics driver changes, it prompts you to redo the process, and only recompiles what has changed. |
+| **Controller** | Shows the connected controller and warns you if the port does not support it, suggesting Steam Input/DS4Windows. NVIDIA: supports Xbox (XInput), DualShock 4 and DualSense; with **Mouse and keyboard** enabled, Victory ignores the Xbox controller, so when you click PLAY with one connected, the launcher disables mouse and keyboard and re-enables them when the controller is no longer connected. AMD: supports Xbox directly; PlayStation via Steam Input/DS4Windows. |
+| **Save backups** | **Saves**, in the left-hand menu: backs up your progress in a ZIP file (the launcher finds the save folder automatically, for NVIDIA or AMD, and you can select another one), lets you choose where to store it, automatically backs up when you click PLAY (keeps the last 10), and restores while the game is closed, backing up your current save first. The NVIDIA ZIP uses the same format as EXPORT SAVE in the F1 menu. Under **READY-MADE SAVES**, there is a save with **70% of the story** completed for anyone who wants to test without playing from the beginning: **USE THIS SAVE** backs up your own save first (it appears under BACKUPS) and replaces only the saves, without changing the game's settings. |
+| **Install wherever you want** | On the first launch, a screen shows your PC's drives and their available space: click a drive (or OTHER FOLDER) and then **INSTALL HERE**. Everything is kept together in `<disco>\Launcher do Rafa`: the launcher itself (shortcuts are redirected there and the downloaded .exe is deleted), Victory and sixmoon data (saves, settings and shader cache), and save backups. XEN stays in the game folder. You can change this later under FOLDERS. |
+| **Folders** | **Folders**, in the left-hand menu: **how much space each item occupies** (Victory, sixmoon, XEN, backups and the launcher, with the total in GB and a bar) and **CLEAR CACHE** for any port, even one you no longer use; below that, everything for the selected port in one place (saves, settings, key bindings, logs, shader cache, installed port, game folder, backups and launcher preferences), with its path, size and **OPEN**. The launcher does not move anything automatically: these are the folders used by the port itself. To ask for help with an error, just open the logs folder. **Disk space:** Victory and sixmoon's shader caches exceed 10 GB on the Windows drive. Under **PORT DATA → CHANGE**, you can move everything to another drive (the launcher moves the files and sets the `VICTORY_HOME` / `SIXMOON_HOME` variable that the port itself reads, so it works even when launching the port without the launcher), and **CLEAR** deletes the cache immediately (the game rebuilds it; precompiling solves this). |
+| **Languages** | Portuguese (Brazil), English, Spanish and Russian. It opens in the Windows language (if it is not one of these, it opens in Portuguese), and you can change it using the globe 🌐 at the top. |
+| **"LRafa" when launching the game** | When the game window appears, it displays "LRafa", the port and its version in the upper corner for a few seconds, with any port. It is a separate small window (it does not modify the port, take focus or intercept clicks). It appears when the game is windowed or in borderless fullscreen; Windows may not display it in exclusive fullscreen. |
+| **Returns when the game closes** | After clicking PLAY, the launcher does not close: it stays near the clock while you play (the icon says "game running"), and the window automatically returns when the game closes, ready to play again. Click the icon to open it sooner. In the icon's menu, **Return to launcher when the game closes** disables this behaviour (the launcher then closes when you open the game, as before). |
+| **Faster gift torrent** | A fixed port (47321) for incoming connections, resuming without rechecking everything, and automatically adjusted upload speed (~20% of download speed, between 64 KB/s and 2 MB/s), to avoid saturating the connection and slowing the download. For those who prefer **uTorrent or qBittorrent**: **OPEN IN MY APP** opens the torrent in your PC's application (and copies the folder path), and **I'VE ALREADY DOWNLOADED IT** checks the downloaded data piece by piece; if the application saved it in a folder named after the torrent, the launcher puts the files in the correct location. |
+| **Background downloads** | Closing the launcher while the Christmas Gift is downloading does not stop the download: it stays in the Windows system tray, near the clock. Click the icon to view it; once finished, the launcher closes automatically. |
+| **Does not interfere with your PC** | It does not install or modify drivers, and does not write to the Windows registry (the only exception is the `VICTORY_HOME` / `SIXMOON_HOME` variable, only if you change the port data folder under FOLDERS). It only writes the port to the game folder, its settings, the launcher preferences to `%APPDATA%\LauncherDoRafa`, and shortcuts if you want them. |
 
-No jogo com o Victory (NVIDIA), **F1** abre o menu completo e **F3** o painel de estatísticas.
+In-game with Victory (NVIDIA), **F1** opens the full menu and **F3** opens the statistics panel.
 
-## Para quem mantém o repositório
+## For repository maintainers
 
-### Lançar uma versão nova do launcher
+### Releasing a new launcher version
 
-Antes, anote as mudanças em **`NOVIDADES.md`**, na seção "Próxima versão" (uma por linha, em português simples). O launcher mostra isso como **"O QUE MUDOU NA vX.Y.Z"** na primeira vez que o pessoal abre a versão nova (e ao clicar no número da versão, lá em cima). O `publicar.cmd` coloca as mesmas linhas nas notas da release e depois troca "Próxima versão" pelo número publicado, abrindo uma seção nova (e manda isso para o GitHub se você estiver no `main`).
+First, record the changes in **`NOVIDADES.md`**, in the "Próxima versão" (Next version) section (one per line, in simple Portuguese). The launcher displays these as **"WHAT CHANGED IN vX.Y.Z"** the first time users open the new version (and when clicking the version number at the top). `publicar.cmd` places the same lines in the release notes and then replaces "Próxima versão" with the published version number, opening a new section (and pushes this to GitHub if you are on `main`).
 
-Dê dois cliques no `publicar.cmd` (ou rode `.\publicar.ps1`, ou `.\publicar.ps1 3.1.0` para escolher a versão).
-Ele compila o `LauncherDoRafa.exe` no seu PC (um arquivo só, não precisa instalar .NET) e publica a release `launcher-vX.Y.Z`.
-Os launchers instalados se atualizam na próxima abertura, ou pelo aviso de versão nova se estiverem abertos.
+Double-click `publicar.cmd` (or run `.\publicar.ps1`, or `.\publicar.ps1 3.1.0` to choose the version).
+It compiles `LauncherDoRafa.exe` on your PC (a single file, no need to install .NET) and publishes the `launcher-vX.Y.Z` release.
+Installed launchers update the next time they open, or through the new version notification if they are already open.
 
-Precisa (uma vez só) do .NET SDK e do GitHub CLI logado (`gh auth login`).
-O Action **Release do launcher** ficou só como reserva, manual, e gera o `.exe` sem a pasta `Extras`.
+Requires (one time only) the .NET SDK and an authenticated GitHub CLI (`gh auth login`).
+The **Release do launcher** (Launcher release) Action is now only a manual fallback, and generates the `.exe` without the `Extras` folder.
 
-### Backups dos ports
+### Port backups
 
-- **Backup do Victory NVIDIA:** roda sozinho a cada 3 horas; cada backup leva o `victory.exe`, o código-fonte daquela versão (o Victory é GPL-3.0), um `SHA256SUMS.txt` e o link da release original.
-- **Victory NVIDIA compilado da cópia:** o repositório foi bloqueado no GitHub e a cópia congelada em 01/12/2026 está em [git.gtahub.st](https://git.gtahub.st/github/trustno1-coder--VIctory-NVIDIA) (o autor seguiu no Darner). O `build-victory-nvidia.yml` compila o `victory.exe` da `main` dessa cópia, que tem commits depois da última release deles, e guarda o repositório inteiro num `git bundle` em cada release. Sai como versão de teste (`victory-v<data>-<commit>-test`, só em VERSÕES); rodado à mão com `estavel` = 1, vira a versão padrão.
-- **Backup do cool_fox:** igual ao do sixmoon, como `coolfox-<tag>`, com o código-fonte (GPL-3.0-or-later).
-- **Backup do VIctory AMD:** a cada hora, como `vamd-<tag>`, com o código-fonte (GPL-3.0) e o link da origem.
-- **Backup do ScarlettPort:** a cada hora, como `scarlett-<tag>`, com o código-fonte (GPL) e o link da origem.
-- **Compilação do mandy:** a cada 3 horas, se o `main` do mandy tem commit novo, o GitHub compila e publica `mandy-v<data>-<commit>`, com o código-fonte (GPL-3.0), o link da origem e a lista do que mudou.
-- **Backup do sixmoon:** roda a cada 3 horas, igual ao do Victory, e guarda cada versão nova como `sixmoon-<tag>`, com o código-fonte (GPL-3.0-or-later) e o link da origem.
-- **Backup do RAZDA4A XEN:** roda a cada 3 horas, confere o `main` do XEN e, se mudou, guarda a versão como `xen-<commit>`, com o código-fonte (o XEN também é GPL-3.0) e o link da origem.
-- **Backup completo do código:** a cada 6 horas, o repositório inteiro de cada port (todos os branches, todas as tags e o histórico) vira um arquivo `.bundle` do git na release `codigo-<port>`. Cada bundle tem tudo dos anteriores: branch apagado na origem continua aqui, e branch reescrito guarda o que tinha antes em `refs/antigos/<data>/`. Restaurar: `git clone --mirror <arquivo>.bundle pasta.git`. Port novo no launcher entra na lista do `backup-codigo.yml`. Feito depois que o repositório do jaxe saiu do ar (04/12/2026) com o código da versão AMD mais nova fora de todos os backups (eles baixavam o código pela tag, que apontava para o branch NVIDIA).
+- **Victory NVIDIA backup:** runs automatically every 3 hours; each backup contains `victory.exe`, the source code for that version (Victory is GPL-3.0), a `SHA256SUMS.txt` file and a link to the original release.
+- **Victory NVIDIA compiled from the copy:** the repository was blocked on GitHub and the copy frozen on 01/12/2026 is available at [git.gtahub.st](https://git.gtahub.st/github/trustno1-coder--VIctory-NVIDIA) (the author continued with Darner). `build-victory-nvidia.yml` compiles `victory.exe` from the `main` branch of that copy, which contains commits made after their last release, and stores the entire repository in a `git bundle` in each release. It is published as a test version (`victory-v<data>-<commit>-test`, only under VERSIONS); when run manually with `estavel` = 1, it becomes the default version.
+- **cool_fox backup:** the same as sixmoon's, as `coolfox-<tag>`, with the source code (GPL-3.0-or-later).
+- **VIctory AMD backup:** every hour, as `vamd-<tag>`, with the source code (GPL-3.0) and a link to the original source.
+- **ScarlettPort backup:** every hour, as `scarlett-<tag>`, with the source code (GPL) and a link to the original source.
+- **mandy compilation:** every 3 hours, if mandy's `main` branch has a new commit, GitHub compiles and publishes `mandy-v<data>-<commit>`, with the source code (GPL-3.0), a link to the original source and a list of changes.
+- **sixmoon backup:** runs every 3 hours, just like Victory's, and stores each new version as `sixmoon-<tag>`, with the source code (GPL-3.0-or-later) and a link to the original source.
+- **RAZDA4A XEN backup:** runs every 3 hours, checks XEN's `main` branch and, if it has changed, stores the version as `xen-<commit>`, with the source code (XEN is also GPL-3.0) and a link to the original source.
+- **Complete source code backup:** every 6 hours, the entire repository for each port (all branches, all tags and the history) is turned into a git `.bundle` file in the `codigo-<port>` release. Each bundle contains everything from previous bundles: branches deleted upstream remain here, and rewritten branches preserve their previous contents in `refs/antigos/<data>/`. To restore: `git clone --mirror <arquivo>.bundle pasta.git`. New ports added to the launcher are added to the list in `backup-codigo.yml`. This was implemented after the jaxe repository went offline (04/12/2026), with the source code for the newest AMD version missing from all backups (they downloaded the code using the tag, which pointed to the NVIDIA branch).
 
-Os quatro podem ser disparados na aba Actions ("Run workflow") e nunca viram a "latest", que fica sempre com o launcher.
+All four can be triggered from the Actions tab ("Run workflow") and never become the "latest" release, which is always reserved for the launcher.
 
-### Backup das versões no seu PC
+### Backing up versions on your PC
 
-As releases deste repositório (os backups dos ports, o mod menu e as últimas versões do launcher) também ficam guardadas no seu PC, para o caso de o repositório precisar mudar de lugar ou sair do ar.
+The releases from this repository (port backups, the mod menu and the latest launcher versions) are also stored on your PC, in case the repository needs to move or goes offline.
 
-- Dê dois cliques no **`backup-versoes.cmd`**: na primeira vez ele pergunta a pasta (uns 3,5 GB hoje) e baixa tudo, com as notas de cada versão. Daí em diante, a cada `git pull` (e no fim do `publicar.cmd`) ele baixa só o que for novo, sozinho.
-- Uma versão que sumir do GitHub continua guardada.
-- Para publicar tudo num repositório novo: `.\restaurar-versoes.ps1 -Repo dono/repositorio`. Depois troque o repositório no `Config.cs` (LauncherOwner e LauncherRepo), no `publicar.ps1`, no `backup-versoes.ps1`, no `GITHUB_REPO` do servidor e nos links deste README.
+- Double-click **`backup-versoes.cmd`**: the first time, it asks for a folder (around 3.5 GB at present) and downloads everything, including the notes for each version. From then on, every time you run `git pull` (and at the end of `publicar.cmd`), it automatically downloads only what is new.
+- A version that disappears from GitHub remains backed up.
+- To publish everything to a new repository: `.\restaurar-versoes.ps1 -Repo dono/repositorio`. Then change the repository in `Config.cs` (LauncherOwner and LauncherRepo), `publicar.ps1`, `backup-versoes.ps1`, the server's `GITHUB_REPO` and the links in this README.
 
-### Compilar na sua máquina
+### Compiling on your machine
 
-Precisa do [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) ou mais novo.
+Requires the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) or newer.
 
 ```powershell
 dotnet run --project LauncherDoRafa
@@ -195,35 +195,35 @@ dotnet run --project LauncherDoRafa
 dotnet publish LauncherDoRafa -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o out
 ```
 
-Prévia das telas em PNG, sem abrir janela (`LAUNCHERDORAFA_LANG=en|es|ru` gera em outro idioma):
+Preview the screens as PNGs, without opening a window (`LAUNCHERDORAFA_LANG=en|es|ru` generates them in another language):
 
 ```powershell
 dotnet run --project Preview -- .
 ```
 
-Os prints do topo deste README (`docs/telas`) saem dessa prévia, em 1470x870: `preview-library.png` → `principal.png`, `preview-ready.png` → `port.png`, `preview-settings.png` → `configuracoes.png`, `preview-saves.png` → `saves.png`, `preview-modsdl.png` → `presente.png` e `preview-starsnag.png` → `procurado.png` (com `-p:Version=X.Y.Z` o número da versão aparece no topo).
+The screenshots at the top of this README (`docs/telas`) come from this preview, at 1470x870: `preview-library.png` → `principal.png`, `preview-ready.png` → `port.png`, `preview-settings.png` → `configuracoes.png`, `preview-saves.png` → `saves.png`, `preview-modsdl.png` → `presente.png` and `preview-starsnag.png` → `procurado.png` (with `-p:Version=X.Y.Z`, the version number appears at the top).
 
 ### Extras
 
-Dois jeitos de pôr arquivos na pasta do jogo (e o `.torrent` / `magnet.txt` do presente):
+Two ways to put files in the game folder (and the gift's `.torrent` / `magnet.txt`):
 
-- **Pelo painel (recomendado):** aba **EXTRAS** do painel. Suba os arquivos com o caminho dentro da pasta do jogo: ficam no rascunho, sem nenhum launcher ver. **PUBLICAR** manda para todo mundo: cada launcher baixa o que falta ou mudou na próxima abertura, conferindo a SHA-256, sem precisar lançar um launcher novo. Um arquivo que já estava na pasta da pessoa e não veio do launcher não é trocado.
-- **Dentro do .exe:** a pasta `LauncherDoRafa\Extras` (fora do git) vai embutida no `LauncherDoRafa.exe` na hora de compilar.
+- **Through the dashboard (recommended):** the **EXTRAS** tab of the dashboard. Upload the files with their intended paths within the game folder: they remain in the draft, invisible to all launchers. **PUBLISH** sends them to everyone: each launcher downloads whatever is missing or has changed the next time it opens, verifying the SHA-256, without requiring a new launcher release. A file that was already in the user's folder and did not come from the launcher is not replaced.
+- **Inside the .exe:** the `LauncherDoRafa\Extras` folder (outside git) is embedded in `LauncherDoRafa.exe` during compilation.
 
-### LDR CLI (testers e devs do Donnie)
+### LDR CLI (Donnie testers and developers)
 
-A pasta [`ldr-cli/`](ldr-cli/README.md) tem o **LDR CLI**, a ferramenta de terminal para melhorar o Donnie com segurança: versões de teste lado a lado (`donnieteste-v*`, que o launcher não oferece), experimentos A/B às cegas, o veredito de cada versão nos mesmos PCs do painel, as travas antes de publicar (uma mudança por versão) e os forks da comunidade. Também é um servidor MCP para agentes (`ldr mcp`).
+The [`ldr-cli/`](ldr-cli/README.md) folder contains **LDR CLI**, the terminal tool for safely improving Donnie: side-by-side test versions (`donnieteste-v*`, which the launcher does not offer), blind A/B experiments, the verdict on each version using the same PCs from the dashboard, safeguards before publishing (one change per version), and community forks. It is also an MCP server for agents (`ldr mcp`).
 
-### Configuração opcional
+### Optional configuration
 
-Um `launcher.json` ao lado do `.exe` muda de onde ele baixa (veja `launcher.example.json`).
+A `launcher.json` file alongside the `.exe` changes where it downloads from (see `launcher.example.json`).
 
-## Licenças
+## Licences
 
-- O código deste launcher é MIT (veja [LICENSE](LICENSE)).
-- O Victory NVIDIA é de [trustno1-coder](https://github.com/trustno1-coder/VIctory-NVIDIA) e o RAZDA4A XEN é de [crossducking](https://github.com/crossducking/RAZDA4A-XEN), os dois sob GPL-3.0. Os backups daqui são cópias sem alteração, publicadas junto com o código-fonte.
-- O mapa de teclas da tela TECLAS E MOUSE (com o truekeys) é traduzido e adaptado do [mapa do truekeys](https://fivenine.github.io/truekeys/), de [FiveNine](https://github.com/FiveNine/truekeys), sob licença MIT (Copyright (c) 2026 the truekeys contributors; o aviso completo está em LauncherDoRafa/TrueKeysMap.cs). O truekeys em si é baixado do GitHub do autor e não fica neste repositório.
-- O multiplayer da página SERVIDORES é o [sixm](https://github.com/traidy2222/sixm), de [traidy2222](https://github.com/traidy2222) e quem contribui com ele, sob GPL-3.0-or-later. O launcher não muda nada no mod e não o redistribui: baixa a release do GitHub do autor (conferindo o SHA-256) e mostra a lista pública de servidores dele. O código dele fica guardado no backup de código (`codigo-sixm`).
-- Os arquivos da NVIDIA (DLSS) e da AMD (FSR) são baixados pelos próprios ports, das fontes oficiais, e não ficam neste repositório.
-- A faixa "Tropa do Juvitando" usa a fonte Pricedown, de Ray Larabie ([Typodermic](https://typodermicfonts.com/pricedown/)), convertida em desenho. O arquivo da fonte não faz parte do launcher.
-- Este projeto não tem relação com o desenvolvedor ou a distribuidora do jogo, nem com a NVIDIA ou a AMD.
+- The source code for this launcher is MIT-licensed (see [LICENSE](LICENSE)).
+- Victory NVIDIA is by [trustno1-coder](https://github.com/trustno1-coder/VIctory-NVIDIA) and RAZDA4A XEN is by [crossducking](https://github.com/crossducking/RAZDA4A-XEN), both under GPL-3.0. The backups here are unmodified copies, published alongside the source code.
+- The key map on the KEYBOARD AND MOUSE screen (using truekeys) is translated and adapted from the [truekeys map](https://fivenine.github.io/truekeys/), by [FiveNine](https://github.com/FiveNine/truekeys), under the MIT licence (Copyright (c) 2026 the truekeys contributors; the full notice is in LauncherDoRafa/TrueKeysMap.cs). truekeys itself is downloaded from the author's GitHub and is not stored in this repository.
+- The multiplayer feature on the SERVERS page is [sixm](https://github.com/traidy2222/sixm), by [traidy2222](https://github.com/traidy2222) and its contributors, under GPL-3.0-or-later. The launcher does not modify the mod or redistribute it: it downloads the release from the author's GitHub (verifying SHA-256) and displays its public server list. Its source code is stored in the source code backup (`codigo-sixm`).
+- NVIDIA (DLSS) and AMD (FSR) files are downloaded by the ports themselves, from official sources, and are not stored in this repository.
+- The "Tropa do Juvitando" banner uses the Pricedown font, by Ray Larabie ([Typodermic](https://typodermicfonts.com/pricedown/)), converted to artwork. The font file is not part of the launcher.
+- This project is not affiliated with the game's developer or publisher, NVIDIA or AMD.
