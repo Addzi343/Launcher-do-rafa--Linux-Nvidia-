@@ -133,15 +133,16 @@
         bar.setAttribute("aria-valuenow", Math.round(pct));
         bar.firstElementChild.style.width = pct + "%";
       }
-      paintSprint(d.sprint);
+      paintSprint(d.sprint && { ...d.sprint, total: d.arrecadado, doacoesTotal: d.doacoes });
       if (d.ativo === false) {
         $("[data-pay-go]").disabled = true;
         $("[data-pay-note]").textContent = "A caixinha está fechada agora. Volte daqui a pouco!";
       }
     } catch {}
   }
-  // a meta do fim de semana: a faixa no topo e o cartão na caixinha. Encerrada sem bater, some; batida, fica o
-  // "meta batida" por 2 dias depois do fim
+  // a meta da grande atualização: a faixa no topo e o cartão na caixinha. Conta o total da caixinha (decisão de
+  // 14/12: chegar a R$ 1.500), mesmo se o servidor ainda contar só o fim de semana. Encerrada sem bater, some;
+  // batida, fica o "meta batida" por 2 dias depois do fim
   let sprintData = null;
   function left(ms) {
     const h = Math.max(0, Math.floor(ms / 3600000)), d = Math.floor(h / 24);
@@ -151,6 +152,7 @@
     sprintData = s || null;
     const bar = $("[data-sprint]"), card = $("[data-sprint-goal]");
     if (!bar || !card) return;
+    if (s && s.total > s.arrecadado) s = { ...s, arrecadado: s.total, doacoes: s.doacoesTotal ?? s.doacoes, batida: s.batida || s.total >= s.meta };
     const now = Date.now(), end = s ? s.ate * 1000 : 0;
     const show = s && s.meta > 0 && (!s.encerrada || (s.batida && now - end < 2 * 86400000));
     bar.hidden = card.hidden = !show;
@@ -159,8 +161,8 @@
     const leftTxt = s.batida ? "meta batida!" : s.encerrada ? "encerrada" : left(end - now);
     const endTxt = new Date(end).toLocaleString("pt-BR", { weekday: "long", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
     const text = s.batida
-      ? `Meta batida! Obrigado a cada um: a próxima atualização do launcher sai antes de terça.`
-      : `Se a caixinha bater ${brl(s.meta)} até ${endTxt}, a próxima atualização do launcher sai antes de terça.`;
+      ? `Meta batida! Obrigado a cada um: a grande atualização do launcher sai antes de terça.`
+      : `Faltam ${brl(Math.max(0, s.meta - s.arrecadado))}: chegando a ${brl(s.meta)} até ${endTxt}, a grande atualização sai antes de terça.`;
     bar.classList.toggle("sprint--done", s.batida);
     card.classList.toggle("goal--done", s.batida);
     $("[data-sprint-text]").textContent = text;
@@ -169,7 +171,7 @@
     $("[data-sprint-raised]").textContent = brl(s.arrecadado);
     $("[data-sprint-target]").textContent = brl(s.meta);
     $("[data-sprint-left]").textContent = leftTxt;
-    $("[data-sprint-goaltext]").textContent = `${text} ${nf.format(s.doacoes)} ${s.doacoes === 1 ? "doação" : "doações"} neste fim de semana.`;
+    $("[data-sprint-goaltext]").textContent = `${text} ${nf.format(s.doacoes)} ${s.doacoes === 1 ? "doação" : "doações"} no total.`;
     const gb = $("[data-sprint-goalbar]");
     gb.setAttribute("aria-valuenow", Math.round(pct));
     gb.firstElementChild.style.width = pct + "%";
@@ -194,7 +196,9 @@
   /* ------------------------------------------------------------------ ports */
   const VENDOR = { nvidia: "NVIDIA", amd: "AMD", both: "NVIDIA · AMD", linux: "Linux · AMD" };
   const STATUS = { beta: "Beta", alpha: "Alpha", novo: "Novo", teste: "Em teste" };
-  let PORTS = [], filter = "all";
+  let PORTS = [], filter = "all", sortBy = "live";
+  const played = {}; // "7" e "30": por port, { pcs, horas } (do /ports/jogados)
+  const playedOf = (k) => (played[sortBy] && played[sortBy][k]) || null;
   const liveOf = (k) => (portsOnline[k] && portsOnline[k].playing) || 0;
 
   function portCard(p) {
@@ -206,6 +210,7 @@
       </div>
       <p class="port__desc">${esc(p.desc)}</p>
       <div class="port__tags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}${p.mods ? '<span class="is-mod">Mods em 1 clique</span>' : ""}</div>
+      ${sortBy !== "live" ? `<p class="port__played">${playedOf(p.key) ? `<strong>${nf.format(playedOf(p.key).pcs)} PCs</strong> · ${nf.format(Math.round(playedOf(p.key).horas))} h jogadas em ${sortBy} dias` : `Pouca gente jogou nos últimos ${sortBy} dias`}</p>` : ""}
       <div class="port__foot">
         <span class="port__live ${n ? "is-on" : ""}" data-live="${esc(p.key)}"><span class="dot ${n ? "dot--ok" : "dot--none"}"></span>${n ? nf.format(n) + " jogando agora" : "Ninguém jogando agora"}</span>
         <a class="port__link" href="${esc(p.url)}" rel="noopener">Código ${icon("i-external")}</a>
@@ -221,7 +226,10 @@
       : p.vendor === filter || p.vendor === "both";
     let list = main.filter(pass);
     // a ordem: quem tem mais gente jogando agora primeiro (como o PRINCIPAIS do launcher), Linux no fim
-    list.sort((a, b) => (a.vendor === "linux") - (b.vendor === "linux") || liveOf(b.key) - liveOf(a.key));
+    // ou, escolhido em "Ordenar por", os mais jogados (PCs nos últimos dias, depois as horas)
+    const pcs = (k) => (playedOf(k) || {}).pcs || 0, hrs = (k) => (playedOf(k) || {}).horas || 0;
+    list.sort((a, b) => (a.vendor === "linux") - (b.vendor === "linux")
+      || (sortBy === "live" ? liveOf(b.key) - liveOf(a.key) : pcs(b.key) - pcs(a.key) || hrs(b.key) - hrs(a.key) || liveOf(b.key) - liveOf(a.key)));
     $("[data-ports]").innerHTML = list.length ? list.map(portCard).join("") : `<p class="muted">Nenhum port neste filtro agora.</p>`;
     $("[data-ports-old]").innerHTML = old.map(portCard).join("");
     $("[data-old-count]").textContent = `(${old.length})`;
@@ -251,6 +259,18 @@
     $$("[data-filters] button").forEach((x) => x.setAttribute("aria-selected", x === b));
     renderPorts();
   });
+  async function loadPlayed(days) {
+    if (played[days]) return true;
+    try { played[days] = (await getJSON(`${SERVER}/ports/jogados?dias=${days}`)).ports || {}; return true; } catch { return false; }
+  }
+  $("[data-sort]").addEventListener("change", async (e) => {
+    const v = e.target.value;
+    if (v !== "live" && !(await loadPlayed(v))) { e.target.value = sortBy; return; }
+    sortBy = v;
+    renderPorts();
+  });
+  // a opção só aparece com o servidor já tendo o /ports/jogados
+  loadPlayed("7").then((ok) => { if (ok) $("[data-sortby]").hidden = false; });
   async function loadPorts() {
     try {
       PORTS = await getJSON("/data/ports.json");
@@ -614,7 +634,16 @@
         </article>`;
       }).join("");
       if (!html) throw 0;
-      box.innerHTML = html;
+      // a "Próxima versão": as primeiras linhas são as novidades grandes (a grande atualização chegando)
+      const next = md.split(/^## /m).slice(1).find((p) => /^Próxima versão/.test(p));
+      const nextItems = next ? next.split("\n").filter((l) => /^- /.test(l)).map((l) => l.slice(2).trim()) : [];
+      const soon = nextItems.length ? `<article class="release release--soon">
+          <div class="release__head"><span class="release__v">Grande atualização<span class="release__tag release__tag--soon">EM BREVE</span></span><span class="release__date">sai antes de terça com a meta</span></div>
+          <ul>${nextItems.slice(0, 5).map((t) => `<li><span class="em" aria-hidden="true">•</span><span>${inline(t)}</span></li>`).join("")}</ul>
+          ${nextItems.length > 5 ? `<p class="more">+ ${nextItems.length - 5} mudanças nela</p>` : ""}
+          <a class="btn btn--primary btn--sm" href="#apoiar">Ajudar a chegar na meta</a>
+        </article>` : "";
+      box.innerHTML = soon + html;
       const v = parts[0].split("\n")[0].split("·")[0].trim();
       $("[data-latest-version]").textContent = "da " + v;
     } catch {
