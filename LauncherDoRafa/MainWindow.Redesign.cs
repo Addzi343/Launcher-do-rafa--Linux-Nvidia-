@@ -57,7 +57,7 @@ public partial class MainWindow
         ControllerStatus.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) UpdateQuickAccess(); };
         CompatHint.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) UpdatePlayCard(); };
         VersionInstalled.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) UpdatePlayCard(); };
-        foreach (var b in new[] { NavPortBtn, NavHomeBtn, NavSavesBtn, NavExtraModsBtn, NavFoldersBtn, NavRankingBtn, NavHistoryBtn, NavIaBtn, NavSettingsBtn, NavCoopBtn, NavReportsBtn, NavMuralBtn })
+        foreach (var b in new[] { NavPortBtn, NavHomeBtn, NavSavesBtn, NavExtraModsBtn, NavFoldersBtn, NavRankingBtn, NavHistoryBtn, NavIaBtn, NavSettingsBtn, NavCoopBtn, NavReportsBtn, NavMuralBtn, NavServersBtn })
             if (b.Content is StackPanel { Children.Count: > 0 } sp && FirstPath(sp.Children[0]) is { } icon) { icon.Width = 18; icon.Height = 18; }
         static Avalonia.Controls.Shapes.Path? FirstPath(Control c) => c switch
         {

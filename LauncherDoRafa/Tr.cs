@@ -4117,6 +4117,10 @@ public static partial class Tr
         ["O assistente de IA olha os logs e o seu PC e pode achar a causa na hora"] = ("The AI assistant looks at the logs and your PC and may find the cause right away", "El asistente de IA mira los logs y tu PC y puede encontrar la causa al momento", "ИИ-помощник посмотрит логи и ваш ПК и может сразу найти причину"),
         // o assistente de IA ainda não lançado (o "em breve" da AJUDA)
         ["EM BREVE"] = ("SOON", "PRONTO", "СКОРО"),
+        ["Multiplayer"] = ("Multiplayer", "Multijugador", "Мультиплеер"),
+        ["Servidores abertos, estilo RP: qualquer um entra. Nos ports do larp."] = ("Open RP-style servers: anyone can join. On the larp ports.", "Servidores abiertos, estilo RP: cualquiera puede entrar. En los ports de larp.", "Открытые RP-серверы: войти может любой. На портах larp."),
+        ["Multiplayer: co-op com os amigos e os servidores de outros jogadores"] = ("Multiplayer: co-op with friends and other players' servers", "Multijugador: co-op con amigos y los servidores de otros jugadores", "Мультиплеер: кооператив с друзьями и серверы других игроков"),
+        ["Multiplayer: co-op com os amigos; os servidores chegam em breve, junto com o assistente de IA"] = ("Multiplayer: co-op with friends; servers are coming soon, with the AI assistant", "Multijugador: co-op con amigos; los servidores llegan pronto, junto con el asistente de IA", "Мультиплеер: кооператив с друзьями; серверы скоро, вместе с ИИ-помощником"),
         ["Todo o tempo"] = ("All time", "Todo el tiempo", "Всё время"),
         ["Ports"] = ("Ports", "Ports", "Порты"),
         ["Jogadores"] = ("Players", "Jugadores", "Игроки"),
@@ -4172,6 +4176,7 @@ public static partial class Tr
         ["Servidores"] = ("Servers", "Servidores", "Серверы"),
         ["Servidores: entre nos servidores de outros jogadores pelo sixm"] = ("Servers: join other players' servers through sixm", "Servidores: entra a los servidores de otros jugadores con sixm", "Серверы: заходите на серверы других игроков через sixm"),
         ["Servidores: o multiplayer chega em breve, junto com o assistente de IA"] = ("Servers: multiplayer is coming soon, together with the AI assistant", "Servidores: el multijugador llega muy pronto, junto con el asistente de IA", "Серверы: мультиплеер скоро появится вместе с ИИ-помощником"),
+        ["Sala privada: só entra quem você chamar pelo link."] = ("Private room: only people you invite by link can join.", "Sala privada: solo entra quien invites por el enlace.", "Закрытая комната: войдут только те, кого вы пригласите по ссылке."),
         ["MULTIPLAYER"] = ("MULTIPLAYER", "MULTIJUGADOR", "МУЛЬТИПЛЕЕР"),
         ["NOVO NO LAUNCHER"] = ("NEW IN THE LAUNCHER", "NUEVO EN EL LAUNCHER", "НОВОЕ В ЛАУНЧЕРЕ"),
         ["Servidores — em breve"] = ("Servers — coming soon", "Servidores — muy pronto", "Серверы — скоро"),
