@@ -137,6 +137,7 @@ public partial class MainWindow
         ApplyDlssNovoGate(); // o DLSS mais novo chega no mesmo lançamento
         ApplyServersGate(); // e os SERVIDORES (o sixm) também
         ApplyPlayersRankGate(); // e o ranking de jogadores
+        ApplyNewDots(); // as bolinhas de novidade acendem com o lançamento
         var tab = IaLaunch.ConfigTabVisible(_iaLaunch.Launched, IaOverrideOn);
         if (FoldersTabIa.IsVisible != tab)
         {

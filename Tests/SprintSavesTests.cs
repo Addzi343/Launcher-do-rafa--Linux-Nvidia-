@@ -23,6 +23,13 @@ static class SprintSavesTests
         check(Changelog.Upcoming(md) is ["**Um**: primeiro", "Dois"], "O QUE VEM: só a Próxima versão (sem o comentário nem a versão publicada)");
         check(Changelog.Upcoming("## Próxima versão\n\n## v4.0.7\n- x\n").Count == 0, "Próxima versão vazia (logo depois de publicar): botão escondido");
 
+        // a ordem arrastada da barra lateral: a da pessoa primeiro; instalado depois entra no fim, na ordem do ranking
+        check(SidebarDrag.Apply(["a", "b", "c", "d"], []) is ["a", "b", "c", "d"], "sem arrastar: a ordem do ranking");
+        check(SidebarDrag.Apply(["a", "b", "c", "d"], ["c", "a"]) is ["c", "a", "b", "d"], "arrastados primeiro, os outros na ordem do ranking");
+        check(SidebarDrag.Apply(["a", "b"], ["x", "b", "b", "a"]) is ["b", "a"], "port que saiu ou repetido não atrapalha");
+        check(SidebarDrag.Target([10, 30, 50], 5) == 0 && SidebarDrag.Target([10, 30, 50], 31) == 2 && SidebarDrag.Target([10, 30, 50], 99) == 3,
+            "onde o port arrastado cai, pelo meio de cada um");
+
         // os saves prontos estão no .exe e têm o que dizem
         foreach (var r in ReadySave.All)
         {

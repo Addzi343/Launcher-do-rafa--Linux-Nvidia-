@@ -277,6 +277,8 @@ public partial class MainWindow : Window
         InitIa();
         InitServers();
         InitMultiplayer();
+        InitSidebarDrag();
+        InitNewDots();
         InitVideos();
         // a primeira tela é a do port de sempre (pedido do Rafa no teste do redesign); sem a pasta do jogo ainda
         // (primeira vez), a biblioteca, para escolher
@@ -9424,6 +9426,12 @@ public partial class MainWindow : Window
                 Progress.IsVisible = false;
                 SetPrimary(T("JOGAR"), PlayIcon, null);
                 PortWatchNudge.IsVisible = true;
+                break;
+            case "menulongo" or "menuarrastado" or "menunovidades" or "confignovo": // a barra lateral (degradês, arrastar) e as bolinhas de novidade
+                SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
+                Progress.IsVisible = false;
+                SetPrimary(T("JOGAR"), PlayIcon, null);
+                DemoSidebarExtras(state);
                 break;
             case "metafds" or "metafdsinfo" or "metafdsbatida": // a faixa da meta curta da caixinha, em cima
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);

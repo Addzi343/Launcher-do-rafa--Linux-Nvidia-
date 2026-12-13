@@ -161,6 +161,8 @@ public partial class MainWindow
         LeftColumn.Opacity = 1;
         SetSidebarWidth(width ?? (collapsed ? SidebarNarrow : SidebarWide));
         LeftColumn.Margin = collapsed ? new Thickness(9, 12, 9, 12) : new Thickness(12, 10, 12, 10);
+        // recolhida, a coluna tem 40: sem a margem da barra de rolagem, os quadrados de 40 (o "+" e os ports) cabem inteiros
+        SidebarList.Margin = collapsed ? new Thickness(0) : new Thickness(0, 0, 6, 0);
         SidebarToggleIcon.Data = Geometry.Parse(collapsed ? "M0,0 L6,5 L0,10 M6,0 L12,5 L6,10" : "M6,0 L0,5 L6,10 M12,0 L6,5 L12,10");
         ToolTip.SetTip(SidebarToggleBtn, collapsed ? T("Abrir o menu") : T("Recolher o menu"));
         foreach (var b in new[] { NavPortBtn, NavHomeBtn, NavSavesBtn, NavExtraModsBtn, NavFoldersBtn, NavRankingBtn, NavHistoryBtn, NavIaBtn, NavSettingsBtn, NavCoopBtn, NavReportsBtn, NavMuralBtn, NavServersBtn })
