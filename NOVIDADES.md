@@ -9,6 +9,7 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 
 ## Próxima versão
 
+- BIBLIOTECA: o Sherex AMD, port brasileiro que está indo muito bem no launcher, ganhou destaque: o selo DESTAQUE BR com a bandeira, a borda verde e amarela e, para quem tem placa AMD, o lugar logo depois do port aberto.
 - TECLAS: o Sherex AMD, o Port Gellhorn e o Clancy agora trocam as teclas pelo launcher, com o truekeys (antes a tela TECLAS deles abria vazia). A tela mostra as teclas mesmo com o truekeys desligado, e trocar uma liga ele de novo.
 - VODKA e Sherex com o truekeys: mirar e atirar voltam a funcionar. O teclado e mouse próprio do VODKA ficava ligado junto e brigava com o truekeys; agora ele desliga sozinho quando o truekeys está ativo.
 - MODS: sem a pasta do jogo (ou sem port com carregador de mods instalado), a página mostra todos os mods do mesmo jeito, com o botão para escolher a pasta ou instalar o port.

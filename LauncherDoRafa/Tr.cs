@@ -3880,6 +3880,8 @@ public static partial class Tr
         ["Escolha a pasta do jogo para instalar os mods. Dá para conhecer todos aqui antes."] = ("Choose the game folder to install mods. You can browse them all here first.", "Elige la carpeta del juego para instalar los mods. Puedes conocerlos todos aquí antes.", "Выберите папку игры, чтобы устанавливать моды. Сначала можно посмотреть их все здесь."),
         ["Instale o {0} para instalar os mods dele. Dá para conhecer todos aqui antes."] = ("Install {0} to install its mods. You can browse them all here first.", "Instala {0} para instalar sus mods. Puedes conocerlos todos aquí antes.", "Установите {0}, чтобы ставить его моды. Сначала можно посмотреть их все здесь."),
         ["✓ Salvo, e o truekeys foi ligado de novo. Vale no próximo JOGAR."] = ("✓ Saved, and truekeys was turned back on. It applies on the next PLAY.", "✓ Guardado, y truekeys se volvió a activar. Vale en el próximo JUGAR.", "✓ Сохранено, truekeys снова включён. Сработает при следующем запуске."),
+        ["DESTAQUE BR"] = ("BRAZIL PICK", "DESTACADO BR", "ВЫБОР БРАЗИЛИИ"),
+        ["Destaque do launcher: port brasileiro, feito pela comunidade daqui. Apoie o projeto!"] = ("Launcher pick: a Brazilian port, made by the community here. Support the project!", "Destacado del launcher: port brasileño, hecho por la comunidad de aquí. ¡Apoya el proyecto!", "Выбор лаунчера: бразильский порт, сделанный местным сообществом. Поддержите проект!"),
         ["o port do momento"] = ("the port of the moment", "el port del momento", "порт момента"),
         ["o port do launcher"] = ("the launcher's own port", "el port del launcher", "порт лаунчера"),
         ["Guardado em {0}"] = ("Kept on {0}", "Guardado el {0}", "Сохранено {0}"),

@@ -3814,6 +3814,8 @@ public static partial class Tr
         ["Instale o {0} para instalar os mods dele. Dá para conhecer todos aqui antes."] = "برای نصب مودهای {0} اول آن را نصب کنید. می‌توانید اول همه را همین‌جا ببینید.",
         ["não instalado"] = "نصب نشده",
         ["✓ Salvo, e o truekeys foi ligado de novo. Vale no próximo JOGAR."] = "✓ ذخیره شد و truekeys دوباره روشن شد. از اجرای بعدی اعمال می‌شود.",
+        ["DESTAQUE BR"] = "منتخب برزیل",
+        ["Destaque do launcher: port brasileiro, feito pela comunidade daqui. Apoie o projeto!"] = "منتخب لانچر: پورتی برزیلی، ساخته‌ی جامعه‌ی همین‌جا. از این پروژه حمایت کنید!",
         ["o port do momento"] = "پورت این روزها",
         ["o port do launcher"] = "پورت خودِ لانچر",
     };
