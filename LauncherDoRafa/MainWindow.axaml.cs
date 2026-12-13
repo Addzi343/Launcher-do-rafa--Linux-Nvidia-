@@ -8486,8 +8486,9 @@ public partial class MainWindow : Window
     {
         // a mesma janela mostra as teclas do mod menu (TECLAS DO MOD MENU): volta para as do port
         LeaveLdrKeys();
-        // com o truekeys ligado neste port, as teclas que valem são as dele
-        if (TrueKeysKeysHere) { OpenTrueKeysBindings(); return; }
+        // nos ports do truekeys as teclas são as dele, ligado ou não (13/12: antes, desligado, a tela abria vazia; agora
+        // mostra as teclas, e trocar uma liga ele de novo: SaveTrueKeys)
+        if (TrueKeysHere) { OpenTrueKeysBindings(); return; }
         LeaveTrueKeysMode();
         var amd = IsAmd;
         // XEN, cool_fox, VIctory AMD, mandy, foxhound e sixmoon: as teclas deles, só para ver (o Victory troca aqui)
@@ -8545,7 +8546,6 @@ public partial class MainWindow : Window
             BindingsNote.Text = "";
             BindingsMnkOff.IsVisible = false;
             BuildXenKeysList(IsWhiplashV2 ? [] : IsCoolFox ? CoolFox.Keys : IsMandy ? PortKeys.Mandy : IsReVictory || IsWhipNv ? PortKeys.ReVictory : IsWhiplash ? PortKeys.WhipAmd : IsFoxhound ? PortKeys.Foxhound() : IsSixmoon || IsDonnie || IsJaxeNv || IsOldWolf || IsBelobug || IsRevive || IsBogdy || IsLarpAny || IsSandBar || IsMiniVi || IsTuring ? [] : IsVamdLike ? PortKeys.Vamd : Xen.Keys);
-            if (BindingsList.Children.Count == 0 && TrueKeysHere) BindingsList.Children.Add(TrueKeysOffCard()); // a tela não fica vazia
             BindingsOverlay.IsVisible = true;
             return;
         }
@@ -8573,37 +8573,6 @@ public partial class MainWindow : Window
     }
 
     /// <summary>As teclas fixas do XEN, só para ver (sem trocar).</summary>
-    /// <summary>
-    /// TECLAS de um port que troca as teclas pelo truekeys, com ele desligado: antes a tela ficava só com o texto, sem
-    /// nenhuma tecla (13/12, o Sherex e outros). Um cartão diz por quê e liga o truekeys aqui mesmo.
-    /// </summary>
-    private Control TrueKeysOffCard()
-    {
-        var on = new Button { Content = T("LIGAR O TRUEKEYS"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
-        on.Classes.Add("mk1");
-        on.Click += (_, _) =>
-        {
-            if (!PreviewMode) { _settings.TrueKeys = TrueKeys.Auto; _settings.Save(); } // ele baixa no próximo JOGAR (PrepareTrueKeysAsync)
-            OpenBindings();
-        };
-        return new Border
-        {
-            Background = new SolidColorBrush(Color.Parse("#14FFFFFF")), BorderBrush = new SolidColorBrush(Color.Parse("#33FFFFFF")), BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14), Margin = new Thickness(0, 8, 0, 0),
-            Child = new StackPanel
-            {
-                Spacing = 6,
-                Children =
-                {
-                    new TextBlock { Text = T("TROCAR AS TECLAS AQUI"), FontSize = 10, FontWeight = FontWeight.Bold, LetterSpacing = 2, Foreground = new SolidColorBrush(Color.Parse("#FF7AA2")) },
-                    new TextBlock { Text = F("Com o truekeys ligado, as teclas do {0} aparecem aqui: clique numa e aperte a nova. Ele é o mouse e teclado de verdade do launcher (fica de fora quando há um controle ligado).", PortName(PortKey)),
-                                    FontSize = 12, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap },
-                    on,
-                },
-            },
-        };
-    }
-
     private void BuildXenKeysList((string Group, string Label, string Hint, string[] Keys)[] list)
     {
         BindingsList.Children.Clear();

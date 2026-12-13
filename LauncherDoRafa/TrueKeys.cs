@@ -59,10 +59,14 @@ public static class TrueKeys
     public static (string Name, string Value)[] Env(string port) => port switch
     {
         Larp.Key or Larp.AmdKey or Larp.IceKey or Larp.DilihKey or Larp.AlphaKey or Larp.AlphaAmdKey or MiniVi.Key or Larp.GellhornKey or Larp.ClancyKey => [("LARP_CONTROLS", "mnk"), ("LARP_PROMPTS", "xbox")],
-        // o VODKA lê o LARP_MNK. Da v0.5.3 em diante ele lê o mouse numa thread própria (RIDEV_INPUTSINK), que tira o
-        // WM_INPUT da janela do jogo, e é dali que o truekeys lê: a câmera não virava com o mouse (report #98, 11/12)
-        // o Sherex AMD é o motor do VODKA (base 0.5.5, com a mesma thread de mouse): as mesmas, que valem por cima do LARP_MNK=0 dele
-        Larp.VodkaKey or Larp.SherexKey => [("LARP_CONTROLS", "mnk"), ("LARP_MNK", "1"), ("LARP_PROMPTS", "xbox"), ("LARP_MOUSE_RAW_THREAD", "0")],
+        // VODKA (e o Sherex, que é o motor dele): o teclado e mouse próprio do VODKA (um controle de mentira a partir das
+        // teclas, o clique esquerdo no gatilho direito...) mexe nos mesmos lugares do jogo que o truekeys, e os dois
+        // brigam: com o truekeys ele tem que ficar desligado (README e crates/controls/src/vodka.rs do truekeys). Era
+        // LARP_MNK=1, que forçava ligado: mirar e atirar não funcionavam (Discord, 13/12). LARP_MNK=0 desliga só nesta
+        // abertura (o VODKA lê antes do bindings.ini), sem mexer no arquivo dele. E da v0.5.3 em diante ele lê o mouse
+        // numa thread própria (RIDEV_INPUTSINK), que tira o WM_INPUT da janela do jogo, de onde o truekeys lê: a câmera
+        // não virava (report #98, 11/12); o launcher do VODKA faz o mesmo ao achar o truekeys (LARP_MOUSE_RAW_THREAD=0)
+        Larp.VodkaKey or Larp.SherexKey => [("LARP_CONTROLS", "mnk"), ("LARP_MNK", "0"), ("LARP_PROMPTS", "xbox"), ("LARP_MOUSE_RAW_THREAD", "0")],
         Larp.Sixmoon3Key => [("SIXMOON_CONTROLS", "mnk"), ("SIXMOON_PROMPTS", "xbox")], // as do larp, com o nome do sixmoon
         "vamd" or JaxeNvidia.Key => [("JAXE_CONTROLS", "mnk"), ("JAXE_MNK", "1"), ("JAXE_PROMPTS", "xbox")],
         SandBar.Key or OldWolf.Key or "xmem" or "foxhound" or "revictory" => [("VICTORY_MNK", "1"), ("VICTORY_PROMPTS", "xbox")],

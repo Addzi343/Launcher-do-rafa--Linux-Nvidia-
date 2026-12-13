@@ -555,11 +555,17 @@ public partial class MainWindow
     {
         try
         {
+            // trocou uma tecla com o truekeys desligado: quer o mouse e teclado do launcher, liga de novo (13/12: as
+            // teclas vêm por padrão, sem precisar ativar nada); ele baixa no próximo JOGAR
+            var turnedOn = false;
+            if (_settings.TrueKeys.Length == 0 && !PreviewMode) { _settings.TrueKeys = TrueKeys.Auto; turnedOn = true; }
             _settings.Save();
             var inGame = !PreviewMode && HasFolder && File.Exists(TrueKeysKeys.FilePath(_settings.GamePath));
             if (inGame) TrueKeysKeys.ApplyToGame(_settings.GamePath, _settings.TrueKeysKeys);
             BindingsNote.Foreground = warning is null ? Green : Yellow;
-            BindingsNote.Text = warning ?? (inGame ? T("✓ Salvo. Já vale, até com o jogo aberto.") : T("✓ Salvo. Vale no próximo JOGAR."));
+            BindingsNote.Text = warning ?? (turnedOn ? T("✓ Salvo, e o truekeys foi ligado de novo. Vale no próximo JOGAR.")
+                                 : inGame ? T("✓ Salvo. Já vale, até com o jogo aberto.") : T("✓ Salvo. Vale no próximo JOGAR."));
+            if (turnedOn) { BindingsPill.Background = new SolidColorBrush(Color.Parse("#243DDC97")); BindingsPillText.Text = T("TrueKeys ligado"); BindingsPillText.Foreground = new SolidColorBrush(Color.Parse("#7CF0BE")); }
         }
         catch (Exception ex)
         {
