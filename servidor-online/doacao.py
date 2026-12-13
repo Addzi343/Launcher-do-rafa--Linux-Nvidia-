@@ -389,6 +389,42 @@ def _totals():
     return {"arrecadado": round(float(row[0]), 2), "doacoes": int(row[1])}
 
 
+# A meta curta (do fim de semana): quanto entrou na caixinha entre SPRINT_DESDE e SPRINT_ATE, contra SPRINT_META. As
+# variáveis do servidor trocam tudo sem deploy (datas em ISO com o fuso, como 2026-12-12T00:00:00-03:00); SPRINT_META=0
+# desliga. Sem elas, vale a do fim de semana de 12 a 14/12/2026: R$ 1.500 até segunda 23:59 (Brasília).
+SPRINT_PADRAO = {"meta": 1500, "desde": "2026-12-12T00:00:00-03:00", "ate": "2026-12-14T23:59:59-03:00",
+                 "texto": "Se a caixinha bater a meta até segunda 23:59, a próxima atualização do launcher sai antes de terça."}
+
+
+def _when(text):
+    from datetime import datetime
+    try:
+        return datetime.fromisoformat(text).timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
+def sprint(now=None):
+    """{"meta", "arrecadado", "doacoes", "desde", "ate", "texto", "batida", "encerrada"}, ou None sem meta curta."""
+    try:
+        meta = float(os.environ.get("SPRINT_META", SPRINT_PADRAO["meta"]))
+    except ValueError:
+        meta = 0
+    desde = _when(os.environ.get("SPRINT_DESDE", SPRINT_PADRAO["desde"]))
+    ate = _when(os.environ.get("SPRINT_ATE", SPRINT_PADRAO["ate"]))
+    if meta <= 0 or desde is None or ate is None or ate <= desde:
+        return None
+    now = time.time() if now is None else now
+    totals()  # dispara a busca dos Pix novos, como no total
+    def calc():
+        with relatorios._db_lock:
+            return _donations_db().execute("SELECT COALESCE(SUM(valor), 0), COUNT(*) FROM doacoes WHERE ts >= ? AND ts <= ?", (desde, ate)).fetchone()
+    row = _cache.get(("sprint", desde, ate), 10, 60, calc)
+    arrecadado = round(float(row[0]), 2)
+    return {"meta": meta, "arrecadado": arrecadado, "doacoes": int(row[1]), "desde": desde, "ate": ate,
+            "texto": os.environ.get("SPRINT_TEXTO", SPRINT_PADRAO["texto"])[:300], "batida": arrecadado >= meta, "encerrada": now > ate}
+
+
 def receipts(limit=500):
     """Para o painel: cada Pix pago da caixinha e dos vídeos (hora, valor doado, o que chegou na conta; no de vídeo, o
     vídeo que ele pagou, ou nada se o envio não chegou) e os totais, com o recebido de verdade (a soma dos líquidos; um

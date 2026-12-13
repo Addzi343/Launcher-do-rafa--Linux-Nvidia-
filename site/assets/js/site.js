@@ -133,12 +133,48 @@
         bar.setAttribute("aria-valuenow", Math.round(pct));
         bar.firstElementChild.style.width = pct + "%";
       }
+      paintSprint(d.sprint);
       if (d.ativo === false) {
         $("[data-pay-go]").disabled = true;
         $("[data-pay-note]").textContent = "A caixinha está fechada agora. Volte daqui a pouco!";
       }
     } catch {}
   }
+  // a meta do fim de semana: a faixa no topo e o cartão na caixinha. Encerrada sem bater, some; batida, fica o
+  // "meta batida" por 2 dias depois do fim
+  let sprintData = null;
+  function left(ms) {
+    const h = Math.max(0, Math.floor(ms / 3600000)), d = Math.floor(h / 24);
+    return d > 0 ? `faltam ${d}d ${h % 24}h` : h > 0 ? `faltam ${h}h ${Math.floor(ms / 60000) % 60}min` : `faltam ${Math.max(1, Math.ceil(ms / 60000))}min`;
+  }
+  function paintSprint(s) {
+    sprintData = s || null;
+    const bar = $("[data-sprint]"), card = $("[data-sprint-goal]");
+    if (!bar || !card) return;
+    const now = Date.now(), end = s ? s.ate * 1000 : 0;
+    const show = s && s.meta > 0 && (!s.encerrada || (s.batida && now - end < 2 * 86400000));
+    bar.hidden = card.hidden = !show;
+    if (!show) return;
+    const pct = Math.max(2, Math.min(100, (s.arrecadado / s.meta) * 100));
+    const leftTxt = s.batida ? "meta batida!" : s.encerrada ? "encerrada" : left(end - now);
+    const endTxt = new Date(end).toLocaleString("pt-BR", { weekday: "long", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+    const text = s.batida
+      ? `Meta batida! Obrigado a cada um: a próxima atualização do launcher sai antes de terça.`
+      : `Se a caixinha bater ${brl(s.meta)} até ${endTxt}, a próxima atualização do launcher sai antes de terça.`;
+    bar.classList.toggle("sprint--done", s.batida);
+    card.classList.toggle("goal--done", s.batida);
+    $("[data-sprint-text]").textContent = text;
+    $("[data-sprint-bar]").style.width = pct + "%";
+    $("[data-sprint-nums]").textContent = `${brl(s.arrecadado)} de ${brl(s.meta)} · ${leftTxt}`;
+    $("[data-sprint-raised]").textContent = brl(s.arrecadado);
+    $("[data-sprint-target]").textContent = brl(s.meta);
+    $("[data-sprint-left]").textContent = leftTxt;
+    $("[data-sprint-goaltext]").textContent = `${text} ${nf.format(s.doacoes)} ${s.doacoes === 1 ? "doação" : "doações"} neste fim de semana.`;
+    const gb = $("[data-sprint-goalbar]");
+    gb.setAttribute("aria-valuenow", Math.round(pct));
+    gb.firstElementChild.style.width = pct + "%";
+  }
+  setInterval(() => sprintData && paintSprint(sprintData), 30000);
   async function loadGitHub() {
     try {
       const r = await getJSON(`https://api.github.com/repos/${REPO}`);

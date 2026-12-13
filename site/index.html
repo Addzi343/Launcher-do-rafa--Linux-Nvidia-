@@ -72,6 +72,12 @@
     <div class="hero__bg" aria-hidden="true"></div>
     <div class="wrap hero__in">
       <div class="hero__text">
+        <!-- a meta curta da caixinha (o "sprint" do /doar/meta): só aparece com ela no ar -->
+        <a class="sprint" href="#apoiar" data-sprint hidden>
+          <span class="sprint__tag">Meta do fim de semana</span>
+          <span class="sprint__text" data-sprint-text>Se a caixinha bater R$ 1.500 até segunda 23:59, a próxima atualização sai antes de terça.</span>
+          <span class="sprint__row"><span class="sprint__bar"><span data-sprint-bar></span></span><span class="sprint__nums" data-sprint-nums></span></span>
+        </a>
         <p class="live" data-live-hero><span class="live__dot"></span><span data-live-text>Gente jogando agora</span></p>
         <h1 class="hero__title"><span>Todos os ports.</span><br><span class="grad">Um launcher só.</span></h1>
         <p class="hero__lead">Ele instala, atualiza e guarda backup dos ports de GTA&nbsp;VI para PC, para placa <strong>NVIDIA</strong> ou <strong>AMD</strong>. Você escolhe o port, aponta a pasta do seu dump e clica em <strong>JOGAR</strong>.</p>
@@ -335,6 +341,16 @@
         <p class="eyebrow">Caixinha do projeto · ninguém é obrigado</p>
         <h2 id="t-apoiar" class="h2 h2--xl">Ajude o launcher <span class="grad">a ir mais longe</span></h2>
         <p class="section__lead">O launcher é grátis e sempre vai ser. As doações pagam o servidor dos relatórios e a meta de um <strong>PC de testes</strong>, para testar os ports em mais placas antes de chegarem em você.</p>
+
+        <div class="goal goal--sprint" data-sprint-goal hidden>
+          <p class="goal__tag">Meta do fim de semana <span class="goal__left" data-sprint-left></span></p>
+          <div class="goal__nums">
+            <span class="goal__raised" data-sprint-raised>R$ 0</span>
+            <span class="goal__of">de <span data-sprint-target>R$ 1.500</span></span>
+          </div>
+          <div class="goal__bar" role="progressbar" aria-label="Quanto já entrou na meta do fim de semana" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-sprint-goalbar><span style="width:2%"></span></div>
+          <p class="goal__meta" data-sprint-goaltext>Se a caixinha bater a meta até segunda 23:59, a próxima atualização do launcher sai antes de terça.</p>
+        </div>
 
         <div class="goal" data-goal>
           <div class="goal__nums">
