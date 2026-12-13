@@ -9,6 +9,11 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 
 ## Próxima versão
 
+- MOD MENU: o LDR Menu 1.6 traz Buscar, na página principal, que acha qualquer opção do menu pelo nome.
+- MOD MENU: Teleporte > Interiores leva para dentro de 1.322 lugares com nome (lojas, boates, casas, o aeroporto). No mundo, abrir portas trancadas perto de você e abrir os lugares que a história ainda deixa fechados (menos a prisão e os esconderijos).
+- MOD MENU: no jogador, armas em qualquer lugar, trocar para o parceiro (Jason ou Lucia), virar a pessoa mais perto e mudar a fome e o cansaço.
+- MOD MENU: o teleporte a pé para o waypoint espera o chão de lá carregar, em vez de deixar o personagem cair pelo mapa, e uma guarda evita uma queda do jogo com NPCs sendo apagados.
+
 ## v4.5.2 · 13/12/2026
 
 - MODS: três mods novos, todos instalados com um clique. GTA VI Spotify Radio põe o seu Spotify como uma estação na roda de rádios do carro. Local Achievements mostra conquistas com aviso e lista. Modmee Character Editor muda corpo, rosto, altura e cabelo, e precisa do VISE.
