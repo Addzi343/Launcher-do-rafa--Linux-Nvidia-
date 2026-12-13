@@ -113,6 +113,7 @@
     try {
       const d = await getJSON(SERVER + "/online");
       portsOnline = d.ports || {};
+      if (d.servers && typeof d.servers === "object") { mpOurs = d.servers; paintMp(); }
       const playing = d.playing ?? 0, online = d.online ?? 0;
       if (online > 0) {
         $("[data-live-text]").textContent = `${nf.format(playing)} jogando agora · ${nf.format(online)} online`;
@@ -120,6 +121,47 @@
       paintLive();
     } catch {}
   }
+  /* ------------------------------------------------------------------ multiplayer (a lista pública do sixm, como o launcher) */
+  const SIXM_LIST = "https://sixm-servers.vercel.app/api/servers";
+  const SIXM_PROTOCOL = 11; // o mesmo de Sixm.Protocol no launcher: outro protocolo o jogo recusa
+  let mpServers = null, mpOurs = {};
+  const hasTag = (s, ...t) => s.tags.some((x) => t.includes(String(x).toLowerCase()));
+  async function loadMp() {
+    try {
+      const d = await getJSON(SIXM_LIST, { cache: "no-cache" });
+      mpServers = (Array.isArray(d.servers) ? d.servers : [])
+        .filter((s) => s && typeof s === "object" && /^[0-9a-f]{64}$/i.test(s.fingerprint || "") && (s.join || (s.address && s.port)))
+        .filter((s) => !s.version || s.version === SIXM_PROTOCOL)
+        .map((s) => ({
+          name: String(s.name || s.join || "").slice(0, 48),
+          tags: (Array.isArray(s.tags) ? s.tags : []).filter((t) => typeof t === "string").slice(0, 8),
+          players: Array.isArray(s.players) ? s.players.length : 0,
+          max: Number.isInteger(s.max_players) ? s.max_players : 0,
+          fp: String(s.fingerprint).toLowerCase(),
+        }))
+        .sort((a, b) => b.players - a.players || a.name.localeCompare(b.name));
+      paintMp();
+    } catch { if (!mpServers) $("[data-mp]").hidden = true; }
+  }
+  function paintMp() {
+    if (!mpServers) return;
+    const box = $("[data-mp]");
+    if (!mpServers.length) { box.hidden = true; return; }
+    box.hidden = false;
+    const playing = mpServers.reduce((n, s) => n + s.players, 0);
+    const ours = mpServers.reduce((n, s) => n + (mpOurs[s.fp] || 0), 0);
+    $("[data-mp-sum]").textContent = `${nf.format(mpServers.length)} servidores · ${nf.format(playing)} jogando` + (ours ? ` · ${nf.format(ours)} do launcher` : "");
+    $("[data-mp-list]").innerHTML = mpServers.slice(0, 8).map((s) => {
+      const badge = hasTag(s, "official") ? '<span class="mp-srv__badge mp-srv__badge--off">Oficial</span>'
+        : hasTag(s, "rp", "roleplay", "role-play", "role_play") ? '<span class="mp-srv__badge">RP</span>' : "";
+      const kind = hasTag(s, "story") ? "História" : "Modo livre";
+      const tags = [kind, ...s.tags.filter((t) => !["official", "story", "freeroam", "rp", "roleplay"].includes(t.toLowerCase()))].join(" · ");
+      const n = mpOurs[s.fp] || 0;
+      return `<li class="mp-srv"><p class="mp-srv__name">${esc(s.name)}${badge}</p><span class="mp-srv__tags">${esc(tags)}</span>
+        <div class="mp-srv__count${s.players ? "" : " mp-srv__count--empty"}"><strong>${nf.format(s.players)}${s.max ? "/" + nf.format(s.max) : ""}</strong><span>jogando</span>${n ? `<span class="mp-srv__ours">${nf.format(n)} do launcher</span>` : ""}</div></li>`;
+    }).join("");
+  }
+
   async function loadMeta() {
     try {
       const d = await getJSON(SERVER + "/doar/meta");
@@ -666,6 +708,8 @@
   // as novidades só quando chegar perto (é um arquivo grande)
   const newsIO = new IntersectionObserver((e) => { if (e[0].isIntersecting) { newsIO.disconnect(); loadNews(); } }, { rootMargin: "600px" });
   newsIO.observe($("#novidades"));
+  const mpIO = new IntersectionObserver((e) => { if (e[0].isIntersecting) { mpIO.disconnect(); loadMp(); setInterval(() => { if (!document.hidden) loadMp(); }, 30000); } }, { rootMargin: "600px" });
+  mpIO.observe($("#multiplayer"));
   setInterval(() => { if (!document.hidden) loadOnline(); }, 60000);
   setInterval(() => { if (!document.hidden) loadMural(); }, 120000);
 })();
