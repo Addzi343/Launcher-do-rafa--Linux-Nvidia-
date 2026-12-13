@@ -27,6 +27,8 @@ public sealed record ReadySave(string Resource, string Title, string Detail)
             "O mesmo ponto da história (Carros da companhia), com 999.999.999 de dinheiro. Feito pela comunidade."),
         new("SavesProntos/capitulo-1.zip", "Capítulo 1: missões 1 a 19",
             "Um save em cada missão do capítulo 1, de Gone Fishing a Recalibration (21%). No jogo, escolha a missão em Carregar."),
+        new("SavesProntos/capitulo-2.zip", "Capítulo 2: missões 1 a 10",
+            "Um save em cada missão do capítulo 2, de Down to Earth a Afternoon Delight (39%). No jogo, escolha a missão em Carregar."),
         new("SavesProntos/capitulo-3.zip", "Capítulo 3: missões 1 a 5",
             "Um save em cada missão do começo do capítulo 3, de Moses a Mami Knows Best (46%). No jogo, escolha a missão em Carregar."),
     ];

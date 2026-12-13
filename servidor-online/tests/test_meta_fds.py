@@ -26,12 +26,10 @@ class MetaFdsTests(unittest.TestCase):
             self.assertTrue(doacao.sprint(now=ate + 1)["encerrada"])
         with patch.dict(os.environ, {"SPRINT_META": "0"}):
             self.assertIsNone(doacao.sprint())
-        # sem as variáveis: o total da caixinha (desde o começo) até segunda 23:59, o mesmo número do launcher
+        # sem as variáveis: sem meta curta (a campanha de 13/12 acabou; fica só a meta grande)
         limpo = {k: v for k, v in os.environ.items() if not k.startswith("SPRINT_")}
         with patch.dict(os.environ, limpo, clear=True):
-            s = doacao.sprint(now=desde + 3600)
-            self.assertEqual((s["meta"], s["arrecadado"], s["doacoes"]), (1500, 160, 3))  # o "d" é depois do fim
-            self.assertLess(s["desde"], desde)
+            self.assertIsNone(doacao.sprint(now=desde + 3600))
 
 
 if __name__ == "__main__":

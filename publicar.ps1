@@ -160,6 +160,10 @@ if (-not $Versao) {
     elseif ($ultima -and $ultima.Build -ge 100) { $Versao = "{0}.{1}.0" -f $ultima.Major, ($ultima.Minor + 1); $Anterior = "launcher-v$ultima" }
     elseif ($ultima) { $Versao = "{0}.{1}.{2}" -f $ultima.Major, $ultima.Minor, ([math]::Max($ultima.Build, 0) + 1); $Anterior = "launcher-v$ultima" }
     else { $Versao = "3.0.0" }
+    # o piso: a próxima não sai abaixo dele (pedido do usuário, 13/12/2026: depois da 4.0.8, a grande atualização é a
+    # 4.5.0; dali segue 4.5.1, 4.5.2...). Troque quando quiser pular de novo.
+    $Piso = [version]"4.5.0"
+    if ([version]$Versao -lt $Piso) { $Versao = "$Piso" }
 }
 try { [version]$Versao | Out-Null } catch { Falha "Versão inválida: $Versao (use algo como 3.0.5)" }
 $Tag = if ($Beta) { "launcher-beta-v$Versao" } else { "launcher-v$Versao" }

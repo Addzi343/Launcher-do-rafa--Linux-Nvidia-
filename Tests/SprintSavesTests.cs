@@ -44,6 +44,7 @@ static class SprintSavesTests
                 var manual = list.Where(x => x.Slot != "SARC0015").Select(x => x.Mission).ToList();
                 check(manual.Count == manual.Distinct().Count(), $"{r.Resource}: um save por missão (mais o automático)");
                 if (r.Resource.EndsWith("capitulo-1.zip")) check(list.Count == 12 && missions.Contains("Gone Fishing") && missions.Contains("Recalibration"), "capítulo 1: 12 missões");
+                if (r.Resource.EndsWith("capitulo-2.zip")) check(list.Count == 13 && missions.Contains("Down to Earth") && missions.Contains("Afternoon Delight"), "capítulo 2: 13 saves (12 missões e o automático)");
                 if (r.Resource.EndsWith("capitulo-3.zip")) check(list.Count == 11 && missions.Contains("Moses") && missions.Contains("Mami Knows Best"), "capítulo 3: 11 missões");
             }
             finally { File.Delete(tmp); }

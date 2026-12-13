@@ -135,14 +135,14 @@ public partial class MainWindow
         if (art is not null) { Backdrop.Source = art; BackdropBlur.Source = BlurSource(art); }
         else { Backdrop.Source = SceneArt.Source; BackdropBlur.Source = BlurSource(SceneArt.Source); }
         ScheduleTrim();
-        var coop = CoopOverlay.IsVisible; var gift = ModsOverlay.IsVisible;
+        var coop = CoopOverlay.IsVisible; var gift = ModsOverlay.IsVisible; var servers = ServersOverlay.IsVisible;
         PageShade.IsVisible = any;
-        PageShadeSolid.IsVisible = !coop && !gift;
-        PageShadeH.Background = coop ? CoopShadeH.Background : gift ? GiftShadeH.Background : null;
-        PageShadeV.Background = coop ? CoopShadeV.Background : gift ? GiftShadeV.Background : null;
-        if (coop || gift)
+        PageShadeSolid.IsVisible = !coop && !gift && !servers;
+        PageShadeH.Background = coop ? CoopShadeH.Background : servers ? ServersShadeH.Background : gift ? GiftShadeH.Background : null;
+        PageShadeV.Background = coop ? CoopShadeV.Background : servers ? ServersShadeV.Background : gift ? GiftShadeV.Background : null;
+        if (coop || gift || servers)
         {
-            Backdrop.Source = CoopOverlay.IsVisible ? CoopArt.Source : GiftArt.Source;
+            Backdrop.Source = coop ? CoopArt.Source : servers ? ServersArt.Source : GiftArt.Source;
             BackdropBlur.IsVisible = false;
         }
         // a desfocada cobre a arte inteira: a de baixo não precisa ser desenhada
