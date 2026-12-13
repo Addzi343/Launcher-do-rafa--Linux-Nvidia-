@@ -5,7 +5,7 @@ sem isso o PC conta só para a posição da própria pessoa. O código do PC nun
 
     GET  /ranking/jogadores?dias=7|30|0&pc=<32 hex>   o top (só quem escolheu aparecer) e a linha da própria pessoa
     POST /ranking/apelido {"pc", "apelido", "mostrar"}  o apelido e se aparece (só de um PC que já mandou partida)
-    GET  /api/ranking (senha)                          todos os apelidos, para moderar
+    GET  /api/ranking?dias=7|30|0 (senha)              todos os apelidos com horas e posição, para moderar
     GET  /api/ranking/ocultar?id=&oculto=1|0 (senha)    tira (ou devolve) um apelido do ranking
 
 As horas: a soma dos minutos das partidas que abriram (ok ou caiu), cada partida contando no máximo 12 h (um PC que
@@ -150,11 +150,24 @@ def board(days, pc=""):
     return {"dias": days, "top": top, "jogadores": b["total"], "eu": me}
 
 
-def admin_list():
+def admin_list(days=30):
+    """Para o painel: cada apelido com as horas e a posição do período (o código do PC não sai), do que mais jogou para
+    o que menos, e as contas (PCs com partida, com apelido, aparecendo no ranking)."""
+    days = days if days in PERIODS else 30
     _table()
+    b = _cache.get(("board", days), 60, 600, lambda: _board(days))
+    public = {t["pc"]: t["posicao"] for t in b["top"]}
     with relatorios.reading() as c:
-        rows = [dict(r) for r in c.execute("SELECT id, apelido, mostrar, oculto, ts FROM jogadores ORDER BY ts DESC LIMIT 2000")]
-    return {"jogadores": rows}
+        rows = [dict(r) for r in c.execute("SELECT id, pc, apelido, mostrar, oculto, ts FROM jogadores ORDER BY ts DESC LIMIT 2000")]
+    out = []
+    for r in rows:
+        minutes, port = b["per"].get(r["pc"], (0.0, ""))
+        out.append({"id": r["id"], "apelido": r["apelido"], "mostrar": r["mostrar"], "oculto": r["oculto"], "ts": r["ts"],
+                    "horas": round(minutes / 60, 1), "posicao_geral": b["place"].get(r["pc"]), "posicao": public.get(r["pc"]),
+                    "port_nome": relatorios.PORT_NAMES.get(port, port) if port else ""})
+    out.sort(key=lambda x: (-x["horas"], -x["ts"]))
+    return {"dias": days, "jogadores": out, "com_partidas": b["total"], "com_apelido": len(out),
+            "aparecendo": sum(1 for x in out if x["mostrar"] and not x["oculto"] and x["horas"] > 0)}
 
 
 def admin_hide(id_, hidden):

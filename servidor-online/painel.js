@@ -64,6 +64,7 @@ const TABS = {
   erros: { title: "Erros", group: "PROBLEMAS", port: true },
   modmenu: { title: "Mod menu", group: "MOD MENU", port: true },
   mural: { title: "Mural da caixinha", group: "COMUNIDADE" },
+  ranking: { title: "Ranking de jogadores", group: "COMUNIDADE" },
   videos: { title: "Vídeos dos ports", group: "COMUNIDADE" },
   extras: { title: "Extras", group: "FERRAMENTAS" },
   whiplash: { title: "Whiplash", group: "FERRAMENTAS" },
@@ -223,7 +224,7 @@ function live() {
 
 let mapaNaTela = null; // o port do mapa que está na tela (ele se atualiza sozinho: o resumo novo não redesenha)
 // as abas que buscam os próprios dados: abrem na hora, sem esperar o resumo
-const SOZINHAS = { mapa: () => viewMapa(), mural: () => [viewReceipts(), viewMural()], videos: () => viewVideos(),
+const SOZINHAS = { mapa: () => viewMapa(), mural: () => [viewReceipts(), viewMural()], ranking: () => viewRanking(), videos: () => viewVideos(),
                    extras: () => viewExtras(), reports: () => viewReports(), whiplash: () => viewWhiplash(), ia: () => viewIA() };
 
 function render() {
@@ -630,6 +631,59 @@ function viewMural() {
           el("div", { text: m.msg })), btn);
     }) : [el("p", { class: "small muted", text: "Nenhuma mensagem ainda." })]));
   }).catch(() => list.replaceChildren(el("p", { class: "small muted", text: "Não deu para carregar o mural." })));
+  return card;
+}
+
+/**
+ * Ranking de jogadores (RANKING > JOGADORES do launcher, jogadores.py): cada apelido com as horas e a posição do
+ * período. A posição geral conta todo mundo que jogou (com ou sem apelido); "no ranking" é a do top público. OCULTAR
+ * tira o apelido do launcher (palavrão, nome de outra pessoa...); a pessoa continua contando para a própria posição.
+ */
+let rankingDias = Number(store.get("rankingDias", "30"));
+function viewRanking() {
+  const card = el("section", { class: "card" }, el("h2", { text: "RANKING DE JOGADORES" }),
+    el("p", { class: "small muted", text: "Horas = partidas que abriram (ok ou caiu), cada uma contando no máximo 12 h. Só aparece no launcher quem escolheu um apelido e marcou \"Aparecer no ranking\". O código do PC não sai do servidor." }));
+  const pick = el("div", { class: "seg", role: "group", "aria-label": "Período", style: "display:flex;gap:6px;margin:4px 0 12px" },
+    ...[[7, "7 dias"], [30, "30 dias"], [0, "Todo o tempo"]].map(([d, t]) => {
+      const b = el("button", { type: "button", class: "iconbtn", "aria-pressed": String(d === rankingDias), text: t });
+      b.addEventListener("click", () => { rankingDias = d; store.set("rankingDias", String(d)); render(); });
+      return b;
+    }));
+  const body = el("div", {}, el("p", { class: "small muted", text: "Carregando…" }));
+  card.append(pick, body);
+  fetch(`/api/ranking?dias=${rankingDias}`, { credentials: "same-origin", cache: "no-store" }).then(r => r.json()).then(d => {
+    const rows = d.jogadores || [];
+    if (rankingDias === 30) document.getElementById("c-ranking").textContent = d.aparecendo || "";
+    const kpi = (label, value, sub, tone) => el("div", { class: "card kpi t-" + (tone || "plain") },
+      el("div", { class: "l", text: label }), el("div", { class: "v", text: value }), sub ? el("div", { class: "d muted", text: sub }) : null);
+    const kpis = el("div", { class: "grid kpis", style: "margin-bottom:14px" },
+      kpi("JOGARAM", fmt(d.com_partidas), "PCs com partida no período", "brand"),
+      kpi("COM APELIDO", fmt(d.com_apelido), "escolheram um nome no launcher"),
+      kpi("NO RANKING", fmt(d.aparecendo), "aparecem no launcher agora", "good"),
+      kpi("OCULTOS", fmt(rows.filter(x => x.oculto).length), "tirados pelo painel"));
+    const status = x => x.oculto ? "oculto pelo painel" : !x.mostrar ? "escondido pela pessoa" : x.horas > 0 ? "aparece" : "sem partida no período";
+    const table = rows.length ? el("div", { class: "tablewrap" }, el("table", { class: "zebra" },
+      el("thead", {}, el("tr", {}, ["#", "Apelido", "Horas", "Port mais jogado", "No ranking", "Situação", "Atualizou", ""].map((t, i) => el("th", { class: [0, 2, 4].includes(i) ? "n" : null, text: t })))),
+      el("tbody", {}, rows.map(x => {
+        const btn = el("button", { type: "button", class: "copybtn", style: x.oculto ? "background:#3a3550" : "", text: x.oculto ? "MOSTRAR" : "OCULTAR" });
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          await fetch(`/api/ranking/ocultar?id=${x.id}&oculto=${x.oculto ? 0 : 1}`, { credentials: "same-origin" });
+          render();
+        });
+        return el("tr", { style: x.oculto || !x.mostrar ? "opacity:.5" : null },
+          el("td", { class: "n", text: x.posicao_geral ? `${x.posicao_geral}º` : "—" }),
+          el("td", {}, el("b", { text: x.apelido })),
+          el("td", { class: "n", text: x.horas.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " h" }),
+          el("td", { text: x.port_nome || "—" }),
+          el("td", { class: "n", text: x.posicao ? `${x.posicao}º` : "—" }),
+          el("td", { class: "small", text: status(x) }),
+          el("td", { class: "small muted", text: ago(x.ts) }),
+          el("td", {}, btn));
+      }))))
+      : el("p", { class: "small muted", text: "Ninguém escolheu apelido ainda." });
+    body.replaceChildren(kpis, table);
+  }).catch(() => body.replaceChildren(el("p", { class: "small muted", text: "Não deu para carregar o ranking." })));
   return card;
 }
 

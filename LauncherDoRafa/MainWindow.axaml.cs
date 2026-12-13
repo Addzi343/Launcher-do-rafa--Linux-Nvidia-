@@ -270,6 +270,7 @@ public partial class MainWindow : Window
         InitConsole();
         InitDonate();
         InitDonateNudge();
+        InitSprint();
         InitPortWatchNudge();
         InitMural();
         InitCoop();
@@ -7236,7 +7237,7 @@ public partial class MainWindow : Window
         MySavesTitle.IsVisible = false;
         // maquete: até três cartões de arte, o mais novo primeiro: "70% DA HISTÓRIA", a missão em Bebas, "automático · hoje 21:40" e a barra
         foreach (var sv in list.OrderByDescending(x => x.When).Take(3))
-            MySavesList.Children.Add(SaveCard(sv, PortArtCount + 20 + MySavesList.Children.Count * 2));
+            MySavesList.Children.Add(SaveCard(sv, PortArtCount + 20 + MySavesList.Children.Count * 2, folder));
         if (list.Count == 0)
             MySavesList.Children.Add(new Border
             {
@@ -7247,9 +7248,11 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Um cartão de save da maquete (a arte inteira, o texto por cima e a barra da história embaixo).</summary>
-    private Control SaveCard(SaveProgress sv, int art)
+    private Control SaveCard(SaveProgress sv, int art, string? folder = null)
     {
-        var auto = sv.Text.Contains(T("(Salvamento automático)")) || sv.Text.Contains("(Salvamento automático)");
+        // o espaço 16 (SARC0015) é o salvamento automático; o título dele vem com "(Autosave)", "(Salvamento automático)"...
+        // na língua do jogo, então vale também qualquer "(...)" na frente
+        var auto = sv.Slot.Equals("SARC0015", StringComparison.OrdinalIgnoreCase) || sv.Mission.TrimStart().StartsWith('(');
         var mission = System.Text.RegularExpressions.Regex.Replace(sv.Mission, @"^\(.*?\)\s*", "");
         var when = sv.When.Date == DateTime.Today ? T("hoje") + " " + sv.When.ToString("HH:mm", Tr.Culture)
             : sv.When.Date == DateTime.Today.AddDays(-1) ? T("ontem") + " " + sv.When.ToString("HH:mm", Tr.Culture)
@@ -7274,13 +7277,84 @@ public partial class MainWindow : Window
             {
                 new TextBlock { Text = F("{0}% da história", sv.Percent).ToUpper(Tr.Culture), FontSize = 9.5, FontWeight = FontWeight.ExtraBold, LetterSpacing = 0.8, Foreground = new SolidColorBrush(Color.Parse("#7CF0BE")) },
                 new TextBlock { Text = mission.ToUpper(Tr.Culture), FontFamily = new FontFamily("avares://LauncherDoRafa/Assets/Fonts#Bebas Neue"), FontSize = 22, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 0, -3) },
-                new TextBlock { Text = (auto ? T("automático") : T("manual")) + " · " + when, FontSize = 10, Foreground = new SolidColorBrush(Color.Parse("#A79FB7")) },
+                new TextBlock { Text = (auto ? T("automático") : SlotLabel(sv.Slot)) + " · " + when, FontSize = 10, Foreground = new SolidColorBrush(Color.Parse("#A79FB7")) },
                 track,
             },
         });
-        var card = new Border { CornerRadius = new CornerRadius(14), ClipToBounds = true, Margin = new Thickness(0, 0, 10, 0), BorderBrush = new SolidColorBrush(Color.Parse("#17FFFFFF")), BorderThickness = new Thickness(1), Child = g };
-        ToolTip.SetTip(card, sv.Text + "\n" + sv.When.ToString("g", Tr.Culture));
+        var armed = _slotDeleteArmed == sv.Slot;
+        var card = new Border { CornerRadius = new CornerRadius(14), ClipToBounds = true, Margin = new Thickness(0, 0, 10, 0), BorderBrush = armed ? Pink : new SolidColorBrush(Color.Parse("#17FFFFFF")), BorderThickness = new Thickness(armed ? 2 : 1), Child = g };
+        ToolTip.SetTip(card, sv.Text + "\n" + sv.When.ToString("g", Tr.Culture) + "\n" + T("Botão direito: abrir a pasta, fazer backup ou apagar"));
+        if (!PreviewMode && folder is null) return card;
+        // o menu do cartão: botão direito, ou o "⋯" no canto
+        card.ContextMenu = SaveCardMenu(sv, folder);
+        var more = new Button
+        {
+            Classes = { "win" }, Width = 28, Height = 28, CornerRadius = new CornerRadius(8), Padding = new Thickness(0), Margin = new Thickness(0, 8, 8, 0),
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Background = new SolidColorBrush(Color.Parse("#990B0912")),
+            Content = new TextBlock { Text = "⋯", FontSize = 15, FontWeight = FontWeight.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -3, 0, 0) },
+        };
+        ToolTip.SetTip(more, T("Opções deste save"));
+        // um ContextMenu só abre no controle dele: o "⋯" tem o seu, com os mesmos itens
+        more.ContextMenu = SaveCardMenu(sv, folder);
+        more.ContextMenu.Placement = PlacementMode.BottomEdgeAlignedRight;
+        more.Click += (_, _) => more.ContextMenu?.Open(more);
+        g.Children.Add(more);
         return card;
+    }
+
+    /// <summary>O espaço do jogo para gente: SARC0000 é o "espaço 1".</summary>
+    private static string SlotLabel(string slot) =>
+        int.TryParse(slot.AsSpan(4), out var n) ? F("espaço {0}", n + 1) : T("manual");
+
+    /// <summary>O espaço que está esperando o segundo clique em "Apagar" (como o CONFIRMAR dos saves prontos).</summary>
+    private string? _slotDeleteArmed;
+
+    private ContextMenu SaveCardMenu(SaveProgress sv, string? folder)
+    {
+        var dir = SaveBackups.SlotDir(folder, sv.Slot);
+        var open = new MenuItem { Header = T("Abrir a pasta deste save"), IsEnabled = dir is not null || PreviewMode };
+        open.Click += (_, _) => { if (dir is not null) OpenFolder(dir); };
+        var openAll = new MenuItem { Header = T("Abrir a pasta dos saves"), IsEnabled = folder is not null || PreviewMode };
+        openAll.Click += (_, _) => { if (folder is not null) OpenFolder(Directory.Exists(System.IO.Path.Combine(folder, "saves")) ? System.IO.Path.Combine(folder, "saves") : folder); };
+        var backup = new MenuItem { Header = T("Fazer backup agora"), IsEnabled = !_savesBusy };
+        backup.Click += async (_, _) => await BackupNowAsync();
+        var armed = _slotDeleteArmed == sv.Slot;
+        var del = new MenuItem { Header = armed ? T("Confirmar: apagar este save") : T("Apagar este save (com backup antes)"), IsEnabled = !_savesBusy && (dir is not null || PreviewMode) };
+        if (armed) del.Foreground = Pink;
+        del.Click += async (_, _) => await DeleteSlotAsync(sv, folder);
+        return new ContextMenu { Items = { open, openAll, new Separator(), backup, del } };
+    }
+
+    /// <summary>Primeiro clique arma e explica; o segundo faz o backup de tudo e apaga só esse espaço.</summary>
+    private async Task DeleteSlotAsync(SaveProgress sv, string? folder)
+    {
+        if (_savesBusy || folder is null) return;
+        var mission = System.Text.RegularExpressions.Regex.Replace(sv.Mission, @"^\(.*?\)\s*", "");
+        if (_slotDeleteArmed != sv.Slot)
+        {
+            _slotDeleteArmed = sv.Slot;
+            SavesNote.Foreground = Yellow;
+            SavesNote.Text = F("Apagar o save \"{0}\" ({1})? Abra o menu de novo e confirme. Antes, o launcher faz um backup de todos os saves (aparece em BACKUPS).", mission, SlotLabel(sv.Slot));
+            RefreshSaves();
+            return;
+        }
+        _slotDeleteArmed = null;
+        if (SaveBackups.GameRunning()) { SavesNote.Foreground = Red; SavesNote.Text = T("Feche o jogo antes: ele está usando essas pastas."); RefreshSaves(); return; }
+        _savesBusy = true;
+        RefreshSaves();
+        try
+        {
+            var dest = SaveDest;
+            var zip = await Task.Run(() => SaveBackups.DeleteSlot(folder, dest, sv.Slot));
+            SavesNote.Foreground = Green;
+            SavesNote.Text = F("✓ Save apagado. O backup de antes ficou em BACKUPS: {0}", System.IO.Path.GetFileName(zip));
+        }
+        catch (Exception ex)
+        {
+            SavesNote.Foreground = Red;
+            SavesNote.Text = F("Não deu para apagar: {0}", ex.Message);
+        }
+        finally { _savesBusy = false; RefreshSaves(); }
     }
 
     private void RefreshSaves()
@@ -9250,11 +9324,17 @@ public partial class MainWindow : Window
                 SetPrimary(T("JOGAR"), PlayIcon, null);
                 DemoReportProblem(state == "meusreports");
                 break;
-            case "saves":
+            case "saves" or "savesmenu": // savesmenu: com o menu do primeiro cartão aberto (o botão direito / o "⋯")
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
                 Progress.IsVisible = false;
                 SetPrimary(T("JOGAR"), PlayIcon, null);
                 OpenSaves();
+                if (state == "savesmenu")
+                    Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                    {
+                        if (MySavesList.Children.FirstOrDefault() is Border { Child: Grid g } && g.Children.OfType<Button>().LastOrDefault() is { ContextMenu: { } m } more)
+                            m.Open(more);
+                    }, Avalonia.Threading.DispatcherPriority.Background);
                 break;
             case "extramods":
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
@@ -9343,6 +9423,12 @@ public partial class MainWindow : Window
                 Progress.IsVisible = false;
                 SetPrimary(T("JOGAR"), PlayIcon, null);
                 PortWatchNudge.IsVisible = true;
+                break;
+            case "metafds" or "metafdsinfo" or "metafdsbatida": // a faixa da meta curta da caixinha, em cima
+                SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
+                Progress.IsVisible = false;
+                SetPrimary(T("JOGAR"), PlayIcon, null);
+                DemoSprint(state);
                 break;
             case "donatenudge":
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);

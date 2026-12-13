@@ -123,6 +123,7 @@ try
     PastasTests.Run(Path.Combine(root, "pastas"), Check);
     RankingTests.Run(Check);
     PlayersRankTests.Run(Check);
+    SprintSavesTests.Run(Check);
     SixmTests.Run(Path.Combine(root, "sixm"), Check);
     PlayersTests.Run(Path.Combine(root, "jogadores"), Check);
     SaveLayoutTests.Run(Path.Combine(root, "save-layout"), Check);

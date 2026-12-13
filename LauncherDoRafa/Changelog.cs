@@ -16,12 +16,41 @@ public static class Changelog
 
     public static List<ChangelogSection> All()
     {
-        var list = new List<ChangelogSection>();
         try
         {
             using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("NOVIDADES.md");
-            if (s is null) return list;
+            if (s is null) return [];
             using var r = new StreamReader(s, Encoding.UTF8);
+            return Parse(r);
+        }
+        catch { return []; }
+    }
+
+    /// <summary>
+    /// O que está na "## Próxima versão" de um NOVIDADES.md (o do main no GitHub, buscado pela faixa da meta: o que vem
+    /// na atualização seguinte). Lista vazia se a seção não tiver nada.
+    /// </summary>
+    public static List<string> Upcoming(string markdown)
+    {
+        var list = new List<string>();
+        var inNext = false;
+        var inComment = false;
+        foreach (var raw in markdown.Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.StartsWith("<!--")) inComment = true;
+            if (inComment) { if (line.EndsWith("-->")) inComment = false; continue; }
+            if (line.StartsWith("## ")) { if (inNext) break; inNext = line[3..].Trim().Equals(NextTitle, StringComparison.OrdinalIgnoreCase); continue; }
+            if (inNext && line.StartsWith("- ")) list.Add(line[2..].Trim());
+        }
+        return list;
+    }
+
+    private static List<ChangelogSection> Parse(TextReader r)
+    {
+        var list = new List<ChangelogSection>();
+        try
+        {
             ChangelogSection? cur = null;
             var inComment = false;
             while (r.ReadLine() is { } raw)

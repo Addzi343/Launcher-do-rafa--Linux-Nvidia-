@@ -38,7 +38,7 @@ Relatórios (relatorios.py): os erros agrupados e as partidas (funcionou ou não
     GET  /api/videos · /api/videos/arquivo?id= · /api/videos/decidir?id=&ok=1|0 · /api/videos/remover?id= (senha)
     GET  /api/mural · /api/mural/ocultar?pid=&oculto=1|0 (senha)          moderar o mural
     GET  /ranking/jogadores?dias=7|30|0&pc= · POST /ranking/apelido {"pc", "apelido", "mostrar"}   ranking de horas (jogadores.py)
-    GET  /api/ranking · /api/ranking/ocultar?id=&oculto=1|0 (senha)       moderar os apelidos do ranking
+    GET  /api/ranking?dias= · /api/ranking/ocultar?id=&oculto=1|0 (senha)  o ranking de jogadores no painel (horas, posição, moderar)
     POST /reportes/enviar · POST /reportes/print?id=&token=&n= · GET /reportes/meus?uid=   reports com prints (reportes.py)
     GET  /api/reportes · /api/reportes/print?id=&n= · /api/reportes/log?id= · /api/reportes/status?id=&status=
          /api/reportes/lido?id= · /api/reportes/apagar?id= · /api/reportes/bloquear?id=&on=1|0 · /api/reportes/liberar?pc=
@@ -714,7 +714,11 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
         elif path == "/api/ranking":
-            self.reply(200, jogadores.admin_list())
+            try:
+                dias = int(q.get("dias", ["30"])[0])
+            except ValueError:
+                dias = 30
+            self.reply(200, jogadores.admin_list(dias))
         elif path == "/api/ranking/ocultar":
             self.reply(*jogadores.admin_hide(q.get("id", [""])[0], q.get("oculto", ["1"])[0] == "1"))
         elif path == "/api/whiplash":
