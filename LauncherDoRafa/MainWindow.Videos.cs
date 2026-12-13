@@ -297,6 +297,48 @@ public partial class MainWindow
         VideosInvite.Margin = alone ? default : new Thickness(0, 12, 0, 0);
     }
 
+    /// <summary>Os cartões menores (fora o destaque), já montados: os que cabem na coluna do lado e o resto na grade de baixo.</summary>
+    private List<Border> _videoCards = [];
+
+    /// <summary>
+    /// Enche a coluna do lado com os cartões que cabem na altura do destaque (150 cada, 12 entre eles; o convite de mandar
+    /// o seu ocupa um lugar). O resto vai para TODOS OS VÍDEOS, embaixo, e a coluna ganha o "mais N vídeos ↓" até lá.
+    /// Os cartões são os mesmos (a miniatura não baixa de novo): só trocam de lugar.
+    /// </summary>
+    private void DistributeVideoCards()
+    {
+        VideosSide.Children.Clear();
+        VideosList.Children.Clear();
+        var h = double.IsNaN(VideosFeature.Height) ? 340 : VideosFeature.Height;
+        var room = h - (VideosInvite.Children.Count > 0 ? 212 : 0) + 12;
+        var fit = Math.Max(0, (int)(room / 162));
+        if (_videoCards.Count > fit) fit = Math.Max(0, (int)((room - 46) / 162)); // o botão "mais N vídeos" também ocupa
+        if (fit == 0 && _videoCards.Count > 0 && VideosInvite.Children.Count == 0) fit = 1;
+        for (var i = 0; i < _videoCards.Count; i++)
+        {
+            var card = _videoCards[i];
+            if (i < fit) { card.Margin = default; VideosSide.Children.Add(card); }
+            else { card.Margin = new Thickness(6); VideosList.Children.Add(card); }
+        }
+        var rest = _videoCards.Count - fit;
+        VideosAllBox.IsVisible = rest > 0;
+        VideosAllTitle.Text = F("Mais vídeos ({0})", rest);
+        if (rest > 0)
+        {
+            var more = new Button { Classes = { "ghost" }, Height = 34, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, FontSize = 11,
+                Content = rest == 1 ? T("Mais 1 vídeo ↓") : F("Mais {0} vídeos ↓", rest) };
+            more.Click += (_, _) =>
+            {
+                var y = VideosAllBox.TranslatePoint(new Point(0, 0), PortStack)?.Y ?? 0;
+                PortScroll.Offset = new Vector(0, Math.Max(0, y - 8));
+            };
+            VideosSide.Children.Add(more);
+        }
+        VideosSideBox.IsVisible = VideosSide.Children.Count > 0 || VideosInvite.Children.Count > 0;
+        SizeVideoInvite();
+        SyncVideosColumns();
+    }
+
     private void SizeVideos()
     {
         var used = 58 + (VideosNote.IsVisible ? VideosNote.Bounds.Height + 10 : 0);
@@ -304,7 +346,7 @@ public partial class MainWindow
         if (VideosFeature.TranslatePoint(new Point(0, 0), VideosSection) is { } p && p.Y > 0) used = p.Y;
         var view = PortScroll.Viewport.Height > 0 ? PortScroll.Viewport.Height : PortScroll.Bounds.Height;
         VideosFeature.Height = Math.Max(240, Math.Floor(view - used));
-        SizeVideoInvite();
+        DistributeVideoCards();
     }
 
     private async Task LoadVideosAsync()
@@ -341,6 +383,9 @@ public partial class MainWindow
         VideosMain.Children.Clear();
         VideosSide.Children.Clear();
         VideosInvite.Children.Clear();
+        VideosList.Children.Clear();
+        VideosAllBox.IsVisible = false;
+        _videoCards = [];
         VideosSideBox.IsVisible = true;
         VideosTitle.Text = T("VÍDEOS");
         VideosAllBtn.Classes.Set("selected", !_videosMine);
@@ -387,14 +432,17 @@ public partial class MainWindow
                     FontSize = 12, Foreground = new SolidColorBrush(Color.Parse("#A79FB7")), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 },
             });
-        else
-        {
-            VideosMain.Children.Add(VideoCard(shown[0], featured: true));
-            foreach (var it in shown.Skip(1)) VideosSide.Children.Add(VideoCard(it, featured: false));
-        }
         // vaga livre: um cartão para mandar o seu
         if ((max <= 0 || items.Count < max) && (open || code is "pendente" or "espera"))
             VideosInvite.Children.Add(VideoInviteTile(open, code));
+        if (shown.Count > 0)
+        {
+            // o destaque, ao lado até dois (um, com o cartão de mandar o seu) e embaixo TODOS OS VÍDEOS, todos à mostra
+            VideosMain.Children.Add(VideoCard(shown[0], featured: true));
+            _videoCards = shown.Skip(1).Select(it => new Border { Child = VideoCard(it, featured: false) }).ToList();
+        }
+        else _videoCards = [];
+        DistributeVideoCards();
         VideosInvite.IsVisible = VideosInvite.Children.Count > 0;
         VideosSideBox.IsVisible = VideosSide.Children.Count > 0 || VideosInvite.IsVisible;
         SyncVideosColumns();
@@ -1073,7 +1121,7 @@ public partial class MainWindow
     }
 
     /// <summary>Para as prévias: a página com dois vídeos de exemplo e o envio aberto.</summary>
-    internal void DemoVideos(bool sendOpen = false, bool empty = false)
+    internal void DemoVideos(bool sendOpen = false, bool empty = false, bool many = false)
     {
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         if (empty)
@@ -1087,9 +1135,14 @@ public partial class MainWindow
         }
         var json = """
         {"videos":[{"id":1,"nick":"Juvitando","ts":T1,"mb":212.4,"specs":{"Placa":"NVIDIA GeForce RTX 4070","Processador":"AMD Ryzen 7 5700X3D","RAM":"32 GB","Windows":"11","Port":"Victory NVIDIA v2026.11.30.02","FPS médio":31.4}},
-                     {"id":2,"nick":"Kaique","ts":T2,"mb":148.0,"specs":{"Placa":"NVIDIA GeForce RTX 3060","Processador":"Intel Core i5-12400F","RAM":"16 GB","Windows":"10","Port":"Victory NVIDIA v2026.11.29.05","FPS médio":24.8}}],
+                     {"id":2,"nick":"Kaique","ts":T2,"mb":148.0,"specs":{"Placa":"NVIDIA GeForce RTX 3060","Processador":"Intel Core i5-12400F","RAM":"16 GB","Windows":"10","Port":"Victory NVIDIA v2026.11.29.05","FPS médio":24.8}}MAIS],
          "aberto":true,"motivo":"","codigo":"","meu":null,"pix":true,"preco":1.0,"max_mb":300,"max":0,"troca_dias":0.0}
-        """.Replace("T1", (now - 3600).ToString()).Replace("T2", (now - 90000).ToString());
+        """.Replace("T1", (now - 3600).ToString()).Replace("T2", (now - 90000).ToString())
+            // "videosmuitos": mais sete, para a grade TODOS OS VÍDEOS
+            .Replace("MAIS", many ? string.Concat(new[] { ("Lucia_BR", "RTX 4060", 27.1), ("NightRider", "RX 7600", 29.3), ("Jason77", "RTX 3070", 30.2), ("ViceKing", "RTX 5060", 33.0), ("Morena RP", "RTX 2060", 18.4), ("Turbo", "RX 6700 XT", 31.7), ("Cal", "RTX 4070 SUPER", 36.5) }
+                .Select((v, i) => ",{\"id\":" + (i + 3) + ",\"nick\":\"" + v.Item1 + "\",\"ts\":" + (now - 3600 * (i + 3) * 5) + ",\"mb\":" + (120 + i * 17)
+                    + ",\"specs\":{\"Placa\":\"" + (v.Item2.StartsWith("RX", StringComparison.Ordinal) ? "AMD Radeon " : "NVIDIA GeForce ") + v.Item2 + "\",\"FPS médio\":"
+                    + v.Item3.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}}")) : "");
         _videosInfo = JsonDocument.Parse(json).RootElement.Clone();
         _videosPort = PortKey;
         ShowVideos();

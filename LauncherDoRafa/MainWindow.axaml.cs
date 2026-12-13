@@ -9371,11 +9371,16 @@ public partial class MainWindow : Window
                 SetPrimary(T("JOGAR"), PlayIcon, null);
                 DemoMuralBadge(state == "muralmenumin");
                 break;
-            case "videos" or "videosenviar" or "videosvazio":
+            case "videos" or "videosenviar" or "videosvazio" or "videosmuitos" or "videosgrade":
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
                 Progress.IsVisible = false;
                 SetPrimary(T("JOGAR"), PlayIcon, null);
-                DemoVideos(state == "videosenviar", state == "videosvazio");
+                DemoVideos(state == "videosenviar", state == "videosvazio", state is "videosmuitos" or "videosgrade");
+                // "videosgrade": rolada até TODOS OS VÍDEOS (o "mais N vídeos ↓")
+                if (state == "videosgrade")
+                    Avalonia.Threading.Dispatcher.UIThread.Post(() => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                        PortScroll.Offset = new Vector(0, Math.Max(0, (VideosAllBox.TranslatePoint(new Point(0, 0), PortStack)?.Y ?? 0) - 8)), Avalonia.Threading.DispatcherPriority.Background),
+                        Avalonia.Threading.DispatcherPriority.Background);
                 break;
             case "videoplayer" or "videoplayermeio":
                 SetStatus(T("Tudo certo! Você já está na versão mais recente."), Green);
