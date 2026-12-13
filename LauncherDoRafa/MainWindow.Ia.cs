@@ -136,6 +136,7 @@ public partial class MainWindow
         CrashAskIaBtn.IsVisible = ReportsAskIaBtn.IsVisible = on;
         ApplyDlssNovoGate(); // o DLSS mais novo chega no mesmo lançamento
         ApplyServersGate(); // e os SERVIDORES (o sixm) também
+        ApplyPlayersRankGate(); // e o ranking de jogadores
         var tab = IaLaunch.ConfigTabVisible(_iaLaunch.Launched, IaOverrideOn);
         if (FoldersTabIa.IsVisible != tab)
         {

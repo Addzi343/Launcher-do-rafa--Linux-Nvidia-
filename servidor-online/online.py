@@ -37,6 +37,8 @@ Relatórios (relatorios.py): os erros agrupados e as partidas (funcionou ou não
     GET  /videos?port=&uid= · POST /videos/pix · POST /videos/enviar · GET /videos/arquivo/<id>   vídeos dos ports (videos.py)
     GET  /api/videos · /api/videos/arquivo?id= · /api/videos/decidir?id=&ok=1|0 · /api/videos/remover?id= (senha)
     GET  /api/mural · /api/mural/ocultar?pid=&oculto=1|0 (senha)          moderar o mural
+    GET  /ranking/jogadores?dias=7|30|0&pc= · POST /ranking/apelido {"pc", "apelido", "mostrar"}   ranking de horas (jogadores.py)
+    GET  /api/ranking · /api/ranking/ocultar?id=&oculto=1|0 (senha)       moderar os apelidos do ranking
     POST /reportes/enviar · POST /reportes/print?id=&token=&n= · GET /reportes/meus?uid=   reports com prints (reportes.py)
     GET  /api/reportes · /api/reportes/print?id=&n= · /api/reportes/log?id= · /api/reportes/status?id=&status=
          /api/reportes/lido?id= · /api/reportes/apagar?id= · /api/reportes/bloquear?id=&on=1|0 · /api/reportes/liberar?pc=
@@ -75,6 +77,7 @@ import espelho
 import extras
 import geo
 import ia
+import jogadores
 import paypal
 import reportes
 import videos
@@ -504,6 +507,13 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_page(404, "<!doctype html><meta charset=utf-8><title>Vídeo não encontrado</title><p>Esse vídeo não existe ou saiu do ar.")
         elif url.path == "/api/ia/status":
             self.reply(200, ia.status())
+        elif url.path == "/ranking/jogadores":
+            q = parse_qs(url.query)
+            try:
+                dias = int(q.get("dias", ["7"])[0])
+            except ValueError:
+                dias = 7
+            self.reply(200, jogadores.board(dias, q.get("pc", [""])[0][:64]))
         elif url.path == "/extras":
             self.reply(200, extras.public_list())
         elif url.path == "/reportes/meus":
@@ -515,7 +525,7 @@ class Handler(BaseHTTPRequestHandler):
                           "/api/extras", "/api/extras/remover", "/api/extras/publicar", "/api/extras/despublicar",
                           "/api/reportes", "/api/reportes/print", "/api/reportes/log", "/api/reportes/status", "/api/reportes/lido",
                           "/api/reportes/apagar", "/api/reportes/bloquear", "/api/reportes/liberar", "/api/whiplash",
-                          "/api/testes", "/api/testes/lista", "/api/ia"):
+                          "/api/testes", "/api/testes/lista", "/api/ia", "/api/ranking", "/api/ranking/ocultar"):
             self.admin(url.path, parse_qs(url.query))
         else:
             self.reply(404, {"erro": "não existe"})
@@ -703,6 +713,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
+        elif path == "/api/ranking":
+            self.reply(200, jogadores.admin_list())
+        elif path == "/api/ranking/ocultar":
+            self.reply(*jogadores.admin_hide(q.get("id", [""])[0], q.get("oculto", ["1"])[0] == "1"))
         elif path == "/api/whiplash":
             self.reply(200, whiplash.state())
         elif path == "/api/ia":
@@ -809,6 +823,13 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(400, {"erro": "pedido inválido"})
                 return
             self.reply(*coop.cria(self.client_ip(), self.public_base()))
+            return
+        if path == "/ranking/apelido":
+            data = self.read_json(1024)
+            if data is None:
+                self.reply(400, {"erro": "pedido inválido"})
+                return
+            self.reply(*jogadores.save_name(data.get("pc"), data.get("apelido"), data.get("mostrar", True), self.client_ip()))
             return
         if path == "/doar/mensagem":
             data = self.read_json(2048)

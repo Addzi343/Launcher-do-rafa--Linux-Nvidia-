@@ -10,6 +10,7 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 ## Próxima versão
 
 - Nova página SERVIDORES (na barra lateral): o multiplayer chega em breve, junto com o assistente de IA. Vai dar para ver os servidores abertos, estilo RP, e entrar com um clique nos ports do larp. É o sixm, de traidy2222; o launcher só baixa o mod dele e mostra a lista de servidores.
+- Novo ranking de jogadores em COMUNIDADE > RANKING > JOGADORES: quem mais joga, em horas (7 dias, 30 dias e todo o tempo). Chega em breve, junto com o assistente de IA, mas já dá para escolher o seu apelido: só aparece quem marcar "Aparecer no ranking".
 
 ## v4.0.5 · 12/12/2026
 
