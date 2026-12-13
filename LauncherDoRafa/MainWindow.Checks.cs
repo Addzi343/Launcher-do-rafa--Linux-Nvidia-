@@ -409,6 +409,9 @@ public partial class MainWindow
     {
         switch (fix)
         {
+            case FixAction.CheckGameFiles: // arquivo do jogo estragado: abre o SEU PC ESTÁ PRONTO?, que confere cada um (SHA-256)
+                OpenPcCheck(beforePlay: false);
+                break;
             case FixAction.Retry: // sem conexão: confere de novo, sem fechar nada
                 await CheckAndUpdateAsync(installNew: false);
                 break;

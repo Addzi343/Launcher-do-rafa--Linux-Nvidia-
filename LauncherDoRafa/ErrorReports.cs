@@ -553,8 +553,15 @@ public static class ErrorReports
                 FixAction.Versions, Tr.T("TENTAR OUTRA VERSÃO"));
         // uma DLL do jogo vazia ou cortada (cópia incompleta, ou zerada pelo disco ou pelo antivírus)
         if (t.Contains("malformed image") || t.Contains("could not read file magic"))
-            return new KnownProblem("arquivos_jogo", Tr.T("Um arquivo do jogo está vazio ou corrompido (veja o nome no erro: libHttpClient.GDK.dll, XboxBvhBuilder.dll...). Copie a pasta do jogo de novo, inteira, de uma cópia só. Em SEU PC ESTÁ PRONTO? o launcher confere os arquivos do jogo."),
-                FixAction.None, "");
+        {
+            // "preparing D:\jogo\amd_fidelityfx_loader_xbox.dll: malformed image: ..." (reports #129 e #131): diz qual arquivo
+            var bad = System.Text.RegularExpressions.Regex.Match(text, @"preparing\s+(?<p>.+?\.dll)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            var name = bad.Success ? bad.Groups["p"].Value.Trim().Split('\\', '/')[^1] : null; // a barra do Windows também no Linux (testes)
+            return new KnownProblem("arquivos_jogo", name is { Length: > 0 }
+                    ? Tr.F("O arquivo do jogo {0} está estragado (veio cortado no download ou na cópia), e nenhum port abre assim. Copie esse arquivo de novo da sua cópia original do jogo para a pasta do jogo (ou copie a pasta inteira de novo). O botão abaixo confere todos os arquivos do jogo e mostra se falta algum.", name)
+                    : Tr.T("Um arquivo do jogo está vazio ou corrompido (veja o nome no erro: libHttpClient.GDK.dll, XboxBvhBuilder.dll...). Copie a pasta do jogo de novo, inteira, de uma cópia só. O botão abaixo confere todos os arquivos do jogo."),
+                FixAction.CheckGameFiles, Tr.T("CONFERIR OS ARQUIVOS DO JOGO"));
+        }
         // os arquivos .rpf do jogo faltando ou estragados (o Donnie confere antes de rodar: os 22 da versão do jogo
         // começam com "RPF9"; um download interrompido ou retomado deixa o começo zerado). Report #42, 04/12
         if (t.Contains("do not start as rpf9") || t.Contains("is not an rpf9 archive") || t.Contains("cannot read the startup archive"))
