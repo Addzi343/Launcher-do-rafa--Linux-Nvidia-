@@ -40,10 +40,13 @@ public static class TrueKeys
 
     public static string Dir => Path.Combine(Settings.Dir, "truekeys");
 
-    /// <summary>Os ports que carregam a DLL da pasta do jogo e entregam o mouse (conferido no código de cada um).</summary>
+    /// <summary>
+    /// Os ports que carregam a DLL da pasta do jogo e entregam o mouse (conferido no código de cada um). ReVIve: o
+    /// vx_loader::load_title_dlls mapeia as DLLs da pasta do jogo e roda o DllMain delas (apps/victory/src/run.rs).
+    /// </summary>
     public static readonly string[] Ports =
         [Larp.Key, Larp.AmdKey, Larp.IceKey, Larp.DilihKey, Larp.AlphaKey, Larp.AlphaAmdKey, MiniVi.Key, Bogdy.Key, Whiplash.NvidiaKey, Whiplash.AmdKey, "nvidia", "sixmoon", Donnie.Key, Darner.Key, Turing.Key, Leila.Key,
-         Larp.VodkaKey, Larp.Sixmoon3Key, "vamd", JaxeNvidia.Key, SandBar.Key, OldWolf.Key, "xmem", "foxhound", "revictory"];
+         Larp.VodkaKey, Larp.Sixmoon3Key, "vamd", JaxeNvidia.Key, SandBar.Key, OldWolf.Key, "xmem", "foxhound", "revictory", Revive.Key];
 
     /// <summary>O Whiplash só na v2 (a que o autor testou).</summary>
     public static bool Supported(string port, bool whiplashV2) => Ports.Contains(port) && (!Whiplash.IsWhiplash(port) || whiplashV2);

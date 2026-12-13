@@ -34,9 +34,12 @@ namespace LauncherDoRafa;
 ///                                           (play.rs load_mods: só .dll)
 ///   ReVIc.   Mods = %LOCALAPPDATA%\revictory\mods          ldr-mods.json ao lado do victory.exe
 ///            (o ReVIctory só carrega com VICTORY_MODS=1: o launcher passa, com um mod instalado)
+///   ReVIve   Mods = "mods" ao lado do revive-runtime.exe   ldr-mods.json ao lado do .exe
+///            (runtime/apps/victory/src/mods.rs: toda .dll e .asi solta dessa pasta, sem subpastas; VICTORYX_NO_MODS desliga,
+///            e o launcher dele nunca passa)
 /// O Sherex, o Gellhorn e o 4 Players Co-op abrem com LARP_NO_MODS=1 (o .cmd, o preset e o script deles): com um mod daqui
 /// ligado, o launcher tira essa variável (LarpPort.PlayInfo), como o VICTORY_MODS=1 do ReVIctory.
-/// Os do larp usam a receita do larp; os do VIctory (Darner, jaxe, ReVIctory, SandBar, Turing) e os do sixmoon (sixmoon,
+/// Os do larp usam a receita do larp; os do VIctory (Darner, jaxe, ReVIctory, SandBar, Turing, ReVIve) e os do sixmoon (sixmoon,
 /// Donnie), a do Darner. Nos que só carregam .dll da pasta mods (DllOnly), os mods de .asi solto ficam de fora. O Kerosene
 /// e os addons dele só no larp e no Darner: ele procura as pastas desses dois.
 /// Sem carregador conferido (nada no código, ou o código não está à mão): Victory NVIDIA, RAZDA4A XEN, cool_fox, foxhound, Donnie AMD,
@@ -183,12 +186,12 @@ public static class ExtraMods
     public static readonly string[] Ports =
     [
         Donnie.Key, Larp.AlphaKey, Larp.AlphaAmdKey, Larp.Key, Larp.AmdKey, Larp.IceKey, Larp.DilihKey, Larp.ClancyKey, Larp.VodkaKey, Larp.SherexKey,
-        Larp.GellhornKey, Larp.Coop4Key, Larp.Sixmoon3Key, MiniVi.Key, Darner.Key, "vamd", JaxeNvidia.Key, "revictory", SandBar.Key, Turing.Key, "sixmoon",
+        Larp.GellhornKey, Larp.Coop4Key, Larp.Sixmoon3Key, MiniVi.Key, Darner.Key, "vamd", JaxeNvidia.Key, "revictory", SandBar.Key, Turing.Key, "sixmoon", Revive.Key,
     ];
     public static bool Supported(string port) => Ports.Contains(port);
 
     /// <summary>Os ports do VIctory e do sixmoon: a receita do Darner.</summary>
-    public static bool VictoryLike(string port) => port is Darner.Key or "vamd" or JaxeNvidia.Key or "revictory" or SandBar.Key or Turing.Key or Donnie.Key or "sixmoon";
+    public static bool VictoryLike(string port) => port is Darner.Key or "vamd" or JaxeNvidia.Key or "revictory" or SandBar.Key or Turing.Key or Donnie.Key or "sixmoon" or Revive.Key;
 
     /// <summary>Os que entraram depois (sem o Kerosene).</summary>
     private static bool NewPort(string port) => port is not (Larp.Key or Larp.AmdKey or Larp.IceKey or Larp.DilihKey or Darner.Key);
@@ -197,8 +200,15 @@ public static class ExtraMods
     public static bool DllOnly(string port) => port is Donnie.Key or "sixmoon" or SandBar.Key or Turing.Key;
 
     /// <summary>O que vai para a pasta mods, o port carrega? Nos DllOnly, só uma .dll solta.</summary>
-    private static bool LoadsIn(Recipe recipe, string port) =>
-        !DllOnly(port) || recipe.Steps.Where(s => s.To == Place.Mods).All(s => s.Into.Length == 0 && s.From.EndsWith(".dll", StringComparison.OrdinalIgnoreCase));
+    private static bool LoadsIn(Recipe recipe, string port)
+    {
+        var mods = recipe.Steps.Where(s => s.To == Place.Mods);
+        if (DllOnly(port)) return mods.All(s => s.Into.Length == 0 && s.From.EndsWith(".dll", StringComparison.OrdinalIgnoreCase));
+        // o ReVIve carrega .dll e .asi, mas só as soltas na pasta mods (nada de subpasta nem pasta inteira do zip)
+        if (port == Revive.Key)
+            return mods.All(s => s.Into.Length == 0 && (s.From.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || s.From.EndsWith(".asi", StringComparison.OrdinalIgnoreCase)));
+        return true;
+    }
 
     /// <summary>
     /// O port para sugerir a quem está num port sem carregador de mods: um com carregador que já está instalado, ou o Donnie
@@ -245,6 +255,8 @@ public static class ExtraMods
             case SandBar.Key: return InHome(SandBar.ExeName, SandBar.Home, bin);
             case Turing.Key: return InHome(Turing.ExeName, Turing.Home, bin);
             case "revictory": return InHome(ReVictory.ExeName, ReVictory.Home, bin);
+            // ReVIve: a "mods" ao lado do revive-runtime.exe
+            case Revive.Key: return Has(Revive.RuntimeExe) ? new Folders(bin, Path.Combine(bin, "mods"), bin) : null;
             // jaxe e MiniXS: a "mods" ao lado do .exe
             case "vamd" or JaxeNvidia.Key: return Has("jaxe.exe") ? new Folders(bin, Path.Combine(bin, "mods"), bin) : null;
             case MiniVi.Key: return Has(MiniVi.ExeName) ? new Folders(bin, Path.Combine(bin, "mods"), bin) : null;

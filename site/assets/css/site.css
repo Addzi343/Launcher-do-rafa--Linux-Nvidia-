@@ -307,9 +307,6 @@ textarea { resize: vertical; min-height: 64px; }
 .goal__soontitle { margin: 14px 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #FF8AAE; }
 .goal__soon { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; color: rgba(255,255,255,.82); }
 .goal__soon strong { color: #fff; }
-.release.release--soon { grid-column: 1 / -1; border-color: rgba(255,122,162,.45); background: linear-gradient(135deg, rgba(255,42,109,.14), rgba(255,179,107,.06)); }
-.release.release--soon .btn { margin-top: 14px; display: inline-flex; width: auto; align-self: flex-start; }
-.release__tag--soon { background: rgba(255,42,109,.25); border: 1px solid rgba(255,122,162,.5); color: #FFD9E4; }
 .sprint__nums { font-size: 13px; font-weight: 700; white-space: nowrap; color: #FFD9E4; }
 .pay { margin-top: 18px; padding: 24px; border-radius: var(--r-lg); background: var(--card); border: 1px solid var(--line); }
 .pay__tabs { display: inline-flex; padding: 4px; border-radius: 12px; background: rgba(0,0,0,.35); margin-bottom: 18px; gap: 4px; flex-wrap: wrap; }
@@ -521,6 +518,8 @@ textarea { resize: vertical; min-height: 64px; }
 .ldr__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .ldr__list li { position: relative; padding-left: 26px; color: var(--text-2); font-size: 14.5px; }
 .ldr__list li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 6px; background: rgba(61,220,151,.18); color: var(--green); font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+.ldr--flip .ldr__shot { order: -1; }
+.ia { background: linear-gradient(135deg, rgba(61,220,151,.12), rgba(122,63,255,.14) 60%, rgba(255,255,255,.03)); border-color: rgba(61,220,151,.28); }
 .ldr__shot { margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-2); box-shadow: var(--shadow); }
 .mods-head { margin: 44px 0 18px; }
 .mods-head p { margin: 0; max-width: 80ch; }
@@ -540,6 +539,7 @@ textarea { resize: vertical; min-height: 64px; }
 @media (max-width: 960px) {
   .hot { grid-template-columns: 1fr; }
   .ldr { grid-template-columns: 1fr; padding: 22px; }
+  .ldr--flip .ldr__shot { order: 0; }
 }
 @media (max-width: 640px) {
   .hot-more { grid-template-columns: 1fr; }

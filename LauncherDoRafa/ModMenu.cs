@@ -101,7 +101,11 @@ public static class ModMenu
     /// (conferido no .exe publicado); fica na raiz do pacote, como o do VODKA.
     /// VIctory Bogdy (08/12/2026): o victory-amd.exe da v1.5.0 importa o d3dcompiler_47.dll e carrega o jogo como "...-image-..."
     /// pelo LoadLibraryExW (conferido no .exe publicado). O Bogdy Menu que vem no zip dele (pasta mods) não é instalado.
-    public static readonly string[] Ports = ["nvidia", "amd", "sixmoon", Donnie.Key, Donnie.AmdKey, Darner.Key, "coolfox", "foxhound", "vamd", "mandy", JaxeNvidia.Key, "scarlett", Whiplash.AmdKey, Whiplash.NvidiaKey, Leila.Key, "revictory", OldWolf.Key, Belobug.Key, SandBar.Key, MiniVi.Key, Turing.Key, Larp.Key, Larp.AmdKey, Larp.IceKey, Larp.DilihKey, Larp.VodkaKey, Larp.Sixmoon3Key, Larp.AlphaKey, Larp.AlphaAmdKey, Bogdy.Key];
+    /// ReVIve (13/12/2026): o revive-runtime.exe da dev-2026.12.13-83 importa o d3dcompiler_47.dll e o LoadLibraryExW
+    /// (conferido no .exe publicado; só o winmm.dll e o d3d12.dll são de carga atrasada) e mapeia o jogo como
+    /// "vx-image-....dll" pelo LoadLibraryExW (crates/vx-loader). O revive.exe dele só apaga as VICTORYX_* do ambiente,
+    /// então a LAUNCHERDORAFA_MODS chega.
+    public static readonly string[] Ports = ["nvidia", "amd", "sixmoon", Donnie.Key, Donnie.AmdKey, Darner.Key, "coolfox", "foxhound", "vamd", "mandy", JaxeNvidia.Key, "scarlett", Whiplash.AmdKey, Whiplash.NvidiaKey, Leila.Key, "revictory", OldWolf.Key, Belobug.Key, SandBar.Key, MiniVi.Key, Turing.Key, Larp.Key, Larp.AmdKey, Larp.IceKey, Larp.DilihKey, Larp.VodkaKey, Larp.Sixmoon3Key, Larp.AlphaKey, Larp.AlphaAmdKey, Bogdy.Key, Revive.Key];
 
     public static bool Supported(string port) => Ports.Contains(port);
 
@@ -132,6 +136,7 @@ public static class ModMenu
         SandBar.Key => ExeDir(Path.Combine(game, SandBar.Folder), SandBar.ExeName),                      // o victory.exe compilado pelo launcher
         MiniVi.Key => ExeDir(Path.Combine(game, MiniVi.Folder), MiniVi.ExeName),                         // o MiniXS.exe compilado pelo launcher
         Turing.Key => ExeDir(Path.Combine(game, Turing.Folder), Turing.ExeName),                         // o victory.exe compilado pelo launcher
+        Revive.Key => ExeDir(Path.Combine(game, Revive.Folder), Revive.RuntimeExe),                      // o revive-runtime.exe do pacote
         _ => null,
     };
 
@@ -664,6 +669,11 @@ public static class ModMenu
         if (port == MiniVi.Key) taken.AddRange([("F1", "MiniXS (menu)"), ("F3", "MiniXS (painel)")]);
         // VIctory Bogdy: F9 o painel de desempenho, F7 a primeira pessoa (LEIA-ME da v1.5.0)
         if (port == Bogdy.Key) taken.AddRange([("F9", "Bogdy (painel de desempenho)"), ("F7", "Bogdy (primeira pessoa)")]);
+        // ReVIve: as mesmas do larp (gameinput/mouse.rs: F10 menu, F5 a pé, F6 mouse, F8 câmera do carro; F7 primeira pessoa;
+        // F9 o painel de desempenho)
+        if (port == Revive.Key)
+            taken.AddRange([("F10", "ReVIve (menu do port)"), ("F5", "ReVIve (modo a pé)"), ("F6", "ReVIve (mouse)"),
+                ("F7", "ReVIve (primeira pessoa)"), ("F8", "ReVIve (câmera do carro)"), ("F9", "ReVIve (painel de desempenho)")]);
         if (port == Whiplash.NvidiaKey) taken.AddRange([("F9", "Whiplash (telemetria)"), ("F10", "Whiplash (configurações)")]);
         // os mods da página MODS (as teclas da receita de cada um)
         foreach (var id in extraMods)
@@ -841,7 +851,7 @@ public static class ModMenu
 
     /// <summary>O nome de um port para a lista "bate com" da tela de teclas.</summary>
     public static string PortName(string port) =>
-        Larp.Is(port) ? Larp.Of(port).Name : port == MiniVi.Key ? "MiniXS" : port == Whiplash.NvidiaKey ? "Whiplash NVIDIA" : port == Bogdy.Key ? Bogdy.Name : port;
+        Larp.Is(port) ? Larp.Of(port).Name : port == MiniVi.Key ? "MiniXS" : port == Whiplash.NvidiaKey ? "Whiplash NVIDIA" : port == Bogdy.Key ? Bogdy.Name : port == Revive.Key ? "ReVIve" : port;
 
     /// <summary>Os ports em que esta tecla é do port (sem contar os mods da página MODS, que dependem do que está instalado).</summary>
     public static List<string> PortsUsing(string chord) =>
