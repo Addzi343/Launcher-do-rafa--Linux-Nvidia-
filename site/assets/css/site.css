@@ -94,8 +94,8 @@ strong { color: #fff; font-weight: 700; }
 .nav.is-solid { background: rgba(11, 9, 18, .78); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border-color: var(--line); }
 .nav__in { height: 100%; display: flex; align-items: center; gap: 28px; }
 .nav__brand img { height: 36px; width: auto; }
-.nav__links { display: flex; gap: 4px; margin-right: auto; }
-.nav__links a { padding: 8px 12px; border-radius: 10px; color: var(--text-2); font-weight: 600; font-size: 14.5px; }
+.nav__links { display: flex; gap: 2px; margin-inline-end: auto; min-width: 0; }
+.nav__links a { padding: 8px 11px; border-radius: 10px; color: var(--text-2); font-weight: 600; font-size: 14.5px; white-space: nowrap; }
 .nav__links a:hover, .nav__links a.is-active { color: #fff; background: rgba(255,255,255,.07); }
 .nav__actions { display: flex; align-items: center; gap: 10px; }
 .nav__donate .i { color: var(--pink); }
@@ -105,6 +105,23 @@ strong { color: #fff; font-weight: 700; }
 .nav__menu[aria-expanded="true"] span:last-child { transform: translateY(-4px) rotate(-45deg); }
 .nav__drawer { position: absolute; top: var(--nav-h); inset-inline: 0; background: rgba(11,9,18,.97); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); padding: 10px 20px 22px; display: grid; }
 .nav__drawer a { padding: 14px 4px; color: #fff; font-weight: 600; border-bottom: 1px solid var(--line); }
+.nav__actions .btn { white-space: nowrap; }
+/* a língua do site */
+.lang { position: relative; }
+.lang__btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 11px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(255,255,255,.06); color: #fff; font: 700 13px/1 var(--sans); cursor: pointer; }
+.lang__btn:hover, .lang__btn[aria-expanded="true"] { background: rgba(255,255,255,.12); }
+.lang__btn .i { width: 16px; height: 16px; color: var(--text-2); }
+.lang__menu { position: absolute; top: calc(100% + 8px); inset-inline-end: 0; min-width: 170px; padding: 6px; border-radius: 14px; background: rgba(18,15,28,.98); border: 1px solid var(--line-2); box-shadow: var(--shadow); display: grid; z-index: 60; }
+.lang__menu[hidden] { display: none; }
+.lang__menu button, .nav__langs button { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font: 600 14.5px/1 var(--sans); cursor: pointer; text-align: start; }
+.lang__menu button:hover { background: rgba(255,255,255,.07); color: #fff; }
+.lang__menu button[aria-current="true"], .nav__langs button[aria-current="true"] { color: #fff; }
+.lang__menu button small { color: var(--muted); font-weight: 700; font-size: 11.5px; letter-spacing: .06em; }
+.nav__langs { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 14px; }
+.nav__langs button { padding: 9px 12px; background: rgba(255,255,255,.06); border: 1px solid var(--line); }
+.nav__langs button[aria-current="true"] { border-color: var(--pink); }
+/* persa: da direita para a esquerda */
+[dir="rtl"] .hero__bg { transform: scaleX(-1); }
 
 /* ---------- hero */
 .hero { position: relative; padding: calc(var(--nav-h) + 56px) 0 64px; min-height: min(100vh, 900px); display: flex; align-items: center; isolation: isolate; overflow: hidden; }
@@ -405,10 +422,12 @@ textarea { resize: vertical; min-height: 64px; }
 .reveal.is-in { opacity: 1; transform: none; }
 
 /* ---------- telas menores */
-@media (max-width: 1100px) {
+@media (max-width: 1180px) {
   .nav__links { display: none; }
   .nav__menu { display: inline-flex; }
   .nav__in { justify-content: space-between; }
+}
+@media (max-width: 1100px) {
   .features { grid-template-columns: repeat(2, 1fr); }
   .reqs { grid-template-columns: repeat(2, 1fr); }
   .news { grid-template-columns: 1fr 1fr; }
@@ -442,6 +461,7 @@ textarea { resize: vertical; min-height: 64px; }
   .nav__actions .btn--primary { display: none; }
   .nav__donate span { display: none; }
   .nav__donate { padding: 0 12px; }
+  .lang { display: none; }
   .btn--xl { width: 100%; justify-content: flex-start; }
   .trust strong { font-size: 30px; }
   .reqs, .news { grid-template-columns: 1fr; }
