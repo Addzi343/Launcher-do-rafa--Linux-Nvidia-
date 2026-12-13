@@ -13,10 +13,14 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 - Novo DLSS mais novo, em Configurações > Geral: baixa da NVIDIA a versão mais recente do DLSS e troca nos ports NVIDIA, guardando a original para voltar quando quiser.
 - Nova liberação do ranking de jogadores, em COMUNIDADE > RANKING > JOGADORES: quem mais joga, em horas. Só aparece quem escolher um apelido e marcar "Aparecer no ranking".
 - Novos SERVIDORES liberados, em MULTIPLAYER > SERVIDORES: entre nos servidores abertos do sixm (estilo RP) nos ports da família larp. O mod é do traidy2222, com os créditos para ele.
+- Novo save pronto em SAVES > Escolher um save: o Capítulo 2 (missões 1 a 10), de Down to Earth a Afternoon Delight, com um save em cada missão.
+
+## v4.0.8 · 13/12/2026
+
 - Novos saves prontos em SAVES > Escolher um save: o Capítulo 1 inteiro (missões 1 a 19) e o começo do Capítulo 3 (missões 1 a 5), com um save em cada missão. É só escolher a missão em Carregar, no jogo.
 - Nova faixa da meta em cima do launcher: quanto a caixinha já juntou, quanto falta e quanto tempo resta para a próxima atualização sair antes. O botão O QUE VEM mostra tudo o que chega nela, e as barras da caixinha (no Mural e na Biblioteca) ganham a marca da meta, com quanto falta.
 - Novo menu nos cartões de SAVES (botão direito ou o ⋯): abrir a pasta do save, fazer backup ou apagar um save (o launcher faz um backup de tudo antes).
-- Novo: arraste os ports na barra lateral para pôr na ordem que quiser. A lista ganhou um degradê em cima e embaixo ao rolar, o "+" não fica mais cortado, e uma bolinha rosa mostra onde tem novidade (Ajuda, Multiplayer, o ranking de jogadores e o DLSS mais novo). Os ports ficaram menos colados, e abrir e recolher o menu ficou mais suave, sem os nomes pularem.
+- Novo: arraste os ports na barra lateral para pôr na ordem que quiser. A lista ganhou um degradê em cima e embaixo ao rolar, o "+" não fica mais cortado, e uma bolinha rosa mostra onde tem novidade (e no que está chegando: Ajuda, Multiplayer, o ranking de jogadores e o DLSS mais novo). Os ports ficaram menos colados, e abrir e recolher o menu ficou mais suave, sem os nomes pularem.
 - Atalhos: nas Configurações, os atalhos da área de trabalho e do Menu Iniciar agora ligam e desligam direto na aba, sem a janelinha.
 - Teclas: o aviso amarelo (tecla livre, salvo, erro) agora aparece inteiro numa linha acima dos botões, em vez de cortado.
 - Corrigido: o salvamento automático do jogo em inglês aparecia como "manual" em SAVES; agora diz "automático", e os outros mostram o espaço (espaço 1, espaço 2...).
