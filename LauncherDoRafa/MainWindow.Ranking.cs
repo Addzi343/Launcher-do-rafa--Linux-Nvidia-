@@ -23,13 +23,14 @@ public partial class MainWindow
         RankingSiteBtn.Click += (_, _) => OpenUrl(PortWatch.SiteUrl);
         NavRankingBtn.Click += (_, _) => OpenPage(RankingOverlay, OpenRanking);
         RankingCloseBtn.Click += (_, _) => RankingOverlay.IsVisible = false;
-        RankingRefreshBtn.Click += (_, _) => _ = LoadRankingAsync(force: true);
+        RankingRefreshBtn.Click += (_, _) => _ = _rankMode == "jogadores" ? LoadPlayersAsync(force: true) : LoadRankingAsync(force: true);
     }
 
     private void OpenRanking()
     {
         RankingOverlay.IsVisible = true;
         BuildRankingFilters();
+        if (_rankMode == "jogadores") { RenderRanking(); _ = LoadPlayersAsync(force: false); return; }
         if (_ranking is not null) RenderRanking();
         _ = LoadRankingAsync(force: false);
     }
@@ -41,6 +42,8 @@ public partial class MainWindow
     private void BuildRankingFilters()
     {
         RankingFilters.Children.Clear();
+        AddRankModeButtons();
+        if (_rankMode == "jogadores") { AddPlayersFilters(); return; }
         foreach (var (key, label) in new[] { ("meu", T("Para o meu PC")), ("launcher", T("No launcher")), ("todos", T("Todos")) })
         {
             var b = new Button { Classes = { "libfilter" }, Content = label, Margin = new Thickness(0, 0, 6, 0), FontSize = 11.5, Padding = new Thickness(13, 5) };
@@ -61,7 +64,7 @@ public partial class MainWindow
             var (data, stale) = await PortWatch.LoadAsync(GitHub.Http, force, _cts.Token);
             if (load != _rankLoad) return;
             if (data is not null) { _ranking = data; _rankStale = stale; }
-            RenderRanking(failed: data is null);
+            if (_rankMode == "ports") RenderRanking(failed: data is null);
         }
         catch (OperationCanceledException) { }
         finally { if (load == _rankLoad) RankingRefreshBtn.IsEnabled = true; }
@@ -82,6 +85,8 @@ public partial class MainWindow
 
     private void RenderRanking(bool failed = false)
     {
+        RankingSiteBtn.IsVisible = _rankMode != "jogadores";
+        if (_rankMode == "jogadores") { RenderPlayersRank(); return; }
         RankingList.Children.Clear();
         if (_ranking is not { } rank)
         {
