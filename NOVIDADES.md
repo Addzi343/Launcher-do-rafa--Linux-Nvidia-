@@ -9,6 +9,8 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 
 ## Próxima versão
 
+- SERVIDORES: cada servidor mostra quantos do launcher estão nele (quem entrou pelo ENTRAR e está com o jogo aberto), e o total aparece em cima da lista.
+- SERVIDORES: o cartão do sixm (pronto, a versão e o aviso do autor) aparece só na primeira vez; depois a página abre direto na lista. Se faltar algo (instalar, ligar, trocar de port), ele volta.
 - Novo save pronto em SAVES > Escolher um save: o Capítulo 2 (missões 1 a 10), de Down to Earth a Afternoon Delight, com um save em cada missão.
 - A AJUDA (assistente de IA), o DLSS mais novo, o ranking de jogadores e os SERVIDORES ficam sempre ligados, mesmo quando o launcher abre sem internet: nada mais de "em breve".
 - MULTIPLAYER > SERVIDORES ficou no mesmo jeito do CO-OP: uma arte noturna de fundo, o título grande e a lista dos servidores num cartão embaixo.

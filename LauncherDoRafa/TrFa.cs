@@ -3550,6 +3550,9 @@ public static partial class Tr
         ["O assistente de IA olha os logs e o seu PC e pode achar a causa na hora"] = "دستیار هوش مصنوعی لاگ‌ها و کامپیوتر شما را نگاه می‌کند و شاید همان لحظه علت را پیدا کند",
         // o assistente de IA ainda não lançado (o "em breve" da AJUDA)
         ["EM BREVE"] = "به‌زودی",
+        ["1 do launcher"] = "۱ نفر از لانچر",
+        ["{0} do launcher"] = "{0} نفر از لانچر",
+        ["Quantos entraram neste servidor pelo botão ENTRAR do launcher e estão com o jogo aberto agora."] = "چند نفر با دکمهٔ ورود لانچر وارد این سرور شده‌اند و الان بازی‌شان باز است.",
         ["ESTILO RP · NOS PORTS DO LARP"] = "سبک RP · روی پورت‌های larp",
         ["Entre nos servidores de outros jogadores: modo livre, história e o que cada servidor inventar. Escolha um na lista e clique ENTRAR."] = "وارد سرورهای بازیکنان دیگر شوید: حالت آزاد، داستان و هر چیزی که هر سرور بسازد. یکی را از فهرست انتخاب کنید و روی ورود بزنید.",
         ["Os servidores de outros jogadores: modo livre, história e o que cada servidor inventar. A lista já está aqui para você ver quem está jogando; entrar chega em breve."] = "سرورهای بازیکنان دیگر: حالت آزاد، داستان و هر چیزی که هر سرور بسازد. فهرست همین حالا اینجاست تا ببینید چه کسی بازی می‌کند؛ ورود به‌زودی می‌آید.",
