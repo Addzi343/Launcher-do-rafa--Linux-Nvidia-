@@ -8,6 +8,14 @@ static class PastaJogoTests
 {
     public static void Run(string root, Action<bool, string> check)
     {
+        // "malformed image" com o caminho: o conselho diz qual arquivo e o botão confere os arquivos do jogo (reports #129 e #131)
+        {
+            var k = ErrorReports.Classify(@"Error: preparing D:\gta 6\GTA6.Xbox.v1.0.2.1-CYBERLEEK\amd_fidelityfx_loader_xbox.dll: malformed image: Invalid import data dir virtual address", null);
+            check(k is { Code: "arquivos_jogo", Fix: FixAction.CheckGameFiles } && k.Advice.Contains("amd_fidelityfx_loader_xbox.dll"),
+                  "Malformed game DLL: names the file and offers the game-file check: " + k?.Advice);
+            var k2 = ErrorReports.Classify("malformed image: Could not read file magic", null);
+            check(k2 is { Code: "arquivos_jogo", Fix: FixAction.CheckGameFiles }, "Malformed game DLL without a path: still offers the check");
+        }
         // DLL do jogo vazia ou estragada (reports #129 e o do Hari: "Could not read file magic"): avisa antes do JOGAR
         {
             var cfgDll = new Config();

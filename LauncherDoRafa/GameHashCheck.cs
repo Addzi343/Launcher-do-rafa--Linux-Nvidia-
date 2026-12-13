@@ -112,6 +112,13 @@ public static class GameHashCheck
         if (r.Missing.Count > 0)
             return new PcItem("game-hash", PcItem.Bad, Tr.T("Faltam arquivos do jogo"),
                 Tr.F("Não estão na pasta do jogo: {0}. O dump está incompleto: copie a pasta inteira de novo.", string.Join(", ", r.Missing)), FixAction.ChangeFolder, Tr.T("ESCOLHER OUTRA PASTA"));
+        // uma DLL do jogo diferente (a versão é a mesma em todo dump 1.0.2.1): quase sempre cortada no download ou na cópia,
+        // e o port para ao abrir com "malformed image" (reports #129 e #131). Vermelho: aparece antes do JOGAR.
+        var dlls = r.Different.Where(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)).ToList();
+        if (dlls.Count > 0 && !r.Different.Contains("game_scarlett_master.exe"))
+            return new PcItem("game-hash", PcItem.Bad, Tr.T("Arquivo do jogo estragado"),
+                Tr.F("Não batem com os do jogo (versão 1.0.2.1): {0}. Vieram cortados no download ou na cópia, e o jogo fecha ao abrir. Copie esses arquivos de novo da sua cópia original do jogo para a pasta do jogo (ou copie a pasta inteira de novo) e clique em Conferir de novo.", string.Join(", ", dlls)),
+                FixAction.ChangeFolder, Tr.T("ESCOLHER OUTRA PASTA"));
         var exe = r.Different.Contains("game_scarlett_master.exe");
         return new PcItem("game-hash", PcItem.Warn, exe ? Tr.T("O jogo não é a versão 1.0.2.1") : Tr.T("Arquivos do jogo diferentes do esperado"),
             exe ? Tr.T("O game_scarlett_master.exe não bate com a versão 1.0.2.1, a que os ports rodam: é outra versão ou o arquivo está corrompido. O jogo pode não abrir ou cair.")
