@@ -9,6 +9,10 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 
 ## Próxima versão
 
+- As capas dos ports voltaram a ser as de sempre (na 4.5.1, o port novo empurrou a imagem de todos: o VODKA estava com a do larp DILIH). Agora cada port tem a sua fixa, e port novo não muda mais as outras.
+- AJUDA: quando a IA grátis não responde, o launcher tenta de novo sozinho e, se não der, mostra o que fazer: TENTAR DE NOVO, usar a IA no seu PC, a sua chave grátis ou perguntar no Discord.
+- AJUDA: passo a passo da IA no seu PC (grátis, sem limite e nada sai do PC). O launcher confere se o Ollama está instalado e aberto e baixa o modelo certo para a sua placa, com o progresso.
+
 ## v4.5.1 · 13/12/2026
 
 - Port novo: ReVIve (Project ReVIve, antes VictoryX), da família do VIctory, feito numa RX 9070 XT, com FSR 4, geração de quadros e ray tracing. Abre pelo launcher dele (as opções ficam lá, no botão ABRIR O LAUNCHER DO REVIVE em CONFIGURAR), e a primeira partida compila tudo antes de jogar (6 a 15 minutos). Já vem com o MOD MENU (LDR Menu, co-op) e com a página MODS (VImenu, ViceCam, ViceMon, VISE, Menyoo e outros).
