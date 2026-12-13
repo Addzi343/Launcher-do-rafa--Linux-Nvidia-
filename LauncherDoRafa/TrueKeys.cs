@@ -56,17 +56,9 @@ public static class TrueKeys
     public static bool Supported(string port, bool whiplashV2) => Ports.Contains(port) && (!Whiplash.IsWhiplash(port) || whiplashV2);
 
     /// <summary>O que cada port precisa para o mouse chegar ao truekeys e, onde dá, para não desenhar as teclas dele por cima.</summary>
-    public static (string Name, string Value)[] Env(string port) => port switch
+    public static (string Name, string Value)[] Env(string port) => UsesVodkaEngine(port) ? VodkaEnv : port switch
     {
         Larp.Key or Larp.AmdKey or Larp.IceKey or Larp.DilihKey or Larp.AlphaKey or Larp.AlphaAmdKey or MiniVi.Key or Larp.GellhornKey or Larp.ClancyKey => [("LARP_CONTROLS", "mnk"), ("LARP_PROMPTS", "xbox")],
-        // VODKA (e o Sherex, que é o motor dele): o teclado e mouse próprio do VODKA (um controle de mentira a partir das
-        // teclas, o clique esquerdo no gatilho direito...) mexe nos mesmos lugares do jogo que o truekeys, e os dois
-        // brigam: com o truekeys ele tem que ficar desligado (README e crates/controls/src/vodka.rs do truekeys). Era
-        // LARP_MNK=1, que forçava ligado: mirar e atirar não funcionavam (Discord, 13/12). LARP_MNK=0 desliga só nesta
-        // abertura (o VODKA lê antes do bindings.ini), sem mexer no arquivo dele. E da v0.5.3 em diante ele lê o mouse
-        // numa thread própria (RIDEV_INPUTSINK), que tira o WM_INPUT da janela do jogo, de onde o truekeys lê: a câmera
-        // não virava (report #98, 11/12); o launcher do VODKA faz o mesmo ao achar o truekeys (LARP_MOUSE_RAW_THREAD=0)
-        Larp.VodkaKey or Larp.SherexKey => [("LARP_CONTROLS", "mnk"), ("LARP_MNK", "0"), ("LARP_PROMPTS", "xbox"), ("LARP_MOUSE_RAW_THREAD", "0")],
         Larp.Sixmoon3Key => [("SIXMOON_CONTROLS", "mnk"), ("SIXMOON_PROMPTS", "xbox")], // as do larp, com o nome do sixmoon
         "vamd" or JaxeNvidia.Key => [("JAXE_CONTROLS", "mnk"), ("JAXE_MNK", "1"), ("JAXE_PROMPTS", "xbox")],
         SandBar.Key or OldWolf.Key or "xmem" or "foxhound" or "revictory" => [("VICTORY_MNK", "1"), ("VICTORY_PROMPTS", "xbox")],
@@ -78,6 +70,26 @@ public static class TrueKeys
         Leila.Key => [("LEILA_MNK", "1"), ("LEILA_PROMPTS", "xbox"), ("VICTORY_MNK", "1")],
         _ => [],
     };
+
+    /// <summary>
+    /// O port roda o motor do VODKA (o vodka.exe): o VODKA e o Sherex hoje, e qualquer port novo feito sobre ele. A regra
+    /// vale pelo motor, não pelo nome: um port novo do VODKA já nasce com o modo de teclado dele desligado com o truekeys.
+    /// </summary>
+    public static bool UsesVodkaEngine(string port) => Larp.Is(port) && Larp.Of(port).ExeFile == Larp.VodkaExeName;
+
+    /// <summary>
+    /// As do motor do VODKA com o truekeys. O teclado e mouse próprio do VODKA (um controle de mentira a partir das
+    /// teclas, o clique esquerdo no gatilho direito, ações nativas) mexe nos mesmos lugares do jogo que o truekeys, e os
+    /// dois brigam: com o truekeys ele tem que ficar desligado (README e crates/controls/src/vodka.rs do truekeys). Era
+    /// LARP_MNK=1, que forçava ligado: mirar e atirar não funcionavam (Discord, 13/12). LARP_MNK=0 desliga só nesta
+    /// abertura (o VODKA lê antes do bindings.ini), sem mexer no arquivo dele. E da v0.5.3 em diante ele lê o mouse numa
+    /// thread própria (RIDEV_INPUTSINK), que tira o WM_INPUT da janela do jogo, de onde o truekeys lê: a câmera não virava
+    /// (report #98, 11/12); o launcher do VODKA faz o mesmo ao achar o truekeys (LARP_MOUSE_RAW_THREAD=0).
+    /// Os outros ports não têm um modo assim: o do larp e o dos VIctory só fazem um controle a partir das teclas, que o
+    /// truekeys ignora (host_pad = ignore), e a câmera direta do larp ele contorna sozinho (camera.rs dele).
+    /// </summary>
+    public static readonly (string Name, string Value)[] VodkaEnv =
+        [("LARP_CONTROLS", "mnk"), ("LARP_MNK", "0"), ("LARP_PROMPTS", "xbox"), ("LARP_MOUSE_RAW_THREAD", "0")];
 
     // ------------------------------------------------------------------ a pasta do jogo
 
