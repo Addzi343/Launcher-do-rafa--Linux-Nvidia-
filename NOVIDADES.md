@@ -9,6 +9,8 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 
 ## Próxima versão
 
+## v4.5.3 · 13/12/2026
+
 - MOD MENU: o LDR Menu 1.6 traz Buscar, na página principal, que acha qualquer opção do menu pelo nome.
 - MOD MENU: Teleporte > Interiores leva para dentro de 1.322 lugares com nome (lojas, boates, casas, o aeroporto). No mundo, abrir portas trancadas perto de você e abrir os lugares que a história ainda deixa fechados (menos a prisão e os esconderijos).
 - MOD MENU: no jogador, armas em qualquer lugar, trocar para o parceiro (Jason ou Lucia), virar a pessoa mais perto e mudar a fome e o cansaço.
