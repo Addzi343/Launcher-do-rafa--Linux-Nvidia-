@@ -9,6 +9,10 @@ numa versão nova (e quando clicam no número da versão, lá em cima).
 
 ## Próxima versão
 
+- Novo assistente de IA na AJUDA: olha a pasta do jogo, os logs e o seu PC e diz o que fazer quando algo dá errado. De graça, sem precisar de chave (quem quiser pode usar a própria, ou uma IA no PC).
+- Novo DLSS mais novo, em Configurações > Geral: baixa da NVIDIA a versão mais recente do DLSS e troca nos ports NVIDIA, guardando a original para voltar quando quiser.
+- Nova liberação do ranking de jogadores, em COMUNIDADE > RANKING > JOGADORES: quem mais joga, em horas. Só aparece quem escolher um apelido e marcar "Aparecer no ranking".
+- Novos SERVIDORES liberados, em MULTIPLAYER > SERVIDORES: entre nos servidores abertos do sixm (estilo RP) nos ports da família larp. O mod é do traidy2222, com os créditos para ele.
 - Novos saves prontos em SAVES > Escolher um save: o Capítulo 1 inteiro (missões 1 a 19) e o começo do Capítulo 3 (missões 1 a 5), com um save em cada missão. É só escolher a missão em Carregar, no jogo.
 - Nova faixa da meta em cima do launcher: quanto a caixinha já juntou, quanto falta e quanto tempo resta para a próxima atualização sair antes. O botão O QUE VEM mostra tudo o que chega nela.
 - Novo menu nos cartões de SAVES (botão direito ou o ⋯): abrir a pasta do save, fazer backup ou apagar um save (o launcher faz um backup de tudo antes).

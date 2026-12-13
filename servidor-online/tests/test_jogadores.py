@@ -67,9 +67,18 @@ class JogadoresTests(unittest.TestCase):
         b = jogadores.board(7, A)
         self.assertEqual([t["apelido"] for t in b["top"]], ["Maratonista"])
         self.assertEqual((b["eu"]["apelido"], b["eu"]["mostrar"]), ("Rafa", False))
-        mid = next(r["id"] for r in jogadores.admin_list()["jogadores"] if r["apelido"] == "Maratonista")
+        # o painel: horas e posição de cada apelido, do que mais jogou, sem o código do PC
+        adm = jogadores.admin_list(7)
+        self.assertEqual([(r["apelido"], r["horas"], r["posicao_geral"], r["posicao"]) for r in adm["jogadores"]],
+                         [("Maratonista", 12.0, 1, 1), ("Rafa", 2.5, 2, None)])
+        self.assertEqual((adm["com_partidas"], adm["com_apelido"], adm["aparecendo"]), (2, 2, 1))
+        self.assertEqual(adm["jogadores"][0]["port_nome"], "larp")
+        self.assertNotIn(relatorios.pc_hash(A), json.dumps(adm))
+        self.assertEqual(jogadores.admin_list(99)["dias"], 30)
+        mid = adm["jogadores"][0]["id"]
         self.assertEqual(jogadores.admin_hide(mid, True)[0], 200)
         self.assertEqual(jogadores.board(7)["top"], [])
+        self.assertEqual(jogadores.admin_list(7)["aparecendo"], 0)
 
 
 if __name__ == "__main__":
